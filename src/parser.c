@@ -1,7 +1,7 @@
 /**
  * --------------------------------------
  * 
- * eZ80 Studio Source Code - parser.c
+ * TI-BASIC Studio Source Code - parser.c
  * By RoccoLox Programs and TIny_Hacker
  * Copyright 2022 - 2026
  * License: GPL-3.0

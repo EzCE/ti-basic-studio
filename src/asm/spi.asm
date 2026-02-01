@@ -1,6 +1,6 @@
 ;--------------------------------------
 ;
-; eZ80 Studio Source Code - spi.asm
+; TI-BASIC Studio Source Code - spi.asm
 ; By RoccoLox Programs and TIny_Hacker
 ; Some code from: https://github.com/Zaalan3/AnotherWorldCE/blob/main/src/spi.asm
 ; Copyright 2022 - 2026

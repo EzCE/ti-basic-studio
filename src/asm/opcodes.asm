@@ -1,6 +1,6 @@
 ;--------------------------------------
 ;
-; eZ80 Studio Source Code - opcodes.asm
+; TI-BASIC Studio Source Code - opcodes.asm
 ; By RoccoLox Programs and TIny_Hacker
 ; Copyright 2022 - 2026
 ; License: GPL-3.0

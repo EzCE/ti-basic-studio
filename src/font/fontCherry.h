@@ -1,7 +1,7 @@
 /**
  * --------------------------------------
  * 
- * eZ80 Studio Source Code - fontCherry.h
+ * TI-BASIC Studio Source Code - fontCherry.h
  * By RoccoLox Programs and TIny_Hacker
  * 
  * Cherry font by turquoise-hexagon

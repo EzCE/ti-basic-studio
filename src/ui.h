@@ -1,7 +1,7 @@
 /**
  * --------------------------------------
  * 
- * eZ80 Studio Source Code - ui.h
+ * TI-BASIC Studio Source Code - ui.h
  * By RoccoLox Programs and TIny_Hacker
  * Copyright 2022 - 2026
  * License: GPL-3.0
