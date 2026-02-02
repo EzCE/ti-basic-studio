@@ -76,8 +76,8 @@ bool hlight_Number(char *string, char *stringEnd) {
     return true; // Number is valid
 }
 
-uint8_t hlight_GetHighlightColor(char *string, char *stringEnd, bool highlighting) {
-    if (!highlighting) {
+uint8_t hlight_GetHighlightColor(char *string, char *stringEnd) {
+    if (!studioPreferences.highlighting) {
         return TEXT_DEFAULT;
     }
 

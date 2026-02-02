@@ -16,7 +16,6 @@
 #include "defines.h"
 #include "edit.h"
 #include "menu.h"
-#include "parser.h"
 #include "ui.h"
 #include "utility.h"
 #include "asm/files.h"
@@ -26,20 +25,19 @@
 #include <keypadc.h>
 #include <fileioc.h>
 
+struct preferences_t studioPreferences;
+struct context_t studioContext = {
+    .fileIsOpen = false,
+    .fileIsSaved = true,
+    .lineStart = 0,
+    .newlineStart = 0,
+    .totalLines = 0,
+    .newlineCount = 0,
+    .inputMode = INPUT_LOWERCASE,
+};
+
 int main(void) {
-    static struct preferences_t studioPreferences;
-    static struct context_t studioContext;
-
-    studioContext.fileIsOpen = false;
-    studioContext.fileIsSaved = true;
-
-    studioContext.lineStart = 0; // The scrollbar will be weird if we don't do this
-    studioContext.newlineStart = 0;
-    studioContext.totalLines = 0;
-    studioContext.newlineCount = 0;
-    studioContext.inputMode = INPUT_LOWERCASE;
-
-    util_ReadPrefs(&studioPreferences);
+    util_ReadPrefs();
 
     fontlib_SetFont(fontCherry, 0);
     fontlib_SetForegroundColor(TEXT_DEFAULT);
@@ -55,7 +53,7 @@ int main(void) {
         gfx_SetPalette(lightPalette, sizeof_lightPalette, 0);
     }
 
-    edit_RedrawEditor(&studioContext, &studioPreferences);
+    edit_RedrawEditor();
 
     while (kb_AnyKey());
 
@@ -63,39 +61,39 @@ int main(void) {
         kb_Scan();
 
         if (kb_IsDown(kb_KeyYequ)) {
-            menu_File(&studioContext, &studioPreferences);
-            edit_RedrawEditor(&studioContext, &studioPreferences);
+            menu_File();
+            edit_RedrawEditor();
             while (kb_AnyKey());
         } else if (kb_IsDown(kb_KeyWindow)) {
             while (kb_AnyKey());
         } else if (kb_IsDown(kb_KeyZoom)) {
-            menu_Goto(&studioContext);
-            edit_RedrawEditor(&studioContext, &studioPreferences);
+            menu_Goto();
+            edit_RedrawEditor();
             while (kb_AnyKey());
         } else if (kb_IsDown(kb_KeyTrace)) {
-            char insert = menu_Chars(&studioContext);
+            // char insert = menu_Chars();
 
             if (studioContext.fileSize < MAX_FILE_SIZE && studioContext.fileIsOpen) {
-                util_InsertChar(insert, &studioContext);
+                // util_InsertChar(insert);
             }
 
-            edit_RedrawEditor(&studioContext, &studioPreferences);
+            edit_RedrawEditor();
             while (kb_AnyKey());
         } else if (kb_IsDown(kb_KeyGraph)) {
-            menu_Settings(&studioContext, &studioPreferences);
-            edit_RedrawEditor(&studioContext, &studioPreferences);
+            menu_Settings();
+            edit_RedrawEditor();
             while (kb_AnyKey());
         }
 
         if (studioContext.fileIsOpen) {
-            edit_OpenEditor(&studioContext, &studioPreferences);
+            edit_OpenEditor();
             studioContext.fileIsOpen = false;
             studioContext.fileIsSaved = true;
             studioContext.lineStart = 0;
             studioContext.newlineStart = 0;
             studioContext.totalLines = 0;
             studioContext.newlineCount = 0;
-            edit_RedrawEditor(&studioContext, &studioPreferences);
+            edit_RedrawEditor();
             while (kb_AnyKey());
         }
     }
@@ -103,7 +101,7 @@ int main(void) {
     asm_spi_EndFrame(); // Do this to be safe
     gfx_End();
 
-    util_WritePrefs(&studioPreferences);
+    util_WritePrefs();
 
     return 0;
 }

@@ -24,6 +24,7 @@ include 'include/equates.inc'
     public _asm_files_InsertChar
     public _asm_files_DeleteChar
     public _asm_files_CreateProg
+    public _asm_files_findPrgms
 
     extern _asm_misc_ClearBuffer
 
@@ -435,4 +436,91 @@ _checkEOF: ; bc = current address being read; destroys hl and a
     sbc hl, bc
     ret nc
     cp a, a
+    ret
+
+_asm_files_findPrgms:
+    push ix
+    ld ix, ti.pixelShadow
+    ld iy, 0
+    ld hl, (ti.progPtr)
+
+.searchLoop:
+    ld de, (ti.pTemp)
+    or a, a
+    sbc hl, de
+    jr z, .exit
+    jr c, .exit
+    add hl, de
+    ld a, (hl)
+    and a, $1F
+    cp a, ti.ProgObj
+    jr z, .isProgram
+    cp a, ti.ProtProgObj
+    jr nz, .skipEntry
+  
+.isProgram:
+    call _checkIfBasic
+    jr z, .skipEntry
+    ld de, -6
+    add hl, de
+    ld b, (hl)
+    dec hl
+
+.storeName:
+    ld a, (hl)
+    ld (ix), a
+    dec hl
+    inc ix
+    djnz .storeName
+    ld (ix), 0
+    inc ix
+    inc iy
+    jr .searchLoop
+
+.skipEntry:
+    ld de, -6
+    add hl, de
+    ld a, (hl)
+    inc a
+    neg
+    ld e, a
+    add hl, de
+    jr .searchLoop
+
+.exit:
+    pop ix
+    lea hl, iy
+    ret
+
+_checkIfBasic:
+    push hl
+    ld de, -6
+    add hl, de
+    ld c, (hl)
+    inc hl
+    ld a, (hl)
+    ld (ti.scrapMem + 2), a
+    ld de, (ti.scrapMem)
+    inc hl
+    ld d, (hl)
+    inc hl
+    ld e, (hl)
+    call ti.ChkInRam
+    jr z, .inRam
+    ld hl, 10
+    add hl, de
+    ld a, c
+    ld bc, 0
+    ld c, a
+    add hl, bc
+    ex de, hl
+
+.inRam:
+    pop hl
+    ld a, (de)
+    cp a, ti.tExtTok
+    ret nz
+    inc de
+    ld a, (de)
+    cp a, ti.tAsm84CeCmp
     ret

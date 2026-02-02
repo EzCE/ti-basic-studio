@@ -23,18 +23,14 @@ extern "C" {
 /**
  * @brief Redraw the editor view.
  * 
- * @param studioContext eZ80 Studio context struct.
- * @param studioPreferences eZ80 Studio preferences struct.
  */
-void edit_RedrawEditor(struct context_t *studioContext, struct preferences_t *studioPreferences);
+void edit_RedrawEditor(void);
 
 /**
  * @brief Opens the editor view.
  * 
- * @param studioContext eZ80 Studio context struct.
- * @param studioPreferences eZ80 Studio preferences struct.
  */
-void edit_OpenEditor(struct context_t *studioContext, struct preferences_t *studioPreferences);
+void edit_OpenEditor(void);
 
 #ifdef __cplusplus
 }

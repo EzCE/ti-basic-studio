@@ -43,10 +43,9 @@ bool hlight_Number(char *string, char *stringEnd);
  * 
  * @param string Pointer to start of token.
  * @param stringEnd Pointer to end of token.
- * @param highlighting Whether highlighting is enabled.
  * @return uint8_t Highlight color.
  */
-uint8_t hlight_GetHighlightColor(char *string, char *stringEnd, bool highlighting);
+uint8_t hlight_GetHighlightColor(char *string, char *stringEnd);
 
 #ifdef __cplusplus
 }

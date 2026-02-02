@@ -24,24 +24,21 @@ extern "C" {
 /**
  * @brief Read preferences from the AppVar, or set the default preferences if the AppVar doesn't exist.
  * 
- * @param studioPreferences eZ80 Studio preferences struct.
  */
-void util_ReadPrefs(struct preferences_t *studioPreferences);
+void util_ReadPrefs(void);
 
 /**
  * @brief Write preferences to AppVar.
  * 
- * @param studioPreferences eZ80 Studio preferences struct.
  */
-void util_WritePrefs(struct preferences_t *studioPreferences);
+void util_WritePrefs(void);
 
 /**
  * @brief Gets a list of openable files into os_PixelShadow.
  * 
  * @param fileCount Pointer to an int holding the number of openable files.
- * @param header Header string to search for.
  */
-void util_GetFiles(unsigned int *fileCount, char *header);
+void util_GetFiles(unsigned int *fileCount);
 
 /**
  * @brief Returns a pointer to the end of a token.
@@ -65,11 +62,10 @@ char *util_GetStringStart(char *string);
  * @brief Inserts a character at the current cursor location in the currently opened file.
  * 
  * @param character Character to insert.
- * @param studioContext eZ80 Studio context struct.
  * @return true Character inserted succesfully.
  * @return false Character was not inserted.
  */
-bool util_InsertChar(char character, struct context_t *studioContext);
+bool util_InsertChar(char character);
 
 /**
  * @brief Displays a box asking for an input.
@@ -94,12 +90,11 @@ void util_WaitBeforeKeypress(clock_t *clockOffset, bool *keyPressed);
 /**
  * @brief Opens a file and sets the context accordingly.
  * 
- * @param studioContext eZ80 Studio context struct.
  * @param fileName Name of the file to open.
  * @return true File opened successfully.
  * @return false File was not opened.
  */
-bool util_OpenFile(struct context_t *studioContext, char *fileName);
+bool util_OpenFile(char *fileName);
 
 #ifdef __cplusplus
 }

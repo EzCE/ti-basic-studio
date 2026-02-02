@@ -98,45 +98,6 @@ void menu_Error(struct error_t error) {
     }
 }
 
-void menu_YesNoRedraw(bool returnVal, unsigned int x, uint8_t y, uint8_t buttonWidth) {
-    asm_spi_BeginFrame();
-    gfx_SetColor(BACKGROUND);
-    gfx_FillRectangle_NoClip(x, y, buttonWidth * 2 + 2, 16);
-    gfx_SetColor(OUTLINE);
-    gfx_FillRectangle_NoClip(x + (buttonWidth + 2) * !returnVal, y, buttonWidth, 16);
-    fontlib_SetCursorPosition(x + (buttonWidth - 21) / 2, y + 2);
-    fontlib_DrawString("Yes");
-    fontlib_SetCursorPosition(x + buttonWidth + 2 + (buttonWidth - 14) / 2, y + 2);
-    fontlib_DrawString("No");
-    asm_spi_EndFrame();
-}
-
-bool menu_YesNo(unsigned int x, uint8_t y, uint8_t buttonWidth) {
-    bool returnVal = true;
-    menu_YesNoRedraw(returnVal, x, y, buttonWidth);
-
-    while(kb_AnyKey());
-
-    while (!kb_IsDown(kb_KeyClear) && !kb_IsDown(kb_KeyEnter) && !kb_IsDown(kb_Key2nd)) {
-        kb_Scan();
-
-        if (kb_IsDown(kb_KeyLeft) || kb_IsDown(kb_KeyRight)) {
-            returnVal = !returnVal;
-            menu_YesNoRedraw(returnVal, x, y, buttonWidth);
-            while(kb_AnyKey());
-        }
-    }
-
-    if (kb_IsDown(kb_KeyClear)) {
-        while(kb_AnyKey());
-        return false;
-    }
-
-    while(kb_AnyKey());
-
-    return returnVal;
-}
-
 bool menu_Warning(uint8_t warning) {
     asm_spi_BeginFrame();
     gfx_SetColor(OUTLINE);
@@ -175,69 +136,126 @@ bool menu_Warning(uint8_t warning) {
     return menu_YesNo(83, 136, 71);
 }
 
-static bool menu_MiniMenu(bool *initialOption, unsigned int x, uint8_t y, unsigned int width, uint8_t height, char *option1, char *option2) {
-    bool optionSelected = !(*initialOption);
-    ui_DrawMenuBox(x, y, width, height, optionSelected, 2, option1, option2);
+static void menu_YesNoRedraw(bool returnVal, unsigned int x, uint8_t y, uint8_t buttonWidth) {
+    asm_spi_BeginFrame();
+    gfx_SetColor(BACKGROUND);
+    gfx_FillRectangle_NoClip(x, y, buttonWidth * 2 + 2, 16);
+    gfx_SetColor(OUTLINE);
+    gfx_FillRectangle_NoClip(x + (buttonWidth + 2) * !returnVal, y, buttonWidth, 16);
+    fontlib_SetCursorPosition(x + (buttonWidth - 21) / 2, y + 2);
+    fontlib_DrawString("Yes");
+    fontlib_SetCursorPosition(x + buttonWidth + 2 + (buttonWidth - 14) / 2, y + 2);
+    fontlib_DrawString("No");
+    asm_spi_EndFrame();
+}
+
+bool menu_YesNo(unsigned int x, uint8_t y, uint8_t buttonWidth) {
+    bool returnVal = true;
+    menu_YesNoRedraw(returnVal, x, y, buttonWidth);
+
+    while(kb_AnyKey());
+
+    while (!kb_IsDown(kb_KeyClear) && !kb_IsDown(kb_KeyEnter) && !kb_IsDown(kb_Key2nd)) {
+        kb_Scan();
+
+        if (kb_IsDown(kb_KeyLeft) || kb_IsDown(kb_KeyRight)) {
+            returnVal = !returnVal;
+            menu_YesNoRedraw(returnVal, x, y, buttonWidth);
+            while(kb_AnyKey());
+        }
+    }
+
+    if (kb_IsDown(kb_KeyClear)) {
+        while(kb_AnyKey());
+        return false;
+    }
+
+    while(kb_AnyKey());
+
+    return returnVal;
+}
+
+static bool menu_MiniMenu(bool *initialOption, unsigned int x, uint8_t y, unsigned int width, char *option1, char *option2) {
+    const char *options[2] = {option1, option2};
+
+    struct menu_t menu = {
+        .option = !(*initialOption),
+        .totalOptions = 2,
+        .options = options,
+        .callback = NULL,
+    };
+
+    ui_DrawMenuBox(x, y, width, &menu);
 
     while (!kb_IsDown(kb_KeyClear) && !kb_IsDown(kb_KeyEnter) && !kb_IsDown(kb_Key2nd) && !kb_IsDown(kb_KeyLeft)) {
         kb_Scan();
 
         if (kb_IsDown(kb_KeyUp) || kb_IsDown(kb_KeyDown)) {
-            optionSelected = !optionSelected;
-            ui_DrawMenuBox(x, y, width, height, optionSelected, 2, option1, option2);
+            menu.option = !menu.option;
+            ui_DrawMenuBox(x, y, width, &menu);
             while (kb_AnyKey());
         }
     }
 
     if (kb_IsDown(kb_Key2nd) || kb_IsDown(kb_KeyEnter)) {
         while (kb_AnyKey());
-        *initialOption = !optionSelected; // Not sure why it had to be ! but who knows
+        *initialOption = !menu.option; // Not sure why it had to be ! but who knows
         return true; // Something was changed
     }
 
     return false; // Something was not changed
 }
 
-static void menu_FileOpenRedraw(char *fileNames, unsigned int totalLines, unsigned int fileCount, unsigned int fileStartLoc, uint8_t fileSelected, uint8_t rowsPerScreen, uint8_t boxY, uint8_t boxHeight) {
-    if (!fileCount) {
-        gfx_SetColor(BACKGROUND);
-        gfx_FillRectangle_NoClip(86, 117, 138, 18);
+void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *menu, kb_lkey_t exitKey) {
+    bool keyPressed = false;
+    clock_t clockOffset = clock();
 
-        gfx_SetColor(OUTLINE);
-        gfx_Rectangle_NoClip(84, 115, 142, 22);
-        gfx_Rectangle_NoClip(85, 116, 140, 20);
+    asm_spi_BeginFrame();
+    ui_DrawUIMain(0);
+    ui_DrawMenuBox(x, y, width, menu);
+    asm_spi_EndFrame();
 
-        fontlib_SetForegroundColor(TEXT_DEFAULT);
-        fontlib_SetCursorPosition(106, 120);
-        fontlib_DrawString("No files found");
-    } else {
-        gfx_SetColor(BACKGROUND);
-        gfx_FillRectangle_NoClip(86, boxY + 16, 128, boxHeight - 18);
+    while (!kb_IsDown(kb_KeyClear) && !kb_IsDown(exitKey)) {
+        kb_Scan();
 
-        gfx_SetColor(OUTLINE);
-        gfx_FillRectangle_NoClip(87 + fileSelected % 2 * 64, boxY + 17 + fileSelected / 2 * 17, 62, 16); // Cursor over selected item in menu
-
-        unsigned int fileNameDrawing = fileStartLoc * 9; 
-
-        for (uint8_t drawRow = 0; drawRow < rowsPerScreen; drawRow++) {
-            fontlib_SetCursorPosition(90, boxY + 19 + drawRow * 17);
-            fontlib_DrawString(&fileNames[fileNameDrawing]);
-            fileNameDrawing += 9;
-
-            if (fileNameDrawing == fileCount * 9) {
-                break;
-            }
-
-            fontlib_SetCursorPosition(154, boxY + 19 + drawRow * 17);
-            fontlib_DrawString(&fileNames[fileNameDrawing]);
-            fileNameDrawing += 9;
+        if (!kb_AnyKey()) {
+            keyPressed = false;
+            clockOffset = clock();
         }
 
-        ui_DrawScrollbar(216, boxY + 16, boxHeight - 18, totalLines, fileStartLoc / 2, rowsPerScreen);
+        if ((kb_IsDown(kb_KeyUp) || kb_IsDown(kb_KeyDown)) && (!keyPressed || clock() - clockOffset > CLOCKS_PER_SEC / 16)) {
+            if (kb_IsDown(kb_KeyUp)) {
+                if (menu->option == 0) { // Loop the cursor
+                    menu->option = menu->totalOptions - 1;
+                } else {
+                    menu->option -= 1;
+                }
+            } else if (kb_IsDown(kb_KeyDown)) {
+                if (menu->option == menu->totalOptions - 1) { // Loop the cursor
+                    menu->option = 0;
+                } else {
+                    menu->option += 1;
+                }
+            }
+
+            asm_spi_BeginFrame();
+            ui_DrawMenuBox(x, y, width, menu);
+            asm_spi_EndFrame();
+
+            util_WaitBeforeKeypress(&clockOffset, &keyPressed);
+        } else if (kb_IsDown(kb_Key2nd) || kb_IsDown(kb_KeyEnter) || kb_IsDown(kb_KeyLeft) || kb_IsDown(kb_KeyRight)) {
+            if (menu->callback(menu)) {
+                return;
+            }
+
+            asm_spi_BeginFrame();
+            ui_DrawMenuBox(x, y, width, menu);
+            asm_spi_EndFrame();
+        }
     }
 }
 
-static void menu_FileNew(struct context_t *studioContext) {
+static void menu_FileNew(void) {
     while (kb_AnyKey());
     asm_spi_BeginFrame();
     gfx_SetColor(OUTLINE);
@@ -280,16 +298,56 @@ static void menu_FileNew(struct context_t *studioContext) {
         ti_Write(&header, 2, 1, file);
         ti_Close(file);
 
-        if (!util_OpenFile(studioContext, newFile)) {
+        if (!util_OpenFile(newFile)) {
             struct error_t error = {0, ERROR_NO_MEM};
             menu_Error(error);
         }
-
-        //dbg_printf("-----\nfileIsOpen: %d\nfileIsSaved: %d\npageDataStart: %p\nrowDataStart: %p\nfileName: %s\nfileSize: %d\nopenEOF: %p\nnewlineCount: %d\ntotalLines: %d\nnewlineStart: %d\nlineStart: %d\nrow: %d\ncolumn: %d\nrowLength: %d\n-----\n", studioContext->fileIsOpen, studioContext->fileIsSaved, studioContext->pageDataStart, studioContext->rowDataStart, studioContext->fileName, studioContext->fileSize, studioContext->openEOF, studioContext->newlineCount, studioContext->totalLines, studioContext->newlineStart, studioContext->lineStart, studioContext->row, studioContext->column, studioContext->rowLength);
     }
 }
 
-static void menu_FileOpen(struct context_t *studioContext, struct preferences_t *studioPreferences, char *fileNames, unsigned int fileCount) {
+static void menu_FileOpenRedraw(unsigned int totalLines, unsigned int fileCount, unsigned int fileStartLoc, uint8_t fileSelected, uint8_t rowsPerScreen, uint8_t boxY, uint8_t boxHeight) {
+    char *fileNames = (char *)os_PixelShadow;
+
+    if (!fileCount) {
+        gfx_SetColor(BACKGROUND);
+        gfx_FillRectangle_NoClip(86, 117, 138, 18);
+
+        gfx_SetColor(OUTLINE);
+        gfx_Rectangle_NoClip(84, 115, 142, 22);
+        gfx_Rectangle_NoClip(85, 116, 140, 20);
+
+        fontlib_SetForegroundColor(TEXT_DEFAULT);
+        fontlib_SetCursorPosition(106, 120);
+        fontlib_DrawString("No files found");
+    } else {
+        gfx_SetColor(BACKGROUND);
+        gfx_FillRectangle_NoClip(86, boxY + 16, 128, boxHeight - 18);
+
+        gfx_SetColor(OUTLINE);
+        gfx_FillRectangle_NoClip(87 + fileSelected % 2 * 64, boxY + 17 + fileSelected / 2 * 17, 62, 16); // Cursor over selected item in menu
+
+        unsigned int fileNameDrawing = fileStartLoc * 9; 
+
+        for (uint8_t drawRow = 0; drawRow < rowsPerScreen; drawRow++) {
+            fontlib_SetCursorPosition(90, boxY + 19 + drawRow * 17);
+            fontlib_DrawString(&fileNames[fileNameDrawing]);
+            fileNameDrawing += 9;
+
+            if (fileNameDrawing == fileCount * 9) {
+                break;
+            }
+
+            fontlib_SetCursorPosition(154, boxY + 19 + drawRow * 17);
+            fontlib_DrawString(&fileNames[fileNameDrawing]);
+            fileNameDrawing += 9;
+        }
+
+        ui_DrawScrollbar(216, boxY + 16, boxHeight - 18, totalLines, fileStartLoc / 2, rowsPerScreen);
+    }
+}
+
+static void menu_FileOpen(unsigned int fileCount) {
+    char *fileNames = (char *)os_PixelShadow;
     while (kb_AnyKey());
 
     unsigned int rowsPerScreen = (fileCount + 1) / 2;
@@ -301,7 +359,7 @@ static void menu_FileOpen(struct context_t *studioContext, struct preferences_t 
     uint8_t boxY = 101 - rowsPerScreen * 17 / 2;
     uint8_t boxHeight =  19 + rowsPerScreen * 17;
 
-    unsigned int fileStartLoc = 0; // It's CEaShell all over again
+    unsigned int fileStartLoc = 0;
     unsigned int fileSelected = 0;
 
     asm_spi_BeginFrame();
@@ -313,7 +371,7 @@ static void menu_FileOpen(struct context_t *studioContext, struct preferences_t 
     fontlib_SetCursorPosition(122, boxY + 2);
     fontlib_DrawString("Open file");
 
-    menu_FileOpenRedraw(fileNames, (fileCount + 1) / 2, fileCount, 0, 0, rowsPerScreen, boxY, boxHeight);
+    menu_FileOpenRedraw((fileCount + 1) / 2, fileCount, 0, 0, rowsPerScreen, boxY, boxHeight);
 
     asm_spi_EndFrame();
 
@@ -390,7 +448,7 @@ static void menu_FileOpen(struct context_t *studioContext, struct preferences_t 
             }
 
             asm_spi_BeginFrame();
-            menu_FileOpenRedraw(fileNames, (fileCount + 1) / 2, fileCount, fileStartLoc, fileSelected, rowsPerScreen, boxY, boxHeight);
+            menu_FileOpenRedraw((fileCount + 1) / 2, fileCount, fileStartLoc, fileSelected, rowsPerScreen, boxY, boxHeight);
             asm_spi_EndFrame();
 
             util_WaitBeforeKeypress(&clockOffset, &keyPressed);
@@ -402,130 +460,104 @@ static void menu_FileOpen(struct context_t *studioContext, struct preferences_t 
         return; // Return early
     }
 
-    if (!util_OpenFile(studioContext, &fileNames[(fileStartLoc + fileSelected) * 9])) {
+    if (!util_OpenFile(&fileNames[(fileStartLoc + fileSelected) * 9])) {
+        asm_spi_BeginFrame();
         gfx_ZeroScreen();
-        ui_DrawUIMain(0, studioContext->totalLines, studioContext->lineStart);
+        ui_DrawUIMain(0);
 
-        if (studioContext->fileIsOpen) {
-            ui_UpdateText(studioContext, studioPreferences, UPDATE_ALL);
-            ui_DrawCursor(studioContext->row, studioContext->column, true, false);
+        if (studioContext.fileIsOpen) {
+            ui_UpdateText(UPDATE_ALL);
+            ui_DrawCursor(true, false);
         } else {
             ui_NoFile();
         }
 
-        ui_DrawMenuBox(0, 168, 73, 55, 1, 3, "New file", "Open file", "Save file");
         struct error_t error = {0, ERROR_NO_MEM};
         menu_Error(error);
-    }
-
-    //dbg_printf("-----\nfileIsOpen: %d\nfileIsSaved: %d\npageDataStart: %p\nrowDataStart: %p\nfileName: %s\nfileSize: %d\nopenEOF: %p\nnewlineCount: %d\ntotalLines: %d\nnewlineStart: %d\nlineStart: %d\nrow: %d\ncolumn: %d\nrowLength: %d\n-----\n", studioContext->fileIsOpen, studioContext->fileIsSaved, studioContext->pageDataStart, studioContext->rowDataStart, studioContext->fileName, studioContext->fileSize, studioContext->openEOF, studioContext->newlineCount, studioContext->totalLines, studioContext->newlineStart, studioContext->lineStart, studioContext->row, studioContext->column, studioContext->rowLength);
-}
-
-void menu_File(struct context_t *studioContext, struct preferences_t *studioPreferences) {
-    asm_spi_BeginFrame();
-    ui_DrawUIMain(1, studioContext->totalLines, studioContext->lineStart);
-    asm_spi_EndFrame();
-
-    while (kb_AnyKey()); // Wait for key to be released
-
-    asm_spi_BeginFrame();
-    ui_DrawUIMain(0, studioContext->totalLines, studioContext->lineStart);
-    ui_DrawMenuBox(0, 168, 73, 55, 0, 3, "New file", "Open file", "Save file");
-    asm_spi_EndFrame();
-
-    uint8_t option = 0;
-
-    bool keyPressed = false;
-    clock_t clockOffset = clock();
-
-    while (!kb_IsDown(kb_KeyClear) && !kb_IsDown(kb_KeyYequ) && !kb_IsDown(kb_Key2nd) && !kb_IsDown(kb_KeyEnter)) {
-        kb_Scan();
-
-        if (!kb_AnyKey()) {
-            keyPressed = false;
-            clockOffset = clock();
-        }
-
-        if (kb_Data[7] && (!keyPressed || clock() - clockOffset > CLOCKS_PER_SEC / 16)) {
-            if (kb_IsDown(kb_KeyUp)) {
-                if (option == 0) { // Loop the cursor
-                    option = 2;
-                } else {
-                    option -= 1;
-                }
-            } else if (kb_IsDown(kb_KeyDown)) {
-                if (option == 2) { // Loop the cursor
-                    option = 0;
-                } else {
-                    option += 1;
-                }
-            }
-
-            asm_spi_BeginFrame();
-            ui_DrawMenuBox(0, 168, 73, 55, option, 3, "New file", "Open file", "Save file");
-            asm_spi_EndFrame();
-
-            util_WaitBeforeKeypress(&clockOffset, &keyPressed);
-        }
-    }
-
-    if (kb_IsDown(kb_KeyYequ)) { // Ensure the menu doesn't get opened again immediately
-        asm_spi_BeginFrame();
-        ui_DrawUIMain(1, studioContext->totalLines, studioContext->lineStart);
         asm_spi_EndFrame();
-
-        while (kb_AnyKey());
-    } else if (kb_IsDown(kb_Key2nd) || kb_IsDown(kb_KeyEnter)) {
-        switch (option) {
-            case 0: // New file
-                if (studioContext->fileIsSaved || menu_Warning(WARNING_UNSAVED)) {
-                    edit_RedrawEditor(studioContext, studioPreferences);
-                    menu_FileNew(studioContext);
-                }
-
-                break;
-            case 1: { // Open file
-                if (studioContext->fileIsSaved || menu_Warning(WARNING_UNSAVED)) {
-                    edit_RedrawEditor(studioContext, studioPreferences);
-                    unsigned int fileCount = 0;
-                    util_GetFiles(&fileCount, SOURCE_HEADER);
-                    menu_FileOpen(studioContext, studioPreferences, (char *)os_PixelShadow, fileCount);
-                }
-
-                break;
-            }
-            case 2: // Save file
-                if (!(studioContext->fileIsOpen)) {
-                    break;
-                }
-
-                studioContext->fileIsSaved = true;
-
-                if (!asm_files_WriteFile(studioContext->fileName, studioContext->fileSize)) {
-                    struct error_t error = {0, ERROR_NO_MEM};
-                    menu_Error(error);
-                }
-
-                while (kb_AnyKey());
-
-                // dbg_printf("fileIsOpen: %d\nfileIsSaved: %d\npageDataStart: %p\nrowDataStart: %p\nfileName: %s\nfileSize: %d\nopenEOF: %p\nnewlineCount: %d\ntotalLines: %d\nnewLineStart: %d\nlineStart: %d\nrow: %d\ncolumn: %d\nrowLength: %d\ninputMode: %d\n", studioContext->fileIsOpen, studioContext->fileIsSaved, studioContext->pageDataStart, studioContext->rowDataStart, studioContext->fileName, studioContext->fileSize, studioContext->openEOF, studioContext->newlineCount, studioContext->totalLines, studioContext->newlineStart, studioContext->lineStart, studioContext->row, studioContext->column, studioContext->rowLength, studioContext->inputMode);
-
-                break;
-            default:
-                break;
-        }
     }
 }
 
-void menu_Goto(struct context_t *studioContext) {
+static bool menu_FileCallback(struct menu_t *menu) {
+    if (kb_IsDown(kb_KeyLeft) || kb_IsDown(kb_KeyRight)) {
+        return false;
+    }
+
+    switch (menu->option) {
+        case 0: // New file
+            if (studioContext.fileIsSaved || menu_Warning(WARNING_UNSAVED)) {
+                edit_RedrawEditor();
+                menu_FileNew();
+            }
+
+            break;
+        case 1: { // Open file
+            if (studioContext.fileIsSaved || menu_Warning(WARNING_UNSAVED)) {
+                edit_RedrawEditor();
+                unsigned int fileCount = 0;
+                util_GetFiles(&fileCount);
+                menu_FileOpen(fileCount);
+            }
+
+            break;
+        }
+        case 2: // Save file
+            if (!(studioContext.fileIsOpen)) {
+                break;
+            }
+
+            if (!asm_files_WriteFile(studioContext.fileName, studioContext.fileSize)) {
+                struct error_t error = {0, ERROR_NO_MEM};
+                menu_Error(error);
+            } else {
+                studioContext.fileIsSaved = true;
+            }
+
+            break;
+        default:
+            break;
+    }
+
+    while (kb_AnyKey());
+    return true;
+}
+
+void menu_File(void) {
+    const char *options[3] = {"New file", "Open file", "Save file"};
+
+    struct menu_t menu = {
+        .option = 0,
+        .totalOptions = 3,
+        .options = options,
+        .callback = menu_FileCallback,
+    };
+
     asm_spi_BeginFrame();
-    ui_DrawUIMain(3, studioContext->totalLines, studioContext->lineStart);
+    ui_DrawUIMain(1);
+    asm_spi_EndFrame();
+
+    while (kb_AnyKey()); // Wait for key to be released
+
+    menu_Open(0, 168, 73, &menu, kb_KeyYequ);
+
+    if (kb_IsDown(kb_KeyYequ)) {
+        asm_spi_BeginFrame();
+        ui_DrawUIMain(1);
+        asm_spi_EndFrame();
+    }
+
+    while (kb_AnyKey());
+}
+
+void menu_Goto(void) {
+    asm_spi_BeginFrame();
+    ui_DrawUIMain(3);
     asm_spi_EndFrame();
 
     while (kb_AnyKey()); // Wait for key to be released
 
     asm_spi_BeginFrame();
-    ui_DrawUIMain(0, studioContext->totalLines, studioContext->lineStart);
+    ui_DrawUIMain(0);
     gfx_SetColor(OUTLINE);
     gfx_FillRectangle_NoClip(101, 207, 71, 16);
     gfx_Rectangle_NoClip(172, 207, 36, 18);
@@ -544,29 +576,29 @@ void menu_Goto(struct context_t *studioContext) {
     if (input != NULL) {
         int targetLine = asm_misc_StringToInt(input) - 1;
 
-        if (targetLine >= 0 && (unsigned int)targetLine < studioContext->newlineCount) {
-            studioContext->row = 0;
-            studioContext->column = 0;
+        if (targetLine >= 0 && (unsigned int)targetLine < studioContext.newlineCount) {
+            studioContext.row = 0;
+            studioContext.column = 0;
 
-            while (studioContext->newlineStart != (unsigned int)targetLine) {
-                if ((unsigned int)targetLine < studioContext->newlineStart) {
-                    studioContext->newlineStart -= ((*(studioContext->pageDataStart - 1) == '\n') || !(studioContext->lineStart));
-                    studioContext->lineStart--;
-                    studioContext->pageDataStart = asm_files_PreviousLine(studioContext->pageDataStart, studioContext->openEOF);
-                    studioContext->rowDataStart = studioContext->pageDataStart;
-                    studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
-                } else if (studioContext->lineStart + 14 < studioContext->totalLines) {
-                    studioContext->lineStart++;
-                    studioContext->pageDataStart = asm_files_NextLine(studioContext->pageDataStart);
-                    studioContext->rowDataStart = studioContext->pageDataStart;
-                    studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
-                    studioContext->newlineStart += (*(studioContext->pageDataStart - 1) == '\n');
+            while (studioContext.newlineStart != (unsigned int)targetLine) {
+                if ((unsigned int)targetLine < studioContext.newlineStart) {
+                    studioContext.newlineStart -= ((*(studioContext.pageDataStart - 1) == '\n') || !(studioContext.lineStart));
+                    studioContext.lineStart--;
+                    studioContext.pageDataStart = asm_files_PreviousLine(studioContext.pageDataStart, studioContext.openEOF);
+                    studioContext.rowDataStart = studioContext.pageDataStart;
+                    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+                } else if (studioContext.lineStart + 14 < studioContext.totalLines) {
+                    studioContext.lineStart++;
+                    studioContext.pageDataStart = asm_files_NextLine(studioContext.pageDataStart);
+                    studioContext.rowDataStart = studioContext.pageDataStart;
+                    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+                    studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == '\n');
                 } else {
-                    for (unsigned int currentLine = studioContext->newlineStart; currentLine < (unsigned int)targetLine;) {
-                        studioContext->row++;
-                        studioContext->rowDataStart = asm_files_NextLine(studioContext->rowDataStart);
-                        studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
-                        currentLine += (*(studioContext->rowDataStart - 1) == '\n');
+                    for (unsigned int currentLine = studioContext.newlineStart; currentLine < (unsigned int)targetLine;) {
+                        studioContext.row++;
+                        studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
+                        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+                        currentLine += (*(studioContext.rowDataStart - 1) == '\n');
                     }
 
                     break; // Ensure it doesn't get stuck in an infinite loop if line is right at the end
@@ -578,7 +610,7 @@ void menu_Goto(struct context_t *studioContext) {
     if (!kb_IsDown(kb_KeyClear)) {
         if (kb_IsDown(kb_KeyZoom)) { // Ensure the menu doesn't get opened again immediately
             asm_spi_BeginFrame();
-            ui_DrawUIMain(3, studioContext->totalLines, studioContext->lineStart);
+            ui_DrawUIMain(3);
             asm_spi_EndFrame();
         }
 
@@ -586,6 +618,7 @@ void menu_Goto(struct context_t *studioContext) {
     }
 }
 
+/*
 void menu_CharsRedraw(uint8_t selected, const char *chars) {
     gfx_SetColor(OUTLINE);
     gfx_FillRectangle_NoClip(165, 178, 117, 45);
@@ -616,9 +649,9 @@ void menu_CharsRedraw(uint8_t selected, const char *chars) {
     }
 }
 
-char menu_Chars(struct context_t *studioContext) {
+char menu_Chars(void) {
     asm_spi_BeginFrame();
-    ui_DrawUIMain(4, studioContext->totalLines, studioContext->lineStart);
+    ui_DrawUIMain(4);
     asm_spi_EndFrame();
 
     while (kb_AnyKey()); // Wait for key to be released
@@ -678,7 +711,7 @@ char menu_Chars(struct context_t *studioContext) {
     if (!kb_IsDown(kb_KeyClear)) {
         if (kb_IsDown(kb_KeyTrace)) { // Ensure the menu doesn't get opened again immediately
             asm_spi_BeginFrame();
-            ui_DrawUIMain(4, studioContext->totalLines, studioContext->lineStart);
+            ui_DrawUIMain(4);
             asm_spi_EndFrame();
         }
 
@@ -687,6 +720,7 @@ char menu_Chars(struct context_t *studioContext) {
 
     return '\0';
 }
+*/
 
 static void menu_About(void) {
     asm_spi_BeginFrame();
@@ -703,16 +737,16 @@ static void menu_About(void) {
     fontlib_DrawString("About");
 
     fontlib_SetCursorPosition(87, 73);
-    fontlib_DrawString("eZ80 Studio");
+    fontlib_DrawString("TI-BASIC Studio");
     fontlib_SetCursorPosition(87, 85);
     fontlib_DrawString("Version: "VERSION_NO);
 
     gfx_HorizLine_NoClip(87, 98, 136);
 
     fontlib_SetCursorPosition(87, 100);
-    fontlib_DrawString("An eZ80 IDE for TI");
+    fontlib_DrawString("A TI-BASIC IDE for");
     fontlib_SetCursorPosition(87, 112);
-    fontlib_DrawString("eZ80 calculators.");
+    fontlib_DrawString("TI eZ80 calculators.");
 
     gfx_HorizLine_NoClip(87, 125, 136);
 
@@ -730,92 +764,60 @@ static void menu_About(void) {
     while (!kb_AnyKey());
 }
 
-void menu_Settings(struct context_t *studioContext, struct preferences_t *studioPreferences) {
+static bool menu_SettingsCallback(struct menu_t *menu) {
+    if (kb_IsDown(kb_KeyLeft)) {
+        return false;
+    }
+
+    switch (menu->option) {
+        case 0: // Themes
+            menu_MiniMenu(&(studioPreferences.theme), 158, 151, 47, "Dark", "Light");
+            if (studioPreferences.theme) {
+                gfx_SetPalette(darkPalette, sizeof_darkPalette, 0);
+            } else {
+                gfx_SetPalette(lightPalette, sizeof_lightPalette, 0);
+            }
+
+            break;
+        case 1: // Highlighting
+            menu_MiniMenu(&(studioPreferences.highlighting), 172, 168, 33, "On", "Off");
+            break;
+        case 2: // About
+            if (!kb_IsDown(kb_KeyRight)) { // Don't open with the right arrow like the other menus
+                menu_About();
+                return true;
+            } else {
+                return false;
+            }
+
+            break;
+    }
+
+    edit_RedrawEditor();
+    return false;
+}
+
+void menu_Settings(void) {
+    const char *options[3] = {"Themes       \xBB", "Highlighting \xBB", "About"}; // \xBB is a right arrow icon
+
+    struct menu_t menu = {
+        .option = 0,
+        .totalOptions = 3,
+        .options = options,
+        .callback = menu_SettingsCallback,
+    };
+
     asm_spi_BeginFrame();
-    ui_DrawUIMain(5, studioContext->totalLines, studioContext->lineStart);
+    ui_DrawUIMain(5);
     asm_spi_EndFrame();
 
     while (kb_AnyKey()); // Wait for key to be released
 
-    asm_spi_BeginFrame();
-    ui_DrawUIMain(0, studioContext->totalLines, studioContext->lineStart);
-    ui_DrawMenuBox(203, 168, 107, 55, 0, 3, "Themes       \xBB", "Highlighting \xBB", "About"); // \xBB is a right arrow icon
-    asm_spi_EndFrame();
-
-    uint8_t option = 0;
-
-    bool keyPressed = false;
-    clock_t clockOffset = clock();
-
-    while (!kb_IsDown(kb_KeyClear) && !kb_IsDown(kb_KeyGraph)) {
-        kb_Scan();
-
-        if (!kb_AnyKey()) {
-            keyPressed = false;
-            clockOffset = clock();
-        }
-
-        if ((kb_Data[7] || kb_IsDown(kb_KeyEnter) || kb_IsDown(kb_Key2nd)) && (!keyPressed || clock() - clockOffset > CLOCKS_PER_SEC / 16)) {
-            if (kb_IsDown(kb_KeyUp)) {
-                if (option == 0) { // Loop the cursor
-                    option = 2;
-                } else {
-                    option -= 1;
-                }
-            } else if (kb_IsDown(kb_KeyDown)) {
-                if (option == 2) { // Loop the cursor
-                    option = 0;
-                } else {
-                    option += 1;
-                }
-            }
-
-            if (kb_IsDown(kb_KeyRight) || kb_IsDown(kb_KeyEnter) || kb_IsDown(kb_Key2nd)) {
-                while (kb_AnyKey());
-
-                switch (option) {
-                    case 0: // Themes
-                        if (menu_MiniMenu(&(studioPreferences->theme), 158, 151, 47, 40, "Dark", "Light")) {
-
-                            if (studioPreferences->theme) {
-                                gfx_SetPalette(darkPalette, sizeof_darkPalette, 0);
-                            } else {
-                                gfx_SetPalette(lightPalette, sizeof_lightPalette, 0);
-                            }
-
-                            return; // Exit menu entirely
-                        }
-
-                        break;
-                    case 1: // Highlighting
-                        if (menu_MiniMenu(&(studioPreferences->highlighting), 172, 168, 33, 40, "On", "Off")) {
-                            return;
-                        }
-
-                        break;
-                    case 2: // About
-                        if (!kb_IsDown(kb_KeyRight)) { // Don't open with the right arrow like the other menus
-                            menu_About();
-                            return;
-                        }
-
-                        break;
-                }
-
-                edit_RedrawEditor(studioContext, studioPreferences);
-            }
-
-            asm_spi_BeginFrame();
-            ui_DrawMenuBox(203, 168, 107, 55, option, 3, "Themes       \xBB", "Highlighting \xBB", "About");
-            asm_spi_EndFrame();
-
-            util_WaitBeforeKeypress(&clockOffset, &keyPressed);
-        }
-    }
+    menu_Open(203, 168, 107, &menu, kb_KeyGraph);
 
     if (kb_IsDown(kb_KeyGraph)) { // Ensure the menu doesn't get opened again immediately
         asm_spi_BeginFrame();
-        ui_DrawUIMain(5, studioContext->totalLines, studioContext->lineStart);
+        ui_DrawUIMain(5);
         asm_spi_EndFrame();
 
         while (kb_AnyKey());

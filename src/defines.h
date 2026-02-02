@@ -225,6 +225,16 @@ struct context_t {
     uint8_t inputMode;              /* Current text input mode (A, a, 1). */
 };
 
+/** 
+ * Menu context information.
+ */
+struct menu_t {
+    uint8_t totalOptions;                                   /* Total number of options for the menu. */
+    uint8_t option;                                         /* Option currently selected in the menu. */
+    const char **options;                                   /* Array of option names. */
+    bool (*callback)(struct menu_t *menu);                  /* Menu callback function. */
+};
+
 /**
  * Opcode struct which holds the size and bytes associated with an opcode.
 */
@@ -237,6 +247,9 @@ struct error_t {
     uint16_t line;
     uint8_t code;
 };
+
+extern struct preferences_t studioPreferences;
+extern struct context_t studioContext;
 
 #ifdef __cplusplus
 }

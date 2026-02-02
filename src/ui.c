@@ -17,29 +17,26 @@
 
 #include <graphx.h>
 #include <stdint.h>
-#include <stdarg.h>
 #include <fontlibc.h>
 
 // Draw scrollbar
 void ui_DrawScrollbar(unsigned int x, uint8_t y, uint8_t boxHeight, unsigned int totalLines, unsigned int startLine, uint8_t linesPerPage) {
-    if (totalLines) {
-        unsigned int scrollBarLength = (float)boxHeight / ((float)totalLines / (float)linesPerPage) + 1;
+    unsigned int scrollBarLength = (float)boxHeight / ((float)totalLines / (float)linesPerPage) + 1;
 
-        if (scrollBarLength > boxHeight) {
-            scrollBarLength = boxHeight;
-        }
-
-        uint8_t scrollOffset = (float)boxHeight / (float)totalLines * (float)startLine;
-
-        gfx_SetColor(BACKGROUND);
-        gfx_FillRectangle_NoClip(x, y, 8, boxHeight);
-        gfx_SetColor(CURSOR);
-        gfx_FillRectangle_NoClip(x, y + scrollOffset, 8, scrollBarLength);
+    if (scrollBarLength > boxHeight) {
+        scrollBarLength = boxHeight;
     }
+
+    uint8_t scrollOffset = (float)boxHeight / (float)totalLines * (float)startLine;
+
+    gfx_SetColor(BACKGROUND);
+    gfx_FillRectangle_NoClip(x, y, 8, boxHeight);
+    gfx_SetColor(CURSOR);
+    gfx_FillRectangle_NoClip(x, y + scrollOffset, 8, scrollBarLength);
 }
 
 // Draw the main UI elements
-void ui_DrawUIMain(uint8_t button, unsigned int totalLines, unsigned int startLine) {
+void ui_DrawUIMain(uint8_t button) {
     // Clear area behind buttons and scrollbar
     gfx_SetColor(BACKGROUND);
     gfx_FillRectangle_NoClip(0, 225, 320, 15);
@@ -65,24 +62,28 @@ void ui_DrawUIMain(uint8_t button, unsigned int totalLines, unsigned int startLi
     fontlib_SetCursorPosition(18, 227);
     fontlib_DrawString("File");
     fontlib_SetCursorPosition(78, 227);
-    fontlib_DrawString("Build");
+    fontlib_DrawString("Tools");
     fontlib_SetCursorPosition(146, 227);
     fontlib_DrawString("Goto");
-    fontlib_SetCursorPosition(206, 227);
-    fontlib_DrawString("Chars");
+    fontlib_SetCursorPosition(210, 227);
+    fontlib_DrawString("Clip");
     fontlib_SetCursorPosition(260, 227);
     fontlib_DrawString("Settings");
 
-    ui_DrawScrollbar(312, 14, 209, totalLines, startLine, 14);
+    if (studioContext.fileIsOpen) {
+        ui_DrawScrollbar(312, 14, 209, studioContext.totalLines, studioContext.lineStart, 14);
+    }
 }
 
 // Draw a box with the menu items/cursor
-void ui_DrawMenuBox(unsigned int x, uint8_t y, uint8_t width, uint8_t height, uint8_t option, unsigned int optionCount, ...) {
+void ui_DrawMenuBox(unsigned int x, uint8_t y, uint8_t width, struct menu_t *menu) {
+    uint8_t height = menu->totalOptions * 17 + 6; // 17 px per option + 6 px border
+
     gfx_SetColor(BACKGROUND);
-    gfx_FillRectangle_NoClip(x, y, width, height);
+    gfx_FillRectangle_NoClip(x + 2, y + 2, width - 4, height - 4);
 
     gfx_SetColor(OUTLINE);
-    gfx_FillRectangle_NoClip(x + 1 + (2 * (x > 0)), y + 3 + (option * 17), width - 4 - (2 * ((x > 0) && (x + width < 310))), 17);
+    gfx_FillRectangle_NoClip(x + 1 + (2 * (x > 0)), y + 3 + (menu->option * 17), width - 4 - (2 * ((x > 0) && (x + width < 310))), 17);
 
     // Menu outline
     gfx_FillRectangle_NoClip(x, y, width, 2);
@@ -99,23 +100,20 @@ void ui_DrawMenuBox(unsigned int x, uint8_t y, uint8_t width, uint8_t height, ui
         gfx_FillRectangle_NoClip(x, y + height - 2, width, 2);
     }
 
-    va_list menuNames;
-    va_start(menuNames, optionCount);
-
     fontlib_SetForegroundColor(TEXT_DEFAULT);
 
-    for (unsigned int drawYOffset = 6; drawYOffset < 6 + optionCount * 17; drawYOffset += 17) {
-        fontlib_SetCursorPosition(x + 4 + (2 * (x > 0)), y + drawYOffset);
-        fontlib_DrawString(va_arg(menuNames, char *));
-    }
+    y += 6;
 
-    va_end(menuNames);
+    for (uint8_t i = 0; i < menu->totalOptions; i++) {
+        fontlib_SetCursorPosition(x + 4 + (2 * (x > 0)), y + i * 17);
+        fontlib_DrawString(menu->options[i]);
+    }
 }
 
 // Do this when no file is open
 void ui_NoFile(void) {
     gfx_ZeroScreen();
-    ui_DrawUIMain(0, 0, 0);
+    ui_DrawUIMain(0);
     fontlib_SetCursorPosition(81, 98);
     fontlib_DrawString("Open or create a file");
     fontlib_SetCursorPosition(103, 110);
@@ -154,15 +152,15 @@ static bool ui_CheckIsString(char *dataStart) {
 }
 
 // Print a line
-static char *ui_PrintLine(struct context_t *studioContext, char *string, bool highlighting, uint8_t row, unsigned int line) {
+static char *ui_PrintLine(char *string, uint8_t row, unsigned int line) {
     bool highlightComment = false;
     bool highlightString = false;
     bool highlightInstruction = false;
-    char *stringEnd = util_GetStringEnd(string, studioContext->openEOF, false);
+    char *stringEnd = util_GetStringEnd(string, studioContext.openEOF, false);
 
     fontlib_SetCursorPosition(0, 2 + row * 16);
 
-    if ((*(string - 1) == '\n') || (!(studioContext->lineStart) && !row)) {
+    if ((*(string - 1) == '\n') || (!(studioContext.lineStart) && !row)) {
         fontlib_SetForegroundColor(TEXT_DEFAULT);
         fontlib_DrawInt(line, 4);
         fontlib_DrawString(": ");
@@ -170,7 +168,7 @@ static char *ui_PrintLine(struct context_t *studioContext, char *string, bool hi
         fontlib_ShiftCursorPosition(42, 0);
     }
 
-    if (highlighting) { // correctly highlight first item in case it was wrapped from a previous line
+    if (studioPreferences.highlighting) { // correctly highlight first item in case it was wrapped from a previous line
         char *tempString = util_GetStringStart(string);
 
         if (ui_CheckIsComment(tempString)) {
@@ -180,14 +178,14 @@ static char *ui_PrintLine(struct context_t *studioContext, char *string, bool hi
             fontlib_SetForegroundColor(TEXT_STRING);
             highlightString = true;
         } else {
-            fontlib_SetForegroundColor(hlight_GetHighlightColor(tempString, stringEnd, highlighting));
+            fontlib_SetForegroundColor(hlight_GetHighlightColor(tempString, stringEnd));
         }
     }
 
     uint8_t charsDrawn = 0;
 
-    while (*string != '\n' && string <= studioContext->openEOF) {
-        if (string >= stringEnd && highlighting) {
+    while (*string != '\n' && string <= studioContext.openEOF) {
+        if (string >= stringEnd && studioPreferences.highlighting) {
             if (fontlib_GetForegroundColor() == TEXT_INSTRUCTION) {
                 highlightInstruction = true;
             }
@@ -203,16 +201,16 @@ static char *ui_PrintLine(struct context_t *studioContext, char *string, bool hi
                         fontlib_SetForegroundColor(TEXT_STRING);
                         highlightString = true;
                     } else if (highlightString) {
-                        stringEnd = util_GetStringEnd(string, studioContext->openEOF, false);
-                        fontlib_SetForegroundColor(hlight_GetHighlightColor(string, stringEnd, highlighting));
+                        stringEnd = util_GetStringEnd(string, studioContext.openEOF, false);
+                        fontlib_SetForegroundColor(hlight_GetHighlightColor(string, stringEnd));
                         highlightString = false;
                     }
                 }
             }
 
             if (!highlightComment && !highlightString) {
-                stringEnd = util_GetStringEnd(string, studioContext->openEOF, false);
-                fontlib_SetForegroundColor(hlight_GetHighlightColor(string, stringEnd, highlighting));
+                stringEnd = util_GetStringEnd(string, studioContext.openEOF, false);
+                fontlib_SetForegroundColor(hlight_GetHighlightColor(string, stringEnd));
             }
 
             if (fontlib_GetForegroundColor() == TEXT_DEFAULT && highlightInstruction && ((unsigned)(*string - '0') < 10 || (unsigned)(*string - 'A') < 26 || (unsigned)(*string - 'a') < 26 || *string == '.' || *string == '_')) {
@@ -235,7 +233,7 @@ static char *ui_PrintLine(struct context_t *studioContext, char *string, bool hi
     return string;
 }
 
-void ui_DrawCursor(uint8_t row, uint8_t column, bool cursorActive, bool erase) {
+void ui_DrawCursor(bool cursorActive, bool erase) {
     asm_spi_BeginFrame();
 
     if (erase) {
@@ -244,18 +242,17 @@ void ui_DrawCursor(uint8_t row, uint8_t column, bool cursorActive, bool erase) {
         gfx_SetColor(CURSOR);
     }
 
-    gfx_FillRectangle_NoClip(0, 1 + row * 16, 310, 1); // Highlight currently selected row
-    gfx_FillRectangle_NoClip(0, 14 + row * 16, 310, 1);
+    gfx_FillRectangle_NoClip(0, 1 + studioContext.row * 16, 310, 1); // Highlight currently selected row
+    gfx_FillRectangle_NoClip(0, 14 + studioContext.row * 16, 310, 1);
 
     if (!cursorActive) {
         gfx_SetColor(BACKGROUND);
     }
 
-    gfx_FillRectangle_NoClip(41 + column * 7, 3 + row * 16, 2, 10); // Cursor
+    gfx_FillRectangle_NoClip(41 + studioContext.column * 7, 3 + studioContext.row * 16, 2, 10); // Cursor
 }
 
-void ui_UpdateText(struct context_t *studioContext, struct preferences_t *studioPreferences, uint8_t drawMode) {
-    bool highlighting = studioPreferences->highlighting;
+void ui_UpdateText(uint8_t drawMode) {
     gfx_SetColor(BACKGROUND);
 
     switch (drawMode) {
@@ -272,12 +269,12 @@ void ui_UpdateText(struct context_t *studioContext, struct preferences_t *studio
             break;
     }
 
-    unsigned int currentLine = studioContext->newlineStart + 1;
-    char *textStart = studioContext->pageDataStart;
+    unsigned int currentLine = studioContext.newlineStart + 1;
+    char *textStart = studioContext.pageDataStart;
 
     for (uint8_t row = 0; row < 14; row++) {
         if (row == 13 || drawMode != UPDATE_BOTTOM) {
-            textStart = ui_PrintLine(studioContext, textStart, highlighting, row, currentLine);
+            textStart = ui_PrintLine(textStart, row, currentLine);
         } else {
             textStart = asm_files_NextLine(textStart);
         }
@@ -288,7 +285,7 @@ void ui_UpdateText(struct context_t *studioContext, struct preferences_t *studio
 
         currentLine += (*(textStart - 1) == '\n');
 
-        if (textStart > studioContext->openEOF + 1) {
+        if (textStart > studioContext.openEOF + 1) {
             break;
         }
     }

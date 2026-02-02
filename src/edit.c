@@ -9,7 +9,6 @@
  * --------------------------------------
 **/
 
-#include "assembler.h"
 #include "edit.h"
 #include "utility.h"
 #include "ui.h"
@@ -25,18 +24,18 @@
 #include <fontlibc.h>
 #include <time.h>
 
-void edit_RedrawEditor(struct context_t *studioContext, struct preferences_t *studioPreferences) {
+void edit_RedrawEditor(void) {
     asm_spi_BeginFrame();
     gfx_ZeroScreen();
 
-    if (studioContext->fileIsOpen) {
-        ui_DrawUIMain(0, studioContext->totalLines, studioContext->lineStart);
-        ui_UpdateText(studioContext, studioPreferences, UPDATE_ALL);
-        ui_DrawCursor(studioContext->row, studioContext->column, true, false);
+    if (studioContext.fileIsOpen) {
+        ui_DrawUIMain(0);
+        ui_UpdateText(UPDATE_ALL);
+        ui_DrawCursor(true, false);
         gfx_SetColor(OUTLINE);
         fontlib_SetForegroundColor(TEXT_DEFAULT);
         fontlib_SetCursorPosition(312, 0);
-        fontlib_DrawGlyph("1Aa"[studioContext->inputMode]);
+        fontlib_DrawGlyph("1Aa"[studioContext.inputMode]);
         gfx_Rectangle_NoClip(312, 12, 8, 2);
     } else {
         ui_NoFile();
@@ -45,7 +44,7 @@ void edit_RedrawEditor(struct context_t *studioContext, struct preferences_t *st
     asm_spi_EndFrame();
 }
 
-static void edit_Scroll(struct context_t *studioContext, struct preferences_t *studioPreferences, uint8_t direction) {
+static void edit_Scroll(uint8_t direction) {
     gfx_SetClipRegion(0, 0, 310, 223);
 
     if (direction == UPDATE_TOP) {
@@ -54,65 +53,65 @@ static void edit_Scroll(struct context_t *studioContext, struct preferences_t *s
         gfx_ShiftUp(16);
     }
 
-    ui_UpdateText(studioContext, studioPreferences, direction);
+    ui_UpdateText(direction);
     gfx_SetClipRegion(0, 0, 320, 240);
-    ui_DrawScrollbar(312, 14, 209, studioContext->totalLines, studioContext->lineStart, 14);
+    ui_DrawScrollbar(312, 14, 209, studioContext.totalLines, studioContext.lineStart, 14);
 }
 
-static bool edit_CursorUp(struct context_t *studioContext) {
-    if (studioContext->row) {
-        studioContext->row--;
-        studioContext->rowDataStart = asm_files_PreviousLine(studioContext->rowDataStart, studioContext->openEOF);
-        studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
-    } else if (studioContext->lineStart) {
-        studioContext->newlineStart -= ((*(studioContext->pageDataStart - 1) == '\n') || !(studioContext->lineStart));
-        studioContext->lineStart--;
-        studioContext->pageDataStart = asm_files_PreviousLine(studioContext->pageDataStart, studioContext->openEOF);
-        studioContext->rowDataStart = studioContext->pageDataStart;
-        studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
+static bool edit_CursorUp(void) {
+    if (studioContext.row) {
+        studioContext.row--;
+        studioContext.rowDataStart = asm_files_PreviousLine(studioContext.rowDataStart, studioContext.openEOF);
+        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+    } else if (studioContext.lineStart) {
+        studioContext.newlineStart -= ((*(studioContext.pageDataStart - 1) == '\n') || !(studioContext.lineStart));
+        studioContext.lineStart--;
+        studioContext.pageDataStart = asm_files_PreviousLine(studioContext.pageDataStart, studioContext.openEOF);
+        studioContext.rowDataStart = studioContext.pageDataStart;
+        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
         return true;
     } else {
-        studioContext->column = 0;
+        studioContext.column = 0;
     }
 
     return false;
 }
 
-static bool edit_CursorDown(struct context_t *studioContext) {
-    if (studioContext->row < 13 && studioContext->lineStart + studioContext->row + 1 != studioContext->totalLines) {
-        studioContext->row++;
-        studioContext->rowDataStart = asm_files_NextLine(studioContext->rowDataStart);
-        studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
-    } else if (studioContext->lineStart + 14 < studioContext->totalLines) {
-        studioContext->lineStart++;
-        studioContext->pageDataStart = asm_files_NextLine(studioContext->pageDataStart);
-        studioContext->rowDataStart = asm_files_NextLine(studioContext->rowDataStart);
-        studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
-        studioContext->newlineStart += (*(studioContext->pageDataStart - 1) == '\n');
+static bool edit_CursorDown(void) {
+    if (studioContext.row < 13 && studioContext.lineStart + studioContext.row + 1 != studioContext.totalLines) {
+        studioContext.row++;
+        studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
+        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+    } else if (studioContext.lineStart + 14 < studioContext.totalLines) {
+        studioContext.lineStart++;
+        studioContext.pageDataStart = asm_files_NextLine(studioContext.pageDataStart);
+        studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
+        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+        studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == '\n');
         return true;
     } else {
-        studioContext->column = studioContext->rowLength;
+        studioContext.column = studioContext.rowLength;
     }
 
     return false;
 }
 
-static bool edit_CursorLeft(struct context_t *studioContext) {
-    if (studioContext->column) {
-        studioContext->column--;
+static bool edit_CursorLeft(void) {
+    if (studioContext.column) {
+        studioContext.column--;
     } else {
-        if (studioContext->row) {
-            studioContext->row--;
-            studioContext->rowDataStart = asm_files_PreviousLine(studioContext->rowDataStart, studioContext->openEOF);
-            studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
-            studioContext->column = studioContext->rowLength;
-        } else if (studioContext->lineStart) {
-            studioContext->lineStart--;
-            studioContext->pageDataStart = asm_files_PreviousLine(studioContext->pageDataStart, studioContext->openEOF);
-            studioContext->rowDataStart = studioContext->pageDataStart;
-            studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
-            studioContext->column = studioContext->rowLength;
-            studioContext->newlineStart -= ((*(studioContext->pageDataStart - 1) == '\n') || !(studioContext->lineStart));
+        if (studioContext.row) {
+            studioContext.row--;
+            studioContext.rowDataStart = asm_files_PreviousLine(studioContext.rowDataStart, studioContext.openEOF);
+            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+            studioContext.column = studioContext.rowLength;
+        } else if (studioContext.lineStart) {
+            studioContext.lineStart--;
+            studioContext.pageDataStart = asm_files_PreviousLine(studioContext.pageDataStart, studioContext.openEOF);
+            studioContext.rowDataStart = studioContext.pageDataStart;
+            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+            studioContext.column = studioContext.rowLength;
+            studioContext.newlineStart -= ((*(studioContext.pageDataStart - 1) == '\n') || !(studioContext.lineStart));
             return true;
         }
     }
@@ -120,22 +119,22 @@ static bool edit_CursorLeft(struct context_t *studioContext) {
     return false;
 }
 
-static bool edit_CursorRight(struct context_t *studioContext) {
-    if (studioContext->column < studioContext->rowLength) {
-        studioContext->column++;
+static bool edit_CursorRight(void) {
+    if (studioContext.column < studioContext.rowLength) {
+        studioContext.column++;
     } else {
-        if (studioContext->row < 13 && studioContext->lineStart + studioContext->row + 1 != studioContext->totalLines) {
-            studioContext->row++;
-            studioContext->rowDataStart = asm_files_NextLine(studioContext->rowDataStart);
-            studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
-            studioContext->column = 0;
-        } else if (studioContext->lineStart + 14 < studioContext->totalLines) {
-            studioContext->lineStart++;
-            studioContext->pageDataStart = asm_files_NextLine(studioContext->pageDataStart);
-            studioContext->rowDataStart = asm_files_NextLine(studioContext->rowDataStart);
-            studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
-            studioContext->column = 0;
-            studioContext->newlineStart += (*(studioContext->pageDataStart - 1) == '\n');
+        if (studioContext.row < 13 && studioContext.lineStart + studioContext.row + 1 != studioContext.totalLines) {
+            studioContext.row++;
+            studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
+            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+            studioContext.column = 0;
+        } else if (studioContext.lineStart + 14 < studioContext.totalLines) {
+            studioContext.lineStart++;
+            studioContext.pageDataStart = asm_files_NextLine(studioContext.pageDataStart);
+            studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
+            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+            studioContext.column = 0;
+            studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == '\n');
             return true;
         }
     }
@@ -143,32 +142,32 @@ static bool edit_CursorRight(struct context_t *studioContext) {
     return false;
 }
 
-static void edit_Delete(struct context_t *studioContext) {
-    if (studioContext->fileIsSaved) {
-        studioContext->fileIsSaved = false;
+static void edit_Delete(void) {
+    if (studioContext.fileIsSaved) {
+        studioContext.fileIsSaved = false;
     }
 
-    asm_files_DeleteChar(studioContext->rowDataStart + studioContext->column, studioContext->openEOF - (studioContext->rowDataStart + studioContext->column - 1));
-    studioContext->openEOF--;
-    studioContext->fileSize--;
+    asm_files_DeleteChar(studioContext.rowDataStart + studioContext.column, studioContext.openEOF - (studioContext.rowDataStart + studioContext.column - 1));
+    studioContext.openEOF--;
+    studioContext.fileSize--;
 
-    asm_files_CountLines(&(studioContext->newlineCount), &(studioContext->totalLines), studioContext->openEOF);
+    asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.openEOF);
 
-    if (studioContext->lineStart && studioContext->lineStart + 12 >= studioContext->totalLines - 1) {
-        studioContext->row++;
-        studioContext->lineStart--;
-        studioContext->pageDataStart = asm_files_PreviousLine(studioContext->pageDataStart, studioContext->openEOF);
-        studioContext->newlineStart -= ((*(studioContext->pageDataStart - 1) == '\n') || !(studioContext->lineStart));
+    if (studioContext.lineStart && studioContext.lineStart + 12 >= studioContext.totalLines - 1) {
+        studioContext.row++;
+        studioContext.lineStart--;
+        studioContext.pageDataStart = asm_files_PreviousLine(studioContext.pageDataStart, studioContext.openEOF);
+        studioContext.newlineStart -= ((*(studioContext.pageDataStart - 1) == '\n') || !(studioContext.lineStart));
     }
 
-    if (studioContext->rowDataStart != (char *)EDIT_BUFFER && *(studioContext->rowDataStart - 1) != '\n' && *(studioContext->rowDataStart) == '\n') {
-        studioContext->rowDataStart += 1;
+    if (studioContext.rowDataStart != (char *)EDIT_BUFFER && *(studioContext.rowDataStart - 1) != '\n' && *(studioContext.rowDataStart) == '\n') {
+        studioContext.rowDataStart += 1;
     }
 
-    studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
+    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
 }
 
-void edit_OpenEditor(struct context_t *studioContext, struct preferences_t *studioPreferences) {
+void edit_OpenEditor(void) {
     while (kb_AnyKey());
 
     bool keyPressed = false;
@@ -177,15 +176,15 @@ void edit_OpenEditor(struct context_t *studioContext, struct preferences_t *stud
 
     uint8_t inputChar = '\0';
 
-    studioContext->fileIsSaved = true;
+    studioContext.fileIsSaved = true;
 
     asm_spi_BeginFrame();
-    edit_RedrawEditor(studioContext, studioPreferences);
+    edit_RedrawEditor();
     asm_spi_EndFrame();
 
     clock_t clockOffset = clock(); // Keep track of an offset for timer stuff
 
-    while (studioContext->fileIsOpen) {
+    while (studioContext.fileIsOpen) {
         kb_Scan();
 
         if (!kb_AnyKey() && keyPressed) {
@@ -200,123 +199,111 @@ void edit_OpenEditor(struct context_t *studioContext, struct preferences_t *stud
             asm_spi_BeginFrame();
 
             if (kb_IsDown(kb_KeyClear)) {
-                if (!studioContext->fileIsSaved) {
+                if (!studioContext.fileIsSaved) {
                     if (menu_Warning(WARNING_UNSAVED)) {
-                        studioContext->fileIsOpen = false;
-                        studioContext->fileIsSaved = true;
+                        studioContext.fileIsOpen = false;
+                        studioContext.fileIsSaved = true;
                     } else {
                         redraw = true;
-                        edit_RedrawEditor(studioContext, studioPreferences);
+                        edit_RedrawEditor();
                         while (kb_AnyKey());
                     }
                 } else {
-                    studioContext->fileIsOpen = false;
+                    studioContext.fileIsOpen = false;
                 }
             } if (kb_IsDown(kb_KeyYequ)) {
-                menu_File(studioContext, studioPreferences);
-                edit_RedrawEditor(studioContext, studioPreferences);
+                menu_File();
+                edit_RedrawEditor();
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyWindow)) {
-                if (!asm_files_CheckFileExists(studioContext->fileName, OS_TYPE_PRGM) || menu_Warning(WARNING_EXISTS)) {
-                    struct error_t error = assembler_Main(studioContext);
-                    edit_RedrawEditor(studioContext, studioPreferences);
-                    menu_Error(error);
-                }
-
-                edit_RedrawEditor(studioContext, studioPreferences);
+                // Tools menu
+                edit_RedrawEditor();
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyZoom)) {
-                menu_Goto(studioContext);
-                edit_RedrawEditor(studioContext, studioPreferences);
+                menu_Goto();
+                edit_RedrawEditor();
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyTrace)) {
-                char insert = menu_Chars(studioContext);
-
-                if (studioContext->fileSize < MAX_FILE_SIZE && studioContext->fileIsOpen) {
-                    util_InsertChar(insert, studioContext);
-                }
-
-                edit_RedrawEditor(studioContext, studioPreferences);
+                // Clip menu
+                edit_RedrawEditor();
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyGraph)) {
-                menu_Settings(studioContext, studioPreferences);
-                edit_RedrawEditor(studioContext, studioPreferences);
+                menu_Settings();
+                edit_RedrawEditor();
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyUp)) {
-                ui_DrawCursor(studioContext->row, studioContext->column, cursorActive, true); // Erase old cursor
+                ui_DrawCursor(cursorActive, true); // Erase old cursor
 
-                if (edit_CursorUp(studioContext)) {
-                    edit_Scroll(studioContext, studioPreferences, UPDATE_TOP);
+                if (edit_CursorUp()) {
+                    edit_Scroll(UPDATE_TOP);
                 }
             } else if (kb_IsDown(kb_KeyDown)) {
-                ui_DrawCursor(studioContext->row, studioContext->column, cursorActive, true);
+                ui_DrawCursor(cursorActive, true);
 
-                if (edit_CursorDown(studioContext)) {
-                    edit_Scroll(studioContext, studioPreferences, UPDATE_BOTTOM);
+                if (edit_CursorDown()) {
+                    edit_Scroll(UPDATE_BOTTOM);
                 }
             } else if (kb_IsDown(kb_KeyLeft)) {
-                ui_DrawCursor(studioContext->row, studioContext->column, cursorActive, true); // Erase old cursor
+                ui_DrawCursor(cursorActive, true); // Erase old cursor
 
-                if (edit_CursorLeft(studioContext)) {
-                    edit_Scroll(studioContext, studioPreferences, UPDATE_TOP);
+                if (edit_CursorLeft()) {
+                    edit_Scroll(UPDATE_TOP);
                 }
             } else if (kb_IsDown(kb_KeyRight)) {
-                ui_DrawCursor(studioContext->row, studioContext->column, cursorActive, true); // Erase old cursor
+                ui_DrawCursor(cursorActive, true); // Erase old cursor
 
-                if (edit_CursorRight(studioContext)) {
-                    edit_Scroll(studioContext, studioPreferences, UPDATE_BOTTOM);
+                if (edit_CursorRight()) {
+                    edit_Scroll(UPDATE_BOTTOM);
                 }
             } else if (kb_IsDown(kb_KeyMode)) {
-                if (!(studioContext->lineStart == 0 && studioContext->row == 0 && studioContext->column == 0)) {
+                if (!(studioContext.lineStart == 0 && studioContext.row == 0 && studioContext.column == 0)) {
                     redraw = true;
-                    edit_CursorLeft(studioContext);
-                    edit_Delete(studioContext);
+                    edit_CursorLeft();
+                    edit_Delete();
                 }
             } else if (kb_IsDown(kb_KeyDel)) {
-                if (studioContext->rowDataStart + studioContext->column <= studioContext->openEOF) {
+                if (studioContext.rowDataStart + studioContext.column <= studioContext.openEOF) {
                     redraw = true;
-                    edit_Delete(studioContext);
+                    edit_Delete();
                 }
             } else if (kb_IsDown(kb_KeyAlpha)) {
-                if (studioContext->inputMode == INPUT_LOWERCASE) {
-                    studioContext->inputMode = 0;
+                if (studioContext.inputMode == INPUT_LOWERCASE) {
+                    studioContext.inputMode = 0;
                 } else {
-                    studioContext->inputMode += 1;
+                    studioContext.inputMode += 1;
                 }
 
                 gfx_SetColor(BACKGROUND);
                 gfx_FillRectangle_NoClip(313, 2, 5, 8);
                 fontlib_SetForegroundColor(TEXT_DEFAULT);
                 fontlib_SetCursorPosition(312, 0);
-                fontlib_DrawGlyph("1Aa"[studioContext->inputMode]);
+                fontlib_DrawGlyph("1Aa"[studioContext.inputMode]);
                 while (kb_AnyKey());
-            } else if (studioContext->fileSize < MAX_FILE_SIZE && !redraw) {
+            } else if (studioContext.fileSize < MAX_FILE_SIZE && !redraw) {
                 if (!keyPressed) {
-                    inputChar = asm_misc_GetCharFromKey(studioContext->inputMode);
+                    inputChar = asm_misc_GetCharFromKey(studioContext.inputMode);
                 }
 
-                redraw = util_InsertChar(inputChar, studioContext);
+                redraw = util_InsertChar(inputChar);
             }
 
-            //dbg_printf("-----\nfileIsOpen: %d\nfileIsSaved: %d\npageDataStart: %p\nrowDataStart: %p\nfileName: %s\nfileSize: %d\nopenEOF: %p\nnewlineCount: %d\ntotalLines: %d\nnewlineStart: %d\nlineStart: %d\nrow: %d\ncolumn: %d\nrowLength: %d\n-----\n", studioContext->fileIsOpen, studioContext->fileIsSaved, studioContext->pageDataStart, studioContext->rowDataStart, studioContext->fileName, studioContext->fileSize, studioContext->openEOF, studioContext->newlineCount, studioContext->totalLines, studioContext->newlineStart, studioContext->lineStart, studioContext->row, studioContext->column, studioContext->rowLength);
-
-            if (studioContext->column > studioContext->rowLength) {
-                studioContext->column = studioContext->rowLength;
+            if (studioContext.column > studioContext.rowLength) {
+                studioContext.column = studioContext.rowLength;
             }
 
             if (!redraw) {
-                ui_DrawCursor(studioContext->row, studioContext->column, cursorActive, false);
+                ui_DrawCursor(cursorActive, false);
                 asm_spi_EndFrame();
             } else {
                 redraw = false;
-                edit_RedrawEditor(studioContext, studioPreferences);
+                edit_RedrawEditor();
             }
 
             util_WaitBeforeKeypress(&clockOffset, &keyPressed);
         }
 
         if (clock() - clockOffset > CLOCKS_PER_SEC / 3 && !kb_AnyKey()) {
-            ui_DrawCursor(studioContext->row, studioContext->column, cursorActive, false);
+            ui_DrawCursor(cursorActive, false);
             asm_spi_EndFrame();
             cursorActive = !cursorActive;
             clockOffset = clock();

@@ -117,6 +117,13 @@ void asm_files_DeleteChar(char *delete, unsigned int copySize);
  */
 uint8_t asm_files_CreateProg(uint16_t size, char *name);
 
+/**
+ *  @brief Finds all BASIC programs and stores them into os_PixelShadow.
+ *
+ *  @return unsigned int File count.
+ */
+unsigned int asm_files_findPrgms(void);
+
 #ifdef __cplusplus
 }
 #endif

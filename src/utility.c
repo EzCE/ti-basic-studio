@@ -20,43 +20,44 @@
 #include <graphx.h>
 #include <fontlibc.h>
 
-static void util_SetDefaults(struct preferences_t *studioPreferences) {
-    studioPreferences->theme = LIGHT_THEME;
-    studioPreferences->highlighting = true;
+static void util_SetDefaults(void) {
+    studioPreferences.theme = LIGHT_THEME;
+    studioPreferences.highlighting = true;
 }
 
-void util_ReadPrefs(struct preferences_t *studioPreferences) {
+void util_ReadPrefs(void) {
     uint8_t appvar = ti_Open("EzStudio", "r");
 
     if (appvar) {
-        ti_Read(studioPreferences, sizeof(struct preferences_t), 1, appvar);
+        ti_Read(&studioPreferences, sizeof(struct preferences_t), 1, appvar);
     } else {
-        util_SetDefaults(studioPreferences);
+        util_SetDefaults();
     }
 
     ti_Close(appvar);
 }
 
-void util_WritePrefs(struct preferences_t *studioPreferences) {
+void util_WritePrefs(void) {
     uint8_t appvar = ti_Open("EzStudio", "w");
 
-    ti_Write(studioPreferences, sizeof(struct preferences_t), 1, appvar);
+    ti_Write(&studioPreferences, sizeof(struct preferences_t), 1, appvar);
     ti_SetArchiveStatus(true, appvar);
 }
 
-void util_GetFiles(unsigned int *fileCount, char *header) {
-    char *fileName;
-    void *vatPtr = NULL;
+void util_GetFiles(unsigned int *fileCount) {
+    // char *fileName;
+    // void *vatPtr = NULL;
     *fileCount = 0;
-    unsigned int currentOffset = 0;
+    // unsigned int currentOffset = 0;
 
     asm_misc_SortVAT();
 
-    while ((fileName = ti_Detect(&vatPtr, header))) {
-        strcpy(&((char *)os_PixelShadow)[currentOffset], fileName);
-        currentOffset += 9;
-        *fileCount = *fileCount + 1;
-    }
+    // while ((fileName = ti_DetectVar(&vatPtr, NULL, OS_TYPE_PRGM))) {
+    //     strcpy(&((char *)os_PixelShadow)[currentOffset], fileName);
+    //     currentOffset += 9;
+    //     *fileCount = *fileCount + 1;
+    // }
+    *fileCount = asm_files_findPrgms();
 }
 
 char *util_GetStringEnd(char *string, char *openEOF, bool parser) {
@@ -127,68 +128,68 @@ char *util_GetStringStart(char *string) {
     return string + !singleChar;
 }
 
-bool util_InsertChar(char character, struct context_t *studioContext) {
+bool util_InsertChar(char character) {
     if (character) {
-        if (studioContext->fileIsSaved) {
-            studioContext->fileIsSaved = false;
+        if (studioContext.fileIsSaved) {
+            studioContext.fileIsSaved = false;
         }
 
-        asm_files_InsertChar(character, studioContext->openEOF, studioContext->openEOF - (studioContext->rowDataStart + studioContext->column) + 1);
+        asm_files_InsertChar(character, studioContext.openEOF, studioContext.openEOF - (studioContext.rowDataStart + studioContext.column) + 1);
 
-        studioContext->fileSize++;
-        studioContext->openEOF++;
+        studioContext.fileSize++;
+        studioContext.openEOF++;
 
-        asm_files_CountLines(&(studioContext->newlineCount), &(studioContext->totalLines), studioContext->openEOF);
-        studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
+        asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.openEOF);
+        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
 
         if (character == '\n') {
             // get the number of spaces at the start of the previous line
-            uint8_t requiredSpacesNumber = asm_files_GetStartSpacesNumber(studioContext->rowDataStart, studioContext->openEOF);
-            studioContext->column = 0;
+            uint8_t requiredSpacesNumber = asm_files_GetStartSpacesNumber(studioContext.rowDataStart, studioContext.openEOF);
+            studioContext.column = 0;
 
-            if (studioContext->row < 13 && studioContext->lineStart + studioContext->row + 1 != studioContext->totalLines) {
-                studioContext->row++;
-                studioContext->rowDataStart = asm_files_NextLine(studioContext->rowDataStart);
-                studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
+            if (studioContext.row < 13 && studioContext.lineStart + studioContext.row + 1 != studioContext.totalLines) {
+                studioContext.row++;
+                studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
+                studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
             } else {
-                studioContext->lineStart++;
-                studioContext->pageDataStart = asm_files_NextLine(studioContext->pageDataStart);
-                studioContext->rowDataStart = asm_files_NextLine(studioContext->rowDataStart);
-                studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
-                studioContext->newlineStart += (*(studioContext->pageDataStart - 1) == '\n');
+                studioContext.lineStart++;
+                studioContext.pageDataStart = asm_files_NextLine(studioContext.pageDataStart);
+                studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
+                studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+                studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == '\n');
             }
 
             // compute current number of spaces
-            uint8_t currentSpacesNumber = asm_files_GetStartSpacesNumber(studioContext->rowDataStart, studioContext->openEOF);
+            uint8_t currentSpacesNumber = asm_files_GetStartSpacesNumber(studioContext.rowDataStart, studioContext.openEOF);
 
             // insert required number of spaces
             if (currentSpacesNumber < requiredSpacesNumber) {
                 for (uint8_t i = 0; i < requiredSpacesNumber - currentSpacesNumber; i++) {
-                    asm_files_InsertChar(' ', studioContext->openEOF, studioContext->openEOF - (studioContext->rowDataStart + studioContext->column) + 1);
-                    studioContext->column++;
-                    studioContext->fileSize++;
-                    studioContext->openEOF++;
+                    asm_files_InsertChar(' ', studioContext.openEOF, studioContext.openEOF - (studioContext.rowDataStart + studioContext.column) + 1);
+                    studioContext.column++;
+                    studioContext.fileSize++;
+                    studioContext.openEOF++;
                 }
             }
 
             // update total row length
-            studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
+            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
         } else {
-            if (studioContext->column < studioContext->rowLength) {
-                studioContext->column++;
+            if (studioContext.column < studioContext.rowLength) {
+                studioContext.column++;
             } else {
-                if (studioContext->row < 13 && studioContext->lineStart + studioContext->row + 1 != studioContext->totalLines) {
-                    studioContext->row++;
-                    studioContext->rowDataStart = asm_files_NextLine(studioContext->rowDataStart);
-                    studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
-                    studioContext->column = 1; // Skip the new character
-                } else if (studioContext->lineStart + 14 < studioContext->totalLines) {
-                    studioContext->lineStart++;
-                    studioContext->pageDataStart = asm_files_NextLine(studioContext->pageDataStart);
-                    studioContext->rowDataStart = asm_files_NextLine(studioContext->rowDataStart);
-                    studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
-                    studioContext->column = 1;
-                    studioContext->newlineStart += (*(studioContext->pageDataStart - 1) == '\n');
+                if (studioContext.row < 13 && studioContext.lineStart + studioContext.row + 1 != studioContext.totalLines) {
+                    studioContext.row++;
+                    studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
+                    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+                    studioContext.column = 1; // Skip the new character
+                } else if (studioContext.lineStart + 14 < studioContext.totalLines) {
+                    studioContext.lineStart++;
+                    studioContext.pageDataStart = asm_files_NextLine(studioContext.pageDataStart);
+                    studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
+                    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+                    studioContext.column = 1;
+                    studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == '\n');
                 }
             }
         }
@@ -334,28 +335,28 @@ void util_WaitBeforeKeypress(clock_t *clockOffset, bool *keyPressed) {
     *clockOffset = clock();
 }
 
-bool util_OpenFile(struct context_t *studioContext, char *fileName) {
+bool util_OpenFile(char *fileName) {
     if (asm_files_ReadFile(fileName)) {
-        strcpy(studioContext->fileName, fileName);
-        studioContext->fileIsOpen = true;
-        studioContext->fileIsSaved = true;
+        strcpy(studioContext.fileName, fileName);
+        studioContext.fileIsOpen = true;
+        studioContext.fileIsSaved = true;
 
-        uint8_t file = ti_Open(studioContext->fileName, "r");
-        studioContext->fileSize = ti_GetSize(file);
+        uint8_t file = ti_Open(studioContext.fileName, "r");
+        studioContext.fileSize = ti_GetSize(file);
         ti_Close(file);
 
-        studioContext->pageDataStart = (char *)EDIT_BUFFER;
-        studioContext->rowDataStart = studioContext->pageDataStart;
-        studioContext->openEOF = (char *)EDIT_BUFFER + studioContext->fileSize - 3;
+        studioContext.pageDataStart = (char *)EDIT_BUFFER;
+        studioContext.rowDataStart = studioContext.pageDataStart;
+        studioContext.openEOF = (char *)EDIT_BUFFER + studioContext.fileSize - 3;
 
-        studioContext->lineStart = 0;
-        studioContext->newlineStart = 0;
-        studioContext->row = 0;
-        studioContext->column = 0;
+        studioContext.lineStart = 0;
+        studioContext.newlineStart = 0;
+        studioContext.row = 0;
+        studioContext.column = 0;
 
-        studioContext->rowLength = asm_files_GetLineLength(studioContext->rowDataStart, studioContext->openEOF);
+        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
 
-        asm_files_CountLines(&(studioContext->newlineCount), &(studioContext->totalLines), studioContext->openEOF);
+        asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.openEOF);
 
         return true;
     }
