@@ -220,7 +220,7 @@ void edit_OpenEditor(void) {
                 edit_RedrawEditor();
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyZoom)) {
-                menu_Goto();
+                goto_Open();
                 edit_RedrawEditor();
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyTrace)) {
@@ -228,7 +228,7 @@ void edit_OpenEditor(void) {
                 edit_RedrawEditor();
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyGraph)) {
-                menu_Settings();
+                settings_Open();
                 edit_RedrawEditor();
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyUp)) {

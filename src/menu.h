@@ -14,6 +14,8 @@
 
 #include "defines.h"
 
+#include <keypadc.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -46,6 +48,31 @@ bool menu_Warning(uint8_t warning);
 bool menu_YesNo(unsigned int x, uint8_t y, uint8_t buttonWidth);
 
 /**
+ * @brief Two option menu (might replace)
+ * 
+ * @param initialOption 
+ * @param x 
+ * @param y 
+ * @param width 
+ * @param option1 
+ * @param option2 
+ * @return true 
+ * @return false 
+ */
+bool menu_MiniMenu(bool *initialOption, unsigned int x, uint8_t y, unsigned int width, char *option1, char *option2);
+
+/**
+ * @brief Open a menu given a menu context struct.
+ * 
+ * @param x X coordinate to begin drawing the menu.
+ * @param y Y coordinate to begin drawing the menu.
+ * @param width Width of menu box.
+ * @param menu Menu context struct.
+ * @param exitKey Alternate exit key.
+ */
+void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *menu, kb_lkey_t exitKey);
+
+/**
  * @brief Opens the file options menu.
  * 
  */
@@ -56,7 +83,7 @@ void menu_File(void);
  * 
  * @return The character selected, or '\0' if none were selected.
  */
-void menu_Goto(void);
+void goto_Open(void);
 
 /**
  * @brief Opens the special characters menu.
@@ -68,7 +95,7 @@ void menu_Goto(void);
  * @brief Opens the settings menu.
  * 
  */
-void menu_Settings(void);
+void settings_Open(void);
 
 #ifdef __cplusplus
 }
