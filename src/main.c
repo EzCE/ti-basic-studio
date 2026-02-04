@@ -61,15 +61,13 @@ int main(void) {
         kb_Scan();
 
         if (kb_IsDown(kb_KeyYequ)) {
-            menu_File();
+            file_Open();
             edit_RedrawEditor();
-            while (kb_AnyKey());
         } else if (kb_IsDown(kb_KeyWindow)) {
             while (kb_AnyKey());
         } else if (kb_IsDown(kb_KeyZoom)) {
             goto_Open();
             edit_RedrawEditor();
-            while (kb_AnyKey());
         } else if (kb_IsDown(kb_KeyTrace)) {
             // char insert = menu_Chars();
 

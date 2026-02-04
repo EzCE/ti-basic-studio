@@ -167,37 +167,6 @@ bool menu_YesNo(unsigned int x, uint8_t y, uint8_t buttonWidth) {
     return returnVal;
 }
 
-bool menu_MiniMenu(bool *initialOption, unsigned int x, uint8_t y, unsigned int width, char *option1, char *option2) {
-    const char *options[2] = {option1, option2};
-
-    struct menu_t menu = {
-        .option = !(*initialOption),
-        .totalOptions = 2,
-        .options = options,
-        .callback = NULL,
-    };
-
-    ui_DrawMenuBox(x, y, width, &menu);
-
-    while (!kb_IsDown(kb_KeyClear) && !kb_IsDown(kb_KeyEnter) && !kb_IsDown(kb_Key2nd) && !kb_IsDown(kb_KeyLeft)) {
-        kb_Scan();
-
-        if (kb_IsDown(kb_KeyUp) || kb_IsDown(kb_KeyDown)) {
-            menu.option = !menu.option;
-            ui_DrawMenuBox(x, y, width, &menu);
-            while (kb_AnyKey());
-        }
-    }
-
-    if (kb_IsDown(kb_Key2nd) || kb_IsDown(kb_KeyEnter)) {
-        while (kb_AnyKey());
-        *initialOption = !menu.option; // Not sure why it had to be ! but who knows
-        return true; // Something was changed
-    }
-
-    return false; // Something was not changed
-}
-
 void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *menu, kb_lkey_t exitKey) {
     bool keyPressed = false;
     clock_t clockOffset = clock();
@@ -206,6 +175,7 @@ void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *men
     ui_DrawUIMain(0);
     ui_DrawMenuBox(x, y, width, menu);
     asm_spi_EndFrame();
+    while (kb_AnyKey());
 
     while (!kb_IsDown(kb_KeyClear) && !kb_IsDown(exitKey)) {
         kb_Scan();
@@ -245,6 +215,8 @@ void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *men
             asm_spi_EndFrame();
         }
     }
+
+    while (kb_AnyKey());
 }
 
 /*

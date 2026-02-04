@@ -60,14 +60,40 @@ static void menu_About(void) {
     while (!kb_AnyKey());
 }
 
-static bool menu_SettingsCallback(struct menu_t *menu) {
+static bool settings_ThemeCallback(struct menu_t *menu) {
+    if (kb_IsDown(kb_KeyEnter) || kb_IsDown(kb_Key2nd)) {
+        studioPreferences.theme = !menu->option;
+    }
+
+    return !kb_IsDown(kb_KeyRight);
+}
+
+static bool settings_HighlightCallback(struct menu_t *menu) {
+    if (kb_IsDown(kb_KeyEnter) || kb_IsDown(kb_Key2nd)) {
+        studioPreferences.highlighting = menu->option;
+    }
+
+    return !kb_IsDown(kb_KeyRight);
+}
+
+static bool settings_Callback(struct menu_t *menu) {
     if (kb_IsDown(kb_KeyLeft)) {
         return false;
     }
 
     switch (menu->option) {
-        case 0: // Themes
-            menu_MiniMenu(&(studioPreferences.theme), 158, 151, 47, "Dark", "Light");
+        case 0: { // Themes
+            const char *options[2] = {"Dark", "Light"};
+
+            struct menu_t theme = {
+                .option = !(studioPreferences.theme),
+                .totalOptions = 2,
+                .options = options,
+                .callback = settings_ThemeCallback,
+            };
+
+            menu_Open(158, 151, 47, &theme, kb_KeyClear);
+
             if (studioPreferences.theme) {
                 gfx_SetPalette(darkPalette, sizeof_darkPalette, 0);
             } else {
@@ -75,9 +101,20 @@ static bool menu_SettingsCallback(struct menu_t *menu) {
             }
 
             break;
-        case 1: // Highlighting
-            menu_MiniMenu(&(studioPreferences.highlighting), 172, 168, 33, "On", "Off");
+        }
+        case 1: { // Highlighting
+            const char *options[2] = {"On", "Off"};
+
+            struct menu_t theme = {
+                .option = !(studioPreferences.theme),
+                .totalOptions = 2,
+                .options = options,
+                .callback = settings_HighlightCallback,
+            };
+
+            menu_Open(172, 168, 33, &theme, kb_KeyClear);
             break;
+        }
         case 2: // About
             if (!kb_IsDown(kb_KeyRight)) { // Don't open with the right arrow like the other menus
                 menu_About();
@@ -100,22 +137,17 @@ void settings_Open(void) {
         .option = 0,
         .totalOptions = 3,
         .options = options,
-        .callback = menu_SettingsCallback,
+        .callback = settings_Callback,
     };
 
     asm_spi_BeginFrame();
     ui_DrawUIMain(5);
     asm_spi_EndFrame();
-
-    while (kb_AnyKey()); // Wait for key to be released
-
     menu_Open(203, 168, 107, &menu, kb_KeyGraph);
 
     if (kb_IsDown(kb_KeyGraph)) { // Ensure the menu doesn't get opened again immediately
         asm_spi_BeginFrame();
         ui_DrawUIMain(5);
         asm_spi_EndFrame();
-
-        while (kb_AnyKey());
     }
 }

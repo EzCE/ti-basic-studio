@@ -22,7 +22,7 @@
 #include <fontlibc.h>
 #include <time.h>
 
-static void menu_FileNew(void) {
+static void file_NewFile(void) {
     while (kb_AnyKey());
     asm_spi_BeginFrame();
     gfx_SetColor(OUTLINE);
@@ -72,7 +72,7 @@ static void menu_FileNew(void) {
     }
 }
 
-static void menu_FileOpenRedraw(unsigned int totalLines, unsigned int fileCount, unsigned int fileStartLoc, uint8_t fileSelected, uint8_t rowsPerScreen, uint8_t boxY, uint8_t boxHeight) {
+static void file_OpenFileRedraw(unsigned int totalLines, unsigned int fileCount, unsigned int fileStartLoc, uint8_t fileSelected, uint8_t rowsPerScreen, uint8_t boxY, uint8_t boxHeight) {
     char *fileNames = (char *)os_PixelShadow;
 
     if (!fileCount) {
@@ -113,7 +113,7 @@ static void menu_FileOpenRedraw(unsigned int totalLines, unsigned int fileCount,
     }
 }
 
-static void menu_FileOpen(unsigned int fileCount) {
+static void file_OpenFile(unsigned int fileCount) {
     char *fileNames = (char *)os_PixelShadow;
     while (kb_AnyKey());
 
@@ -138,7 +138,7 @@ static void menu_FileOpen(unsigned int fileCount) {
     fontlib_SetCursorPosition(122, boxY + 2);
     fontlib_DrawString("Open file");
 
-    menu_FileOpenRedraw((fileCount + 1) / 2, fileCount, 0, 0, rowsPerScreen, boxY, boxHeight);
+    file_OpenFileRedraw((fileCount + 1) / 2, fileCount, 0, 0, rowsPerScreen, boxY, boxHeight);
 
     asm_spi_EndFrame();
 
@@ -215,7 +215,7 @@ static void menu_FileOpen(unsigned int fileCount) {
             }
 
             asm_spi_BeginFrame();
-            menu_FileOpenRedraw((fileCount + 1) / 2, fileCount, fileStartLoc, fileSelected, rowsPerScreen, boxY, boxHeight);
+            file_OpenFileRedraw((fileCount + 1) / 2, fileCount, fileStartLoc, fileSelected, rowsPerScreen, boxY, boxHeight);
             asm_spi_EndFrame();
 
             util_WaitBeforeKeypress(&clockOffset, &keyPressed);
@@ -245,7 +245,7 @@ static void menu_FileOpen(unsigned int fileCount) {
     }
 }
 
-static bool menu_FileCallback(struct menu_t *menu) {
+static bool file_Callback(struct menu_t *menu) {
     if (kb_IsDown(kb_KeyLeft) || kb_IsDown(kb_KeyRight)) {
         return false;
     }
@@ -254,7 +254,7 @@ static bool menu_FileCallback(struct menu_t *menu) {
         case 0: // New file
             if (studioContext.fileIsSaved || menu_Warning(WARNING_UNSAVED)) {
                 edit_RedrawEditor();
-                menu_FileNew();
+                file_NewFile();
             }
 
             break;
@@ -263,7 +263,7 @@ static bool menu_FileCallback(struct menu_t *menu) {
                 edit_RedrawEditor();
                 unsigned int fileCount = 0;
                 util_GetFiles(&fileCount);
-                menu_FileOpen(fileCount);
+                file_OpenFile(fileCount);
             }
 
             break;
@@ -289,22 +289,19 @@ static bool menu_FileCallback(struct menu_t *menu) {
     return true;
 }
 
-void menu_File(void) {
+void file_Open(void) {
     const char *options[3] = {"New file", "Open file", "Save file"};
 
     struct menu_t menu = {
         .option = 0,
         .totalOptions = 3,
         .options = options,
-        .callback = menu_FileCallback,
+        .callback = file_Callback,
     };
 
     asm_spi_BeginFrame();
     ui_DrawUIMain(1);
     asm_spi_EndFrame();
-
-    while (kb_AnyKey()); // Wait for key to be released
-
     menu_Open(0, 168, 73, &menu, kb_KeyYequ);
 
     if (kb_IsDown(kb_KeyYequ)) {
@@ -312,6 +309,4 @@ void menu_File(void) {
         ui_DrawUIMain(1);
         asm_spi_EndFrame();
     }
-
-    while (kb_AnyKey());
 }

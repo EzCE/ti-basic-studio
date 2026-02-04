@@ -48,20 +48,6 @@ bool menu_Warning(uint8_t warning);
 bool menu_YesNo(unsigned int x, uint8_t y, uint8_t buttonWidth);
 
 /**
- * @brief Two option menu (might replace)
- * 
- * @param initialOption 
- * @param x 
- * @param y 
- * @param width 
- * @param option1 
- * @param option2 
- * @return true 
- * @return false 
- */
-bool menu_MiniMenu(bool *initialOption, unsigned int x, uint8_t y, unsigned int width, char *option1, char *option2);
-
-/**
  * @brief Open a menu given a menu context struct.
  * 
  * @param x X coordinate to begin drawing the menu.
@@ -76,7 +62,7 @@ void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *men
  * @brief Opens the file options menu.
  * 
  */
-void menu_File(void);
+void file_Open(void);
 
 /**
  * @brief Opens the line goto menu.

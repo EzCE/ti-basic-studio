@@ -212,7 +212,7 @@ void edit_OpenEditor(void) {
                     studioContext.fileIsOpen = false;
                 }
             } if (kb_IsDown(kb_KeyYequ)) {
-                menu_File();
+                file_Open();
                 edit_RedrawEditor();
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyWindow)) {
