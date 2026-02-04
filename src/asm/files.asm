@@ -457,7 +457,7 @@ _asm_files_findPrgms:
     jr z, .isProgram
     cp a, ti.ProtProgObj
     jr nz, .skipEntry
-  
+
 .isProgram:
     call _checkIfBasic
     jr z, .skipEntry
@@ -489,7 +489,7 @@ _asm_files_findPrgms:
 
 .exit:
     pop ix
-    lea hl, iy
+    lea hl, iy - 2 ; remove ! and # programs
     ret
 
 _checkIfBasic:
@@ -517,6 +517,8 @@ _checkIfBasic:
 
 .inRam:
     pop hl
+    inc de
+    inc de
     ld a, (de)
     cp a, ti.tExtTok
     ret nz
