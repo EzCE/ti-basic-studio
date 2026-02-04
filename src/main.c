@@ -5,8 +5,8 @@
  * By RoccoLox Programs and TIny_Hacker
  * Copyright 2022 - 2026
  * License: GPL-3.0
- * Last Build: January 2, 2026
- * Version: 1.1.0
+ * Last Build: February 3, 2026
+ * Version: 0.0.0
  * 
  * --------------------------------------
 **/
