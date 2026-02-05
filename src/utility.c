@@ -19,6 +19,7 @@
 #include <string.h>
 #include <graphx.h>
 #include <fontlibc.h>
+#include <ti/tokens.h>
 
 static void util_SetDefaults(void) {
     studioPreferences.theme = LIGHT_THEME;
@@ -69,7 +70,7 @@ char *util_GetStringEnd(char *string, char *openEOF, bool parser) {
 
     while (string <= openEOF) {
         if (*string == ' ' ||
-            *string == '\n' ||
+            *string == OS_TOK_NEWLINE ||
             *string == ';' ||
             *string == '(' ||
             *string == ')' ||
@@ -101,7 +102,7 @@ char *util_GetStringStart(char *string) {
 
     while (string >= (char *)EDIT_BUFFER) {
         if (*string == ' ' ||
-            *string == '\n' ||
+            *string == OS_TOK_NEWLINE ||
             *string == ';' ||
             *string == '(' ||
             *string == ')' ||
@@ -142,7 +143,7 @@ bool util_InsertChar(char character) {
         asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.openEOF);
         studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
 
-        if (character == '\n') {
+        if (character == OS_TOK_NEWLINE) {
             // get the number of spaces at the start of the previous line
             uint8_t requiredSpacesNumber = asm_files_GetStartSpacesNumber(studioContext.rowDataStart, studioContext.openEOF);
             studioContext.column = 0;
@@ -156,7 +157,7 @@ bool util_InsertChar(char character) {
                 studioContext.pageDataStart = asm_files_NextLine(studioContext.pageDataStart);
                 studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
                 studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
-                studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == '\n');
+                studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == OS_TOK_NEWLINE);
             }
 
             // compute current number of spaces
@@ -189,7 +190,7 @@ bool util_InsertChar(char character) {
                     studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
                     studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
                     studioContext.column = 1;
-                    studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == '\n');
+                    studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == OS_TOK_NEWLINE);
                 }
             }
         }
@@ -341,13 +342,13 @@ bool util_OpenFile(char *fileName) {
         studioContext.fileIsOpen = true;
         studioContext.fileIsSaved = true;
 
-        uint8_t file = ti_Open(studioContext.fileName, "r");
+        uint8_t file = ti_OpenVar(studioContext.fileName, "r", OS_TYPE_PRGM);
         studioContext.fileSize = ti_GetSize(file);
         ti_Close(file);
 
         studioContext.pageDataStart = (char *)EDIT_BUFFER;
         studioContext.rowDataStart = studioContext.pageDataStart;
-        studioContext.openEOF = (char *)EDIT_BUFFER + studioContext.fileSize - 3;
+        studioContext.openEOF = (char *)EDIT_BUFFER + studioContext.fileSize - 1;
 
         studioContext.lineStart = 0;
         studioContext.newlineStart = 0;

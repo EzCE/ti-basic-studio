@@ -71,21 +71,6 @@ extern struct opcode_t asm_opcodes_AfterFDCB;
 extern struct opcode_t asm_opcodes_TableEnd;
 
 /**
- * File header for valid source files: 0xEF7A (Also uncompiled assembly header for TI-BASIC programs).
-*/
-#define SOURCE_HEADER       "\xEF\x7A"
-
-/**
- * File header for output: 0xEF7B.
-*/
-#define OUTPUT_HEADER       "\xEF\x7B"
-
-/**
- * File header for includes (BASM compatible).
-*/
-#define INCLUDE_HEADER      "eZ80 INC"
-
-/**
  * Palette entries (Also used for token types when highlighting because why not, they're already here).
 */
 #define BACKGROUND          0       /* Background color. */
@@ -132,7 +117,7 @@ extern struct opcode_t asm_opcodes_TableEnd;
 #define INPUT_LOWERCASE     2       /* Lowercase letters keypad layout. */
 
 /**
- * Maximum file size. 65500 bytes to be safe, does not include header.
+ * Maximum file size. 65500 bytes to be safe.
 */
 #define MAX_FILE_SIZE       65500
 
@@ -160,9 +145,9 @@ extern struct opcode_t asm_opcodes_TableEnd;
 #define WARNING_EXISTS      1       /* A file with the same name already exists. */
 
 /**
- * Pointer to the start of editable data in the edit buffer. Note: Does not include file header. To include the file header, use EDIT_BUFFER - 2
+ * Pointer to the start of editable data in the edit buffer.
 */
-#define EDIT_BUFFER         (uint8_t *)0xD52C02
+#define EDIT_BUFFER         (uint8_t *)0xD52C00
 
 /**
  * Pointer to the start of the symbol table.
@@ -213,7 +198,7 @@ struct context_t {
     char *pageDataStart;            /* Start of data for the current page of the open file being displayed. */
     char *rowDataStart;             /* Start of data for the currently selected row in the editor. */
     char fileName[9];               /* Name of currently opened file. */
-    uint16_t fileSize;              /* Size of currently opened file (includes both data and header). */
+    uint16_t fileSize;              /* Size of currently opened file. */
     char *openEOF;                  /* Pointer to the end of the currently opened file's data in the edit buffer. Because it points to the last byte of data, it is equal to EDIT_BUFFER - 1 in an empty file. */
     unsigned int newlineCount;      /* Total number of newline characters in the currently opened file's data. */
     unsigned int totalLines;        /* Total number of lines, after calculating word-wrap. */

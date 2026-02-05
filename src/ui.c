@@ -18,6 +18,7 @@
 #include <graphx.h>
 #include <stdint.h>
 #include <fontlibc.h>
+#include <ti/tokens.h>
 
 // Draw scrollbar
 void ui_DrawScrollbar(unsigned int x, uint8_t y, uint8_t boxHeight, unsigned int totalLines, unsigned int startLine, uint8_t linesPerPage) {
@@ -122,7 +123,7 @@ void ui_NoFile(void) {
 
 // Check if top line was a highlightComment, string, etc.
 static bool ui_CheckIsComment(char *dataStart) {
-    while (dataStart >= (char *)EDIT_BUFFER && *dataStart != '\n') {
+    while (dataStart >= (char *)EDIT_BUFFER && *dataStart != OS_TOK_NEWLINE) {
         if (*dataStart == ';') {
             return true; // No need to keep searching
         }
@@ -140,7 +141,7 @@ static bool ui_CheckIsString(char *dataStart) {
         return true;
     }
 
-    while (dataStart >= (char *)EDIT_BUFFER && *dataStart != '\n') {
+    while (dataStart >= (char *)EDIT_BUFFER && *dataStart != OS_TOK_NEWLINE) {
         if ((*dataStart == '\"' || *dataStart == '\'') && (*(dataStart - 1) != '\\')) {
             isString = !isString;
         }
@@ -160,7 +161,7 @@ static char *ui_PrintLine(char *string, uint8_t row, unsigned int line) {
 
     fontlib_SetCursorPosition(0, 2 + row * 16);
 
-    if ((*(string - 1) == '\n') || (!(studioContext.lineStart) && !row)) {
+    if ((*(string - 1) == OS_TOK_NEWLINE) || (!(studioContext.lineStart) && !row)) {
         fontlib_SetForegroundColor(TEXT_DEFAULT);
         fontlib_DrawInt(line, 4);
         fontlib_DrawString(": ");
@@ -184,7 +185,7 @@ static char *ui_PrintLine(char *string, uint8_t row, unsigned int line) {
 
     uint8_t charsDrawn = 0;
 
-    while (*string != '\n' && string <= studioContext.openEOF) {
+    while (*string != OS_TOK_NEWLINE && string <= studioContext.openEOF) {
         if (string >= stringEnd && studioPreferences.highlighting) {
             if (fontlib_GetForegroundColor() == TEXT_INSTRUCTION) {
                 highlightInstruction = true;
@@ -224,7 +225,7 @@ static char *ui_PrintLine(char *string, uint8_t row, unsigned int line) {
         charsDrawn++;
         string++;
 
-        if (charsDrawn == 38 && *string != '\n') { // Loop to next line if the text continues past the edge
+        if (charsDrawn == 38 && *string != OS_TOK_NEWLINE) { // Loop to next line if the text continues past the edge
             return string;
         }
     }
@@ -283,7 +284,7 @@ void ui_UpdateText(uint8_t drawMode) {
             return;
         }
 
-        currentLine += (*(textStart - 1) == '\n');
+        currentLine += (*(textStart - 1) == OS_TOK_NEWLINE);
 
         if (textStart > studioContext.openEOF + 1) {
             break;

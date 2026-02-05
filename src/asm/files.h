@@ -19,7 +19,7 @@ extern "C" {
 #endif
 
 /**
- * @brief Reads the data (including header) of a specified file into EDIT_BUFFER - 2.
+ * @brief Reads the data of a specified file into EDIT_BUFFER.
  *
  * @param fileName File to read.
  * @return true Reading the file was successful.
@@ -31,7 +31,7 @@ bool asm_files_ReadFile(char *fileName);
  * @brief Writes the current data of the edit buffer into a specified file.
  *
  * @param fileName Name of the file to save to.
- * @param fileSize Total size of the data, including file header.
+ * @param fileSize Total size of the data.
  * @return true Writing to the file was successful.
  * @return false Writing to the file was unsuccessful.
  */
@@ -111,7 +111,7 @@ void asm_files_DeleteChar(char *delete, unsigned int copySize);
 /**
  * @brief Creates a protected program containing the data at ti.vRam.
  *
- * @param size Size of the program / data, including assembly header.
+ * @param size Size of the program / data.
  * @param name Name of the program to create.
  * @return uint8_t Error code.
  */

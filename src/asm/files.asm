@@ -34,7 +34,7 @@ _asm_files_ReadFile:
     push de
     ex de, hl
     ld hl, ti.OP1
-    ld (hl), ti.AppVarObj
+    ld (hl), ti.ProgObj
     inc hl
     ld bc, 8
     ex de, hl
@@ -44,7 +44,7 @@ _asm_files_ReadFile:
     ret c
     push de
     push bc
-    ld hl, editBuffer - 2
+    ld hl, editBuffer
     call _asm_misc_ClearBuffer + 3
     pop bc
     pop de
@@ -64,7 +64,7 @@ _asm_files_ReadFile:
     inc hl
     ld b, (hl) ; get file size
     inc hl
-    ld de, editBuffer - 2
+    ld de, editBuffer
 
 .loop:
     ld a, b
@@ -95,7 +95,7 @@ _asm_files_WriteFile:
     push de
     ld iy, ti.flags
     ld hl, ti.OP1
-    ld (hl), ti.AppVarObj
+    ld (hl), ti.ProgObj
     inc hl
     ld bc, 8
     ex de, hl
@@ -107,7 +107,7 @@ _asm_files_WriteFile:
 .createFile:
     pop de
     ld hl, ti.OP1
-    ld (hl), ti.AppVarObj
+    ld (hl), ti.ProgObj
     inc hl
     ld bc, 8
     ex de, hl
@@ -115,14 +115,12 @@ _asm_files_WriteFile:
     ld iy, 0
     add iy, sp
     ld hl, (iy + 6)
-    call ti.CreateAppVar
+    call ti.CreateProg
     inc de
     inc de
-    ld hl, editBuffer - 2
+    ld hl, editBuffer
     ldir
-    call ti.OP4ToOP1
     ld iy, ti.flags
-    call ti.Arc_Unarc
     ld a, 1
     ret
 
@@ -163,7 +161,7 @@ _asm_files_CountLines:
     pop hl
     pop bc
     jr z, .return
-    ld a, $0A
+    ld a, ti.tEnter
     cp a, (hl)
     jr z, .hitNewline
     ld a, 38
@@ -175,7 +173,7 @@ _asm_files_CountLines:
 
 .hitMaxChars:
     inc hl
-    ld a, $0A
+    ld a, ti.tEnter
     cp a, (hl)
     jr z, .hitNewline
     ld iyl, 1
@@ -207,7 +205,7 @@ _asm_files_GetLineLength:
     ld b, 38 ; max chars per line
 
 .loop:
-    ld a, $0A ; newline
+    ld a, ti.tEnter ; newline
     cp a, (hl)
     jr z, .return
 
@@ -266,7 +264,7 @@ _asm_files_NextLine:
     ld b, 38 ; max chars per line
 
 .loop:
-    ld a, $0A
+    ld a, ti.tEnter
     cp a, (hl)
     jr z, .return
     inc hl
@@ -287,18 +285,16 @@ _asm_files_PreviousLine:
     ld hl, (iy + 3) ; current address
     ld (oldLineStart), hl
     dec hl
-    ld a, $0A
+    ld a, ti.tEnter
     cp a, (hl)
     jr nz, .loopFindStart
     dec hl
 
 .loopFindStart:
-    ld a, $0A ; newline
+    ld a, ti.tEnter ; newline
     cp a, (hl)
     jr z, .next
-    ld a, $7A ; start of file header
-    cp a, (hl)
-    call z, .checkFileStart
+    call .checkFileStart
     jr z, .next
     dec hl
     jr .loopFindStart
@@ -309,7 +305,7 @@ _asm_files_PreviousLine:
     ld (currentLineStart), hl
 
 .loop:
-    ld a, $0A
+    ld a, ti.tEnter
     cp a, (hl)
     jr z, .return
     push hl
@@ -331,7 +327,7 @@ _asm_files_PreviousLine:
     push hl
     ex de, hl
     ld hl, (oldLineStart)
-    xor a, a
+    or a, a
     sbc hl, de
     pop hl
     jr z, .return
@@ -345,9 +341,8 @@ _asm_files_PreviousLine:
 
 .checkFileStart:
     ex de, hl
-    ld hl, editBuffer - 2 + 2
-    dec hl
-    xor a, a
+    ld hl, editBuffer - 1
+    or a, a
     sbc hl, de
     ex de, hl
     ret

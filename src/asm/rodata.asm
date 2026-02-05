@@ -18,7 +18,7 @@ include 'include/equates.inc'
 
 _rodata_characters:
     ; numbers
-    db 10                      ; ENTER
+    db ti.tEnter               ; ENTER
     db '+-*/^', 0, 0           ; + - × ÷ ^ undef undef
     db '-369)', 0, 0, 0        ; (-) 3 6 9 ) TAN VARS undef
     db '.258(', 0, 0, 0        ; . 2 5 8 ( COS PRGM STAT
@@ -27,7 +27,7 @@ _rodata_characters:
 _rodata_sizeOfCharsLUT := $ - _rodata_characters
 
     ; uppercase letters
-    db 10                      ; ENTER
+    db ti.tEnter               ; ENTER
     db 34, 'WRMH', 0, 0        ; + - × ÷ ^ undef undef
     db '?', 0, 'VQLG', 0, 0    ; (-) 3 6 9 ) TAN VARS undef
     db ':ZUPKFC', 0            ; . 2 5 8 ( COS PRGM STAT
@@ -35,7 +35,7 @@ _rodata_sizeOfCharsLUT := $ - _rodata_characters
     db 'XSNIDA'                ; STO LN LOG x2 x-1 MATH
 
     ; lowercase letters
-    db 10                      ; ENTER
+    db ti.tEnter               ; ENTER
     db 34, 'wrmh', 0, 0        ; + - × ÷ ^ undef undef
     db '?', 0, 'vqlg', 0, 0    ; (-) 3 6 9 ) TAN VARS undef
     db ':zupkfc', 0            ; . 2 5 8 ( COS PRGM STAT

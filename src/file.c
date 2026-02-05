@@ -60,9 +60,7 @@ static void file_NewFile(void) {
             ti_DeleteVar(newFile, OS_TYPE_APPVAR);
         }
 
-        uint8_t file = ti_Open(newFile, "w");
-        uint16_t header = 0x7AEF;
-        ti_Write(&header, 2, 1, file);
+        uint8_t file = ti_OpenVar(newFile, "w", OS_TYPE_PRGM);
         ti_Close(file);
 
         if (!util_OpenFile(newFile)) {

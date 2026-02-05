@@ -18,7 +18,7 @@ sortSecondHidden := 2
 
 ; Editor
 
-editBuffer := ti.vRam + ti.lcdWidth * ti.lcdHeight + 2
+editBuffer := ti.vRam + ti.lcdWidth * ti.lcdHeight
 
 ; Assembler
 

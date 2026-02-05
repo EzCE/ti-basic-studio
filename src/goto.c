@@ -18,6 +18,7 @@
 
 #include <graphx.h>
 #include <fontlibc.h>
+#include <ti/tokens.h>
 
 void goto_Open(void) {
     asm_spi_BeginFrame();
@@ -52,7 +53,7 @@ void goto_Open(void) {
 
             while (studioContext.newlineStart != (unsigned int)targetLine) {
                 if ((unsigned int)targetLine < studioContext.newlineStart) {
-                    studioContext.newlineStart -= ((*(studioContext.pageDataStart - 1) == '\n') || !(studioContext.lineStart));
+                    studioContext.newlineStart -= ((*(studioContext.pageDataStart - 1) == OS_TOK_NEWLINE) || !(studioContext.lineStart));
                     studioContext.lineStart--;
                     studioContext.pageDataStart = asm_files_PreviousLine(studioContext.pageDataStart, studioContext.openEOF);
                     studioContext.rowDataStart = studioContext.pageDataStart;
@@ -62,13 +63,13 @@ void goto_Open(void) {
                     studioContext.pageDataStart = asm_files_NextLine(studioContext.pageDataStart);
                     studioContext.rowDataStart = studioContext.pageDataStart;
                     studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
-                    studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == '\n');
+                    studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == OS_TOK_NEWLINE);
                 } else {
                     for (unsigned int currentLine = studioContext.newlineStart; currentLine < (unsigned int)targetLine;) {
                         studioContext.row++;
                         studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
                         studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
-                        currentLine += (*(studioContext.rowDataStart - 1) == '\n');
+                        currentLine += (*(studioContext.rowDataStart - 1) == OS_TOK_NEWLINE);
                     }
 
                     break; // Ensure it doesn't get stuck in an infinite loop if line is right at the end
