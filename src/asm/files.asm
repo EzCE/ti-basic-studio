@@ -460,6 +460,7 @@ _asm_files_findPrgms:
     add hl, de
     ld b, (hl)
     dec hl
+    push ix
 
 .storeName:
     ld a, (hl)
@@ -468,7 +469,8 @@ _asm_files_findPrgms:
     inc ix
     djnz .storeName
     ld (ix), 0
-    inc ix
+    pop ix
+    lea ix, ix + 9
     inc iy
     jr .searchLoop
 

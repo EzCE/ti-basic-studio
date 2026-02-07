@@ -19,12 +19,20 @@ extern "C" {
 #endif
 
 /**
- * @brief Checks if a string matches an opcode.
+ * @brief Returns the size of a token.
  * 
- * @param string String to compare.
- * @return struct opcode_t* Pointer to location in opcode table if matched, or NULL if not.
+ * @param data Pointer to read token from.
+ * @return uint8_t Size of the token pointed to, in bytes.
  */
-struct opcode_t *asm_misc_FindOpcode(char *string);
+uint8_t asm_misc_GetTokSize(char *tok);
+
+/**
+ * @brief Gets a TI ASCII string from a token and stores it to os_OP3.
+ * 
+ * @param tok Pointer to token to convert.
+ * @return uint8_t Length of token string result.
+ */
+uint8_t asm_misc_TokToString(char *tok);
 
 /**
  * @brief Converts a string such as "123" to an integer value.

@@ -13,7 +13,8 @@
 
 include 'include/equates.inc'
 
-    public _asm_misc_FindOpcode
+    public _asm_misc_GetTokSize
+    public _asm_misc_TokToString
     public _asm_misc_StringToInt
     public _asm_misc_ClearBuffer
     public _asm_misc_GetCharFromKey
@@ -22,6 +23,23 @@ include 'include/equates.inc'
 
     extern _rodata_characters
     extern _rodata_sizeOfCharsLUT
+
+_asm_misc_GetTokSize:
+    pop de
+    ex (sp), hl
+    push de
+    ld a, (hl)
+    call ti.Isa2ByteTok
+    ld a, 1
+    ret nz
+    inc a
+    ret
+
+_asm_misc_TokToString:
+    pop de
+    ex (sp), hl
+    push de
+    jp ti.Get_Tok_Strng
 
 _asm_misc_StringToInt:
     pop de

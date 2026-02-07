@@ -1,11 +1,12 @@
 /**
  * --------------------------------------
  * 
- * TI-BASIC Studio Source Code - fontCherry.h
+ * TI-BASIC Studio Source Code - fontCherryTI.h
  * By RoccoLox Programs and TIny_Hacker
  * 
  * Cherry font by turquoise-hexagon
- * Slighly modified from the original
+ * Slightly modified from the original to
+ * match TI's font layout.
  * 
  * Copyright 2022 - 2026
  * License: GPL-3.0
@@ -13,8 +14,8 @@
  * --------------------------------------
 **/
 
-#ifndef FONTCHERRY_H
-#define FONTCHERRY_H
+#ifndef FONTCHERRYTI_H
+#define FONTCHERRYTI_H
 
 #include <fontlibc.h>
 
@@ -22,7 +23,7 @@
 extern "C" {
 #endif
 
-extern const fontlib_font_t *fontCherry;
+extern const fontlib_font_t *fontCherryTI;
 
 #ifdef __cplusplus
 }

@@ -14,10 +14,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-
-
-#include <debug.h>
-
+#include <ti/real.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -36,39 +33,10 @@ extern "C" {
 #define os_userMem          ((uint8_t *)0xD1A881)
 
 /**
- * Opcode Map - Second Opcode (after $CB)
+ * @brief String for current token returned by Get_Tok_Strng.
+ * 
  */
-extern struct opcode_t asm_opcodes_AfterCB;
-
-/**
- * Opcode Map - Second Opcode (after $DD)
- */
-extern struct opcode_t asm_opcodes_AfterDD;
-
-/**
- * Opcode Map - Second Opcode (after $ED)
- */
-extern struct opcode_t asm_opcodes_AfterED;
-
-/**
- * Opcode Map - Second Opcode (after $FD)
- */
-extern struct opcode_t asm_opcodes_AfterFD;
-
-/**
- * Opcode Map - Second Opcode (after $DDCB##)
- */
-extern struct opcode_t asm_opcodes_AfterDDCB;
-
-/**
- * Opcode Map - Second Opcode (after $FDCB##)
- */
-extern struct opcode_t asm_opcodes_AfterFDCB;
-
-/**
- * End of Opcode Map.
- */
-extern struct opcode_t asm_opcodes_TableEnd;
+#define TOKEN_STRING        (char *)os_OP3
 
 /**
  * Palette entries (Also used for token types when highlighting because why not, they're already here).

@@ -19,8 +19,8 @@ CFLAGS = -Wall -Wextra -Oz -DVERSION_NO=\"$(VERSION)\"
 CXXFLAGS = -Wall -Wextra -Oz -DVERSION_NO=\"$(VERSION)\"
 
 FONTDIR = $(SRCDIR)/font
-FONT = $(FONTDIR)/fontCherry.fnt
-FONT_INC = $(FONTDIR)/fontCherry.inc
+FONT = $(FONTDIR)/fontCherryTI.fnt
+FONT_INC = $(FONTDIR)/fontCherryTI.inc
 
 DEPS = $(FONT_INC)
 

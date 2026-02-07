@@ -46,18 +46,7 @@ void util_WritePrefs(void) {
 }
 
 void util_GetFiles(unsigned int *fileCount) {
-    // char *fileName;
-    // void *vatPtr = NULL;
-    *fileCount = 0;
-    // unsigned int currentOffset = 0;
-
     asm_misc_SortVAT();
-
-    // while ((fileName = ti_DetectVar(&vatPtr, NULL, OS_TYPE_PRGM))) {
-    //     strcpy(&((char *)os_PixelShadow)[currentOffset], fileName);
-    //     currentOffset += 9;
-    //     *fileCount = *fileCount + 1;
-    // }
     *fileCount = asm_files_findPrgms();
 }
 

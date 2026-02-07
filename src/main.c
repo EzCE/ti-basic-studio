@@ -12,7 +12,7 @@
 **/
 
 #include "gfx/gfx.h"
-#include "font/fontCherry.h"
+#include "font/fontCherryTI.h"
 #include "defines.h"
 #include "edit.h"
 #include "menu.h"
@@ -39,9 +39,10 @@ struct context_t studioContext = {
 int main(void) {
     util_ReadPrefs();
 
-    fontlib_SetFont(fontCherry, 0);
+    fontlib_SetFont(fontCherryTI, 0);
     fontlib_SetForegroundColor(TEXT_DEFAULT);
     fontlib_SetNewlineOptions(1);
+    fontlib_SetNewlineCode(0xD6);
     fontlib_SetTransparency(true);
 
     asm_spi_SetupSPI();

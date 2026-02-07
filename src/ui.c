@@ -11,13 +11,14 @@
 
 #include "defines.h"
 #include "utility.h"
-#include "highlight.h"
 #include "asm/files.h"
+#include "asm/misc.h"
 #include "asm/spi.h"
 
 #include <graphx.h>
 #include <stdint.h>
 #include <fontlibc.h>
+#include <ti/real.h>
 #include <ti/tokens.h>
 
 // Draw scrollbar
@@ -153,85 +154,24 @@ static bool ui_CheckIsString(char *dataStart) {
 }
 
 // Print a line
-static char *ui_PrintLine(char *string, uint8_t row, unsigned int line) {
-    bool highlightComment = false;
-    bool highlightString = false;
-    bool highlightInstruction = false;
-    char *stringEnd = util_GetStringEnd(string, studioContext.openEOF, false);
+static char *ui_PrintLine(char *data, uint8_t row, unsigned int line) {
+    // fontlib_SetCursorPosition(0, 2 + row * 16);
 
-    fontlib_SetCursorPosition(0, 2 + row * 16);
+    // if ((*(data - 1) == OS_TOK_NEWLINE) || (!(studioContext.lineStart) && !row)) {
+    //     fontlib_SetForegroundColor(TEXT_DEFAULT);
+    //     fontlib_DrawInt(line, 4);
+    //     fontlib_DrawString(": ");
+    // } else {
+    //     fontlib_ShiftCursorPosition(42, 0);
+    // }
 
-    if ((*(string - 1) == OS_TOK_NEWLINE) || (!(studioContext.lineStart) && !row)) {
-        fontlib_SetForegroundColor(TEXT_DEFAULT);
-        fontlib_DrawInt(line, 4);
-        fontlib_DrawString(": ");
-    } else {
-        fontlib_ShiftCursorPosition(42, 0);
-    }
+    // for (uint8_t drawn = 0; drawn < 38; drawn++) {
+    //     uint8_t tokLength = asm_misc_TokToString(data);
+    //     fontlib_DrawGlyph(*TOKEN_STRING);
+    //     data += asm_misc_GetTokSize(data);
+    // }
 
-    if (studioPreferences.highlighting) { // correctly highlight first item in case it was wrapped from a previous line
-        char *tempString = util_GetStringStart(string);
-
-        if (ui_CheckIsComment(tempString)) {
-            fontlib_SetForegroundColor(TEXT_COMMENT);
-            highlightComment = true;
-        } else if (ui_CheckIsString(tempString)) {
-            fontlib_SetForegroundColor(TEXT_STRING);
-            highlightString = true;
-        } else {
-            fontlib_SetForegroundColor(hlight_GetHighlightColor(tempString, stringEnd));
-        }
-    }
-
-    uint8_t charsDrawn = 0;
-
-    while (*string != OS_TOK_NEWLINE && string <= studioContext.openEOF) {
-        if (string >= stringEnd && studioPreferences.highlighting) {
-            if (fontlib_GetForegroundColor() == TEXT_INSTRUCTION) {
-                highlightInstruction = true;
-            }
-
-            if (!highlightString && *string == ';') {
-                fontlib_SetForegroundColor(TEXT_COMMENT);
-                highlightComment = true;
-            }
-
-            if (!highlightComment) {
-                if (*string == '\"' || *string == '\'' || *(string - 1) == '\"' || *(string - 1) == '\'') {
-                    if (ui_CheckIsString(string)) {
-                        fontlib_SetForegroundColor(TEXT_STRING);
-                        highlightString = true;
-                    } else if (highlightString) {
-                        stringEnd = util_GetStringEnd(string, studioContext.openEOF, false);
-                        fontlib_SetForegroundColor(hlight_GetHighlightColor(string, stringEnd));
-                        highlightString = false;
-                    }
-                }
-            }
-
-            if (!highlightComment && !highlightString) {
-                stringEnd = util_GetStringEnd(string, studioContext.openEOF, false);
-                fontlib_SetForegroundColor(hlight_GetHighlightColor(string, stringEnd));
-            }
-
-            if (fontlib_GetForegroundColor() == TEXT_DEFAULT && highlightInstruction && ((unsigned)(*string - '0') < 10 || (unsigned)(*string - 'A') < 26 || (unsigned)(*string - 'a') < 26 || *string == '.' || *string == '_')) {
-                fontlib_SetForegroundColor(TEXT_LABEL);
-            }
-
-        }
-
-        fontlib_DrawGlyph(*string);
-
-        charsDrawn++;
-        string++;
-
-        if (charsDrawn == 38 && *string != OS_TOK_NEWLINE) { // Loop to next line if the text continues past the edge
-            return string;
-        }
-    }
-
-    string++; // Skip newline
-    return string;
+    // return data;
 }
 
 void ui_DrawCursor(bool cursorActive, bool erase) {
