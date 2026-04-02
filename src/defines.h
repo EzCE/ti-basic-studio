@@ -36,7 +36,7 @@ extern "C" {
  * @brief String for current token returned by Get_Tok_Strng.
  * 
  */
-#define TOKEN_STRING        (char *)os_OP3
+#define TOKEN_STRING        ((char *)os_OP3)
 
 /**
  * Palette entries (Also used for token types when highlighting because why not, they're already here).
@@ -115,7 +115,7 @@ extern "C" {
 /**
  * Pointer to the start of editable data in the edit buffer.
 */
-#define EDIT_BUFFER         (uint8_t *)0xD52C00
+#define EDIT_BUFFER         (char *)0xD52C00
 
 /**
  * Pointer to the start of the symbol table.
@@ -161,21 +161,24 @@ struct preferences_t {
  * Editor context struct.
 */
 struct context_t {
-    bool fileIsOpen;                /* Whether a file is currently open in the editor. */
     bool fileIsSaved;               /* Whether the currently open file has been modified since it was last saved. */
-    char *pageDataStart;            /* Start of data for the current page of the open file being displayed. */
-    char *rowDataStart;             /* Start of data for the currently selected row in the editor. */
+    uint8_t inputMode;              /* Current text input mode (A, a, 1). */
+
+    bool fileIsOpen;                /* Whether a file is currently open in the editor. */
     char fileName[9];               /* Name of currently opened file. */
     uint16_t fileSize;              /* Size of currently opened file. */
-    char *openEOF;                  /* Pointer to the end of the currently opened file's data in the edit buffer. Because it points to the last byte of data, it is equal to EDIT_BUFFER - 1 in an empty file. */
     unsigned int newlineCount;      /* Total number of newline characters in the currently opened file's data. */
     unsigned int totalLines;        /* Total number of lines, after calculating word-wrap. */
+
+    char *pagePtr;                  /* Start of data for the current page of the open file being displayed. */
+    char *cursorPtr;                /* Pointer to the first byte of the token after the cursor. */
+    char *eofPtr;                   /* Pointer to the end of the currently opened file's data in the edit buffer. Because it points to the last byte of data, it is equal to EDIT_BUFFER - 1 in an empty file. */
+
+    uint8_t charOfs;                /* Number of characters to skip when drawing the first token. */
     unsigned int newlineStart;      /* First line of the page, before word-wrap (using newline characters). */
     unsigned int lineStart;         /* First line of the page, after calculating word-wrap. */
     unsigned int row;               /* Current row of the editor selected by the cursor (0 - 13). */
     uint8_t column;                 /* Current column of the editor selected by the cursor. */
-    uint8_t rowLength;              /* Length of the currently selected row, in columns. */
-    uint8_t inputMode;              /* Current text input mode (A, a, 1). */
 };
 
 /** 

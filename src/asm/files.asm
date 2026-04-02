@@ -18,7 +18,6 @@ include 'include/equates.inc'
     public _asm_files_CheckFileExists
     public _asm_files_CountLines
     public _asm_files_GetLineLength
-    public _asm_files_GetStartSpacesNumber
     public _asm_files_NextLine
     public _asm_files_PreviousLine
     public _asm_files_InsertChar
@@ -26,6 +25,7 @@ include 'include/equates.inc'
     public _asm_files_CreateProg
     public _asm_files_findPrgms
 
+    extern _GetTokSize
     extern _asm_misc_ClearBuffer
 
 _asm_files_ReadFile:
@@ -144,15 +144,18 @@ _asm_files_CheckFileExists:
 _asm_files_CountLines:
     ld iy, 0
     add iy, sp
+    push ix
     ld hl, (iy + 9) ; end of file
     ld (EOF), hl
     ld hl, editBuffer ; data start
     push iy ; save this for later
     ld de, 1 ; line count
     ld bc, 1 ; newline count
-    ld iyl, c ; character count
+    xor a, a ; character count
+    ld iy, ti.flags
 
 .loop:
+    ld ixl, a
     push bc
     push hl
     push hl
@@ -164,26 +167,29 @@ _asm_files_CountLines:
     ld a, ti.tEnter
     cp a, (hl)
     jr z, .hitNewline
-    ld a, 38
-    cp a, iyl
-    jr z, .hitMaxChars
-    inc iyl
-    inc hl
+    push bc
+    push de
+    call ti.Get_Tok_Strng
+    pop de
+    pop bc
+    add a, ixl
+    push af
+    call _GetTokSize
+    call ti.AddHLAndA
+    pop af
+    sub a, 38
+    jr nc, .hitMaxChars
+    add a, 38
     jr .loop
 
 .hitMaxChars:
-    inc hl
-    ld a, ti.tEnter
-    cp a, (hl)
-    jr z, .hitNewline
-    ld iyl, 1
     inc de
     jr .loop
 
 .hitNewline:
     inc bc
     inc de
-    ld iyl, 1
+    xor a, a
     inc hl
     jr .loop
 
@@ -193,6 +199,7 @@ _asm_files_CountLines:
     ld (hl), bc
     ld hl, (iy + 6)
     ld (hl), de
+    pop ix
     ret
 
 _asm_files_GetLineLength:
@@ -223,91 +230,94 @@ _asm_files_GetLineLength:
     djnz .loop
 
 .return:
-    ld a, c
-    ret
-
-_asm_files_GetStartSpacesNumber:
-    ld iy, 0
-    add iy, sp
-    ld hl, (iy + 6) ; EOF
-    ld (EOF), hl
-    ld hl, (iy + 3) ; line start address
-    ld bc, 0 ; c = counter
-    ld b, 38 ; max chars per line
-
-.loop:
-    ld a, $20
-    cp a, (hl)
-    jr nz, .return
-
-.loopNext:
-    push bc
-    push hl
-    pop bc
-    call _checkEOF
-    push bc
-    pop hl
-    pop bc
-    jr z, .return ; return if EOF
-    inc c
-    inc hl
-    djnz .loop ; decrease max chars and loop
-
-.return:
-    ld a, c
+    ; ld a, c
+    ld a, 38
     ret
 
 _asm_files_NextLine:
-    ld iy, 0
-    add iy, sp
-    ld hl, (iy + 3) ; current address
-    ld b, 38 ; max chars per line
+    ld iy, ti.flags
+    pop de
+    pop hl
+    push hl
+    push de
+    ld hl, (hl)
+    xor a, a
 
 .loop:
+    ld b, a
     ld a, ti.tEnter
     cp a, (hl)
-    jr z, .return
+    jr z, .hitNewline
+    call ti.Get_Tok_Strng
+    push af
+    call _GetTokSize
+    call ti.AddHLAndA
+    pop af
+    add a, b
+    sub a, 38
+    jr nc, .return
+    add a, 38
+    jr .loop
+
+.hitNewline:
+    xor a, a
     inc hl
-    djnz .loop
-    cp a, (hl) ; skip extra newline if line was exactly the max length
-    jr z, .return
-    dec hl
 
 .return:
-    inc hl
-    ret
+    pop iy
+    pop hl
+    ld (hl), de
+    push hl
+    ld b, a
+    push bc
+    call ti.Get_Tok_Strng
+    pop bc
+    sub a, b
+    jp (iy)
 
 _asm_files_PreviousLine:
-    ld iy, 0
-    add iy, sp
-    ld hl, (iy + 6) ; end of file
+    ld hl, -1
+    ld (hl), 2
+    ld iy, ti.flags
+    push ix
+    ld ix, 0
+    add ix, sp
+    ld hl, (ix + 9) ; end of file
     ld (EOF), hl
-    ld hl, (iy + 3) ; current address
+    ld hl, (ix + 6) ; current address
+    ld hl, (hl)
     ld (oldLineStart), hl
+    ld (currentLineStart), hl
+    xor a, a
+    ld (currentOfs), a
     dec hl
-    ld a, ti.tEnter
-    cp a, (hl)
-    jr nz, .loopFindStart
     dec hl
+    ld de, editBuffer
+    sbc hl, de
+    push hl
+    pop bc
+    add hl, de
 
-.loopFindStart:
-    ld a, ti.tEnter ; newline
-    cp a, (hl)
-    jr z, .next
-    call .checkFileStart
-    jr z, .next
-    dec hl
-    jr .loopFindStart
+.findStart:
+    ld a, ti.tEnter
+    cpdr
+    jr nz, .next ; hit start of file
+    ; dec hl
+    ; dec bc
+    call ti.Isa2ByteTok
+    jr z, .findStart
+    inc hl
 
 .next:
     inc hl ; skip newline
-    ld b, 38
+    xor a, a
     ld (currentLineStart), hl
 
 .loop:
+    ld b, a
     ld a, ti.tEnter
     cp a, (hl)
-    jr z, .return
+    jr z, .hitNewline
     push hl
     push bc
     push hl
@@ -316,27 +326,54 @@ _asm_files_PreviousLine:
     pop bc
     pop hl
     jr z, .return
-    inc hl
-    djnz .loop
-    cp a, (hl) ; skip extra newline if line was exactly the max length
-    jr z, .loopNext
-    dec hl
+    push bc
+    call ti.Get_Tok_Strng
+    pop bc
+    add a, b
+    cp a, 39
+    jr nc, .ofs
+    push af
+    call _GetTokSize
+    call ti.AddHLAndA
+    pop af
+
+.ofs:
+    sub a, 38
+    jr nc, .loopNext
+    add a, 38
+    jr .loop
 
 .loopNext:
-    inc hl
     push hl
-    ex de, hl
-    ld hl, (oldLineStart)
+    ld de, (oldLineStart)
     or a, a
     sbc hl, de
     pop hl
-    jr z, .return
+    jr nc, .return
     ld (currentLineStart), hl
-    ld b, 38
+    ld (currentOfs), a
+    or a, a
+    jr z, .loop
+    ld b, a
+    call _GetTokSize
+    call ti.AddHLAndA
+    ld a, b
     jr .loop
 
+.hitNewline:
+    xor a, a
+
 .return:
-    ld hl, (currentLineStart)
+    ld de, (currentLineStart)
+    ld hl, (ix + 6)
+    ld (hl), de
+    ex de, hl
+    ld a, (currentOfs)
+    push af
+    call ti.Get_Tok_Strng
+    pop bc
+    sub a, b
+    pop ix
     ret
 
 .checkFileStart:

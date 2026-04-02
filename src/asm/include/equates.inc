@@ -47,6 +47,7 @@ EOF := ti.cursorImage
 
 currentLineStart := EOF + 3
 oldLineStart := currentLineStart + 3
+currentOfs := oldLineStart + 3
 
 ; VAT / Filesystem
 

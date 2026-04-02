@@ -27,6 +27,14 @@ extern "C" {
 uint8_t asm_misc_GetTokSize(char *tok);
 
 /**
+ * @brief Returns the size of a prior token.
+ * 
+ * @param data Pointer to second token.
+ * @return uint8_t Size of the token prior to the second, in bytes.
+ */
+uint8_t asm_misc_GetPrevTokSize(char *tok);
+
+/**
  * @brief Gets a TI ASCII string from a token and stores it to os_OP3.
  * 
  * @param tok Pointer to token to convert.

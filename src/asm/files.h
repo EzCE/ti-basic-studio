@@ -52,53 +52,44 @@ bool asm_files_CheckFileExists(char *name, uint8_t type);
  *
  * @param newlineCount Pointer to store newline count to.
  * @param lineCount Pointer to store word-wrapped line count to.
- * @param openEOF Pointer to the last byte of data in the edit buffer.
+ * @param eofPtr Pointer to the last byte of data in the edit buffer.
  */
-void asm_files_CountLines(unsigned int *newlineCount, unsigned int *lineCount, char *openEOF);
+void asm_files_CountLines(unsigned int *newlineCount, unsigned int *lineCount, char *eofPtr);
 
 /**
  * @brief Get the number of characters in a word-wrapped line beginning at a specified pointer.
  *
  * @param rowDataStart Pointer to beginning of line.
- * @param openEOF Pointer to the last byte of data in the edit buffer.
+ * @param eofPtr Pointer to the last byte of data in the edit buffer.
  * @return uint8_t Number of characters (maximum 38 because more would wrap to the next line).
  */
-uint8_t asm_files_GetLineLength(char *rowDataStart, char *openEOF);
-
-/**
- * @brief Get the number of spaces at the start of a line
- *
- * @param rowDataStart Pointer to beginning of line.
- * @param openEOF Pointer to the last byte of data in the edit buffer.
- * @return uint8_t Number of spaces (maximum 38 because more would wrap to the next line).
- */
-uint8_t asm_files_GetStartSpacesNumber(char *rowDataStart, char *openEOF);
+uint8_t asm_files_GetLineLength(char *rowDataStart, char *eofPtr);
 
 /**
  * @brief Gets a pointer to the beginning of the next word-wrapped line.
  *
- * @param currentLine Pointer to the beginning byte of the current line.
- * @return char* Pointer to the beginning of the next line.
+ * @param currentLine Address of pointer to the beginning byte of the current line.
+ * @return uint8_t Character offset into token for the next line.
  */
-char *asm_files_NextLine(char *currentLine);
+uint8_t asm_files_NextLine(char **currentLine);
 
 /**
  * @brief Gets a pointer to the beginning of the previous word-wrapped line.
  *
- * @param currentLine Pointer to the beginning byte of the current line.
- * @param openEOF Pointer to the last byte of data in the edit buffer.
- * @return char* Pointer to the beginning of the previous line.
+ * @param currentLine Address of pointer to the beginning byte of the current line.
+ * @param eofPtr Pointer to the last byte of data in the edit buffer.
+ * @return uint8_t Character offset into token for the previous line.
  */
-char *asm_files_PreviousLine(char *currentLine, char *openEOF);
+uint8_t asm_files_PreviousLine(char **currentLine, char *eofPtr);
 
 /**
  * @brief Inserts a character into the edit buffer, and shifts the data after it one byte over to make room.
  *
  * @param character Character to insert.
- * @param openEOF Pointer to the last byte of data in the edit buffer.
+ * @param eofPtr Pointer to the last byte of data in the edit buffer.
  * @param copySize Number of bytes to copy after the character being inserted.
  */
-void asm_files_InsertChar(char character, char *openEOF, unsigned int copySize);
+void asm_files_InsertChar(char character, char *eofPtr, unsigned int copySize);
 
 /**
  * @brief Deletes a character in the edit buffer, and shifts the data after it one byte over to replace it.

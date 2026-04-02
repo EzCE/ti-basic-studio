@@ -14,6 +14,8 @@
 include 'include/equates.inc'
 
     public _asm_misc_GetTokSize
+    public _GetTokSize
+    public _asm_misc_GetPrevTokSize
     public _asm_misc_TokToString
     public _asm_misc_StringToInt
     public _asm_misc_ClearBuffer
@@ -28,6 +30,21 @@ _asm_misc_GetTokSize:
     pop de
     ex (sp), hl
     push de
+
+_GetTokSize:
+    ld a, (hl)
+    call ti.Isa2ByteTok
+    ld a, 1
+    ret nz
+    inc a
+    ret
+
+_asm_misc_GetPrevTokSize:
+    pop de
+    ex (sp), hl
+    push de
+    dec hl
+    dec hl
     ld a, (hl)
     call ti.Isa2ByteTok
     ld a, 1
@@ -39,6 +56,7 @@ _asm_misc_TokToString:
     pop de
     ex (sp), hl
     push de
+    ld iy, ti.flags
     jp ti.Get_Tok_Strng
 
 _asm_misc_StringToInt:

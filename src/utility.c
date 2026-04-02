@@ -50,14 +50,14 @@ void util_GetFiles(unsigned int *fileCount) {
     *fileCount = asm_files_findPrgms();
 }
 
-char *util_GetStringEnd(char *string, char *openEOF, bool parser) {
+char *util_GetStringEnd(char *string, char *eofPtr, bool parser) {
     bool singleChar = true;
 
     if (!parser && *string == '.') {
         string++;
     }
 
-    while (string <= openEOF) {
+    while (string <= eofPtr) {
         if (*string == ' ' ||
             *string == OS_TOK_NEWLINE ||
             *string == ';' ||
@@ -119,73 +119,55 @@ char *util_GetStringStart(char *string) {
 }
 
 bool util_InsertChar(char character) {
-    if (character) {
+    /* if (character) {
         if (studioContext.fileIsSaved) {
             studioContext.fileIsSaved = false;
         }
 
-        asm_files_InsertChar(character, studioContext.openEOF, studioContext.openEOF - (studioContext.rowDataStart + studioContext.column) + 1);
+        asm_files_InsertChar(character, studioContext.eofPtr, studioContext.eofPtr - (studioContext.rowDataStart + studioContext.column) + 1);
 
         studioContext.fileSize++;
-        studioContext.openEOF++;
+        studioContext.eofPtr++;
 
-        asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.openEOF);
-        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+        asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.eofPtr);
+        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
 
         if (character == OS_TOK_NEWLINE) {
-            // get the number of spaces at the start of the previous line
-            uint8_t requiredSpacesNumber = asm_files_GetStartSpacesNumber(studioContext.rowDataStart, studioContext.openEOF);
             studioContext.column = 0;
 
             if (studioContext.row < 13 && studioContext.lineStart + studioContext.row + 1 != studioContext.totalLines) {
                 studioContext.row++;
-                studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
-                studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+                // studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
+                studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
             } else {
                 studioContext.lineStart++;
-                studioContext.pageDataStart = asm_files_NextLine(studioContext.pageDataStart);
-                studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
-                studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
-                studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == OS_TOK_NEWLINE);
+                // studioContext.pagePtr = asm_files_NextLine(studioContext.pagePtr);
+                // studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
+                studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
+                studioContext.newlineStart += (*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE);
             }
-
-            // compute current number of spaces
-            uint8_t currentSpacesNumber = asm_files_GetStartSpacesNumber(studioContext.rowDataStart, studioContext.openEOF);
-
-            // insert required number of spaces
-            if (currentSpacesNumber < requiredSpacesNumber) {
-                for (uint8_t i = 0; i < requiredSpacesNumber - currentSpacesNumber; i++) {
-                    asm_files_InsertChar(' ', studioContext.openEOF, studioContext.openEOF - (studioContext.rowDataStart + studioContext.column) + 1);
-                    studioContext.column++;
-                    studioContext.fileSize++;
-                    studioContext.openEOF++;
-                }
-            }
-
-            // update total row length
-            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
         } else {
             if (studioContext.column < studioContext.rowLength) {
                 studioContext.column++;
             } else {
                 if (studioContext.row < 13 && studioContext.lineStart + studioContext.row + 1 != studioContext.totalLines) {
                     studioContext.row++;
-                    studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
-                    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+                    // studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
+                    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
                     studioContext.column = 1; // Skip the new character
                 } else if (studioContext.lineStart + 14 < studioContext.totalLines) {
                     studioContext.lineStart++;
-                    studioContext.pageDataStart = asm_files_NextLine(studioContext.pageDataStart);
-                    studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
-                    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+                    // studioContext.pagePtr = asm_files_NextLine(studioContext.pagePtr);
+                    // studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
+                    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
                     studioContext.column = 1;
-                    studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == OS_TOK_NEWLINE);
+                    studioContext.newlineStart += (*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE);
                 }
             }
         }
     }
 
-    return character != '\0';
+    return character != '\0'; */
 }
 
 char *util_StringInputBox(unsigned int x, uint8_t y, uint8_t stringLength, uint8_t inputMode, kb_lkey_t exitKey) {
@@ -335,18 +317,20 @@ bool util_OpenFile(char *fileName) {
         studioContext.fileSize = ti_GetSize(file);
         ti_Close(file);
 
-        studioContext.pageDataStart = (char *)EDIT_BUFFER;
-        studioContext.rowDataStart = studioContext.pageDataStart;
-        studioContext.openEOF = (char *)EDIT_BUFFER + studioContext.fileSize - 1;
+        studioContext.pagePtr = (char *)EDIT_BUFFER;
+        studioContext.cursorPtr = studioContext.pagePtr;
+        // studioContext.rowDataStart = studioContext.pagePtr;
+        studioContext.eofPtr = (char *)EDIT_BUFFER + studioContext.fileSize - 1;
 
+        studioContext.charOfs = 0;
         studioContext.lineStart = 0;
         studioContext.newlineStart = 0;
         studioContext.row = 0;
         studioContext.column = 0;
 
-        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+        // studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
 
-        asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.openEOF);
+        asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.eofPtr);
 
         return true;
     }

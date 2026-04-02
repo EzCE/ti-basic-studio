@@ -5,7 +5,7 @@
  * By RoccoLox Programs and TIny_Hacker
  * Copyright 2022 - 2026
  * License: GPL-3.0
- * Last Build: February 4, 2026
+ * Last Build: February 6, 2026
  * Version: 0.0.0
  * 
  * --------------------------------------
@@ -29,6 +29,7 @@ struct preferences_t studioPreferences;
 struct context_t studioContext = {
     .fileIsOpen = false,
     .fileIsSaved = true,
+    .charOfs = 0,
     .lineStart = 0,
     .newlineStart = 0,
     .totalLines = 0,

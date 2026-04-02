@@ -154,24 +154,33 @@ static bool ui_CheckIsString(char *dataStart) {
 }
 
 // Print a line
-static char *ui_PrintLine(char *data, uint8_t row, unsigned int line) {
-    // fontlib_SetCursorPosition(0, 2 + row * 16);
+static char *ui_PrintLine(char *data, uint8_t *row, unsigned int line) {
+    fontlib_SetCursorPosition(0, 2 + *row * 16);
 
-    // if ((*(data - 1) == OS_TOK_NEWLINE) || (!(studioContext.lineStart) && !row)) {
-    //     fontlib_SetForegroundColor(TEXT_DEFAULT);
-    //     fontlib_DrawInt(line, 4);
-    //     fontlib_DrawString(": ");
-    // } else {
-    //     fontlib_ShiftCursorPosition(42, 0);
-    // }
+    if ((*(data - 1) == OS_TOK_NEWLINE) || (!(studioContext.lineStart) && *row == 0)) {
+        fontlib_SetForegroundColor(TEXT_DEFAULT);
+        fontlib_DrawInt(line, 4);
+        fontlib_DrawString(": ");
+    } else {
+        fontlib_ShiftCursorPosition(42, 0);
+    }
 
-    // for (uint8_t drawn = 0; drawn < 38; drawn++) {
-    //     uint8_t tokLength = asm_misc_TokToString(data);
-    //     fontlib_DrawGlyph(*TOKEN_STRING);
-    //     data += asm_misc_GetTokSize(data);
-    // }
+    while (*data != OS_TOK_NEWLINE && data <= studioContext.eofPtr) {
+        uint8_t tokLength = asm_misc_TokToString(data);
+        uint8_t i = (data == studioContext.pagePtr) ? studioContext.charOfs : 0;
 
-    // return data;
+        for (; i < tokLength; i++) {
+            if (fontlib_GetCursorX() > 302) {
+                *row += 1;
+                fontlib_SetCursorPosition(42, 2 + *row * 16);
+            }
+            fontlib_DrawGlyph(TOKEN_STRING[i]);
+        }
+
+        data += asm_misc_GetTokSize(data);
+    }
+
+    return data + 1;
 }
 
 void ui_DrawCursor(bool cursorActive, bool erase) {
@@ -211,13 +220,13 @@ void ui_UpdateText(uint8_t drawMode) {
     }
 
     unsigned int currentLine = studioContext.newlineStart + 1;
-    char *textStart = studioContext.pageDataStart;
+    char *textStart = studioContext.pagePtr;
 
     for (uint8_t row = 0; row < 14; row++) {
         if (row == 13 || drawMode != UPDATE_BOTTOM) {
-            textStart = ui_PrintLine(textStart, row, currentLine);
+            textStart = ui_PrintLine(textStart, &row, currentLine);
         } else {
-            textStart = asm_files_NextLine(textStart);
+            // textStart = asm_files_NextLine(textStart);
         }
 
         if (drawMode == UPDATE_TOP) {
@@ -226,7 +235,7 @@ void ui_UpdateText(uint8_t drawMode) {
 
         currentLine += (*(textStart - 1) == OS_TOK_NEWLINE);
 
-        if (textStart > studioContext.openEOF + 1) {
+        if (textStart > studioContext.eofPtr + 1) {
             break;
         }
     }

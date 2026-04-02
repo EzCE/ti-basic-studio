@@ -44,7 +44,7 @@ void goto_Open(void) {
 
     char *input = util_StringInputBox(175, 210, 5, INPUT_NUMBERS, kb_KeyZoom);
 
-    if (input != NULL) {
+    /* if (input != NULL) {
         int targetLine = asm_misc_StringToInt(input) - 1;
 
         if (targetLine >= 0 && (unsigned int)targetLine < studioContext.newlineCount) {
@@ -53,22 +53,22 @@ void goto_Open(void) {
 
             while (studioContext.newlineStart != (unsigned int)targetLine) {
                 if ((unsigned int)targetLine < studioContext.newlineStart) {
-                    studioContext.newlineStart -= ((*(studioContext.pageDataStart - 1) == OS_TOK_NEWLINE) || !(studioContext.lineStart));
+                    studioContext.newlineStart -= ((*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE) || !(studioContext.lineStart));
                     studioContext.lineStart--;
-                    studioContext.pageDataStart = asm_files_PreviousLine(studioContext.pageDataStart, studioContext.openEOF);
-                    studioContext.rowDataStart = studioContext.pageDataStart;
-                    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+                    // studioContext.pagePtr = asm_files_PreviousLine(studioContext.pagePtr, studioContext.eofPtr);
+                    studioContext.rowDataStart = studioContext.pagePtr;
+                    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
                 } else if (studioContext.lineStart + 14 < studioContext.totalLines) {
                     studioContext.lineStart++;
-                    studioContext.pageDataStart = asm_files_NextLine(studioContext.pageDataStart);
-                    studioContext.rowDataStart = studioContext.pageDataStart;
-                    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
-                    studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == OS_TOK_NEWLINE);
+                    // studioContext.pagePtr = asm_files_NextLine(studioContext.pagePtr);
+                    studioContext.rowDataStart = studioContext.pagePtr;
+                    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
+                    studioContext.newlineStart += (*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE);
                 } else {
                     for (unsigned int currentLine = studioContext.newlineStart; currentLine < (unsigned int)targetLine;) {
                         studioContext.row++;
-                        studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
-                        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+                        // studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
+                        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
                         currentLine += (*(studioContext.rowDataStart - 1) == OS_TOK_NEWLINE);
                     }
 
@@ -76,7 +76,7 @@ void goto_Open(void) {
                 }
             }
         }
-    }
+    } */
 
     if (!kb_IsDown(kb_KeyClear)) {
         if (kb_IsDown(kb_KeyZoom)) { // Ensure the menu doesn't get opened again immediately

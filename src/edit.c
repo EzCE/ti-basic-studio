@@ -59,113 +59,170 @@ static void edit_Scroll(uint8_t direction) {
     ui_DrawScrollbar(312, 14, 209, studioContext.totalLines, studioContext.lineStart, 14);
 }
 
-static bool edit_CursorUp(void) {
-    if (studioContext.row) {
-        studioContext.row--;
-        studioContext.rowDataStart = asm_files_PreviousLine(studioContext.rowDataStart, studioContext.openEOF);
-        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
-    } else if (studioContext.lineStart) {
-        studioContext.newlineStart -= ((*(studioContext.pageDataStart - 1) == OS_TOK_NEWLINE) || !(studioContext.lineStart));
-        studioContext.lineStart--;
-        studioContext.pageDataStart = asm_files_PreviousLine(studioContext.pageDataStart, studioContext.openEOF);
-        studioContext.rowDataStart = studioContext.pageDataStart;
-        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
-        return true;
-    } else {
-        studioContext.column = 0;
+static bool edit_CursorRight(void) {
+    /* if (studioContext.cursorPtr == studioContext.eofPtr) {
+        return false;
     }
 
-    return false;
+    studioContext.column += asm_misc_TokToString(studioContext.cursorPtr);
+    if (studioContext.column > 38 || *studioContext.cursorPtr == OS_TOK_NEWLINE) {
+        if (studioContext.column > 38) {
+            studioContext.column -= 38;
+        } else {
+            studioContext.column = 0;
+        }
+
+        if (studioContext.row < 13 && studioContext.lineStart + studioContext.row + 1 != studioContext.totalLines) {
+            studioContext.row++;
+        } else if (studioContext.lineStart + 14 < studioContext.totalLines) {
+            studioContext.lineStart++;
+            studioContext.charOfs = asm_files_NextLine(&studioContext.pagePtr);
+            // studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
+            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
+            studioContext.newlineStart += (*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE);
+            return true;
+        }
+    }
+
+    studioContext.cursorPtr += asm_misc_GetTokSize(studioContext.cursorPtr);
+
+    return false; */
 }
 
-static bool edit_CursorDown(void) {
-    if (studioContext.row < 13 && studioContext.lineStart + studioContext.row + 1 != studioContext.totalLines) {
-        studioContext.row++;
-        studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
-        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
-    } else if (studioContext.lineStart + 14 < studioContext.totalLines) {
-        studioContext.lineStart++;
-        studioContext.pageDataStart = asm_files_NextLine(studioContext.pageDataStart);
-        studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
-        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
-        studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == OS_TOK_NEWLINE);
-        return true;
-    } else {
-        studioContext.column = studioContext.rowLength;
+static void edit_PreviousCursorCol(uint8_t targetCol) {
+    /* if (targetCol) {
+        asm_files_PreviousLine(&studioContext.cursorPtr, studioContext.eofPtr);
     }
 
-    return false;
+    if (studioContext.cursorPtr == EDIT_BUFFER) {
+        studioContext.column = 0;
+        return;
+    }
+
+    uint8_t ofs = asm_files_PreviousLine(&studioContext.cursorPtr, studioContext.eofPtr);
+
+    if (ofs) {
+        studioContext.column = asm_misc_TokToString(studioContext.cursorPtr) - ofs;
+        studioContext.cursorPtr += asm_misc_GetTokSize(studioContext.cursorPtr);
+    }
+
+    if (studioContext.row) {
+        studioContext.row--;
+    } else {
+        studioContext.pagePtr = studioContext.cursorPtr;
+    }
+
+    uint8_t curRow = studioContext.row;
+
+    while (curRow == studioContext.row && studioContext.column <= targetCol) {
+        edit_CursorRight();
+    }
+
+    if (studioContext.cursorPtr == EDIT_BUFFER) {
+        return;
+    }
+
+    studioContext.cursorPtr -= asm_misc_GetPrevTokSize(studioContext.cursorPtr);
+    studioContext.column -= asm_misc_TokToString(studioContext.cursorPtr); */
 }
 
 static bool edit_CursorLeft(void) {
+    /* if (studioContext.cursorPtr == EDIT_BUFFER) {
+        return false;
+    }
+
+    char *prevTok = studioContext.cursorPtr - asm_misc_GetPrevTokSize(studioContext.cursorPtr);
+    studioContext.column -= asm_misc_TokToString(prevTok);
+
+    if ((int8_t)studioContext.column < 0) {
+        edit_PreviousCursorCol(38);
+    } else {
+        studioContext.cursorPtr = prevTok;
+    }
     if (studioContext.column) {
         studioContext.column--;
     } else {
         if (studioContext.row) {
             studioContext.row--;
-            studioContext.rowDataStart = asm_files_PreviousLine(studioContext.rowDataStart, studioContext.openEOF);
-            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+            studioContext.rowDataStart = asm_files_PreviousLine(studioContext.rowDataStart, studioContext.eofPtr);
+            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
             studioContext.column = studioContext.rowLength;
         } else if (studioContext.lineStart) {
             studioContext.lineStart--;
-            studioContext.pageDataStart = asm_files_PreviousLine(studioContext.pageDataStart, studioContext.openEOF);
-            studioContext.rowDataStart = studioContext.pageDataStart;
-            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+            studioContext.pagePtr = asm_files_PreviousLine(studioContext.pagePtr, studioContext.eofPtr);
+            studioContext.rowDataStart = studioContext.pagePtr;
+            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
             studioContext.column = studioContext.rowLength;
-            studioContext.newlineStart -= ((*(studioContext.pageDataStart - 1) == OS_TOK_NEWLINE) || !(studioContext.lineStart));
+            studioContext.newlineStart -= ((*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE) || !(studioContext.lineStart));
             return true;
         }
     }
+
+    return false; */
+}
+
+static void edit_NextCursorCol(uint8_t targetCol) {
+    /* uint8_t curRow = studioContext.row;
+
+    while (curRow == studioContext.row) {
+        if (studioContext.cursorPtr == studioContext.eofPtr) {
+            return;
+        }
+
+        edit_CursorRight();
+    }
+
+    curRow = studioContext.row;
+
+    while (curRow == studioContext.row && studioContext.column < targetCol) {
+        if (studioContext.cursorPtr == studioContext.eofPtr || *studioContext.cursorPtr == OS_TOK_NEWLINE) {
+            return;
+        }
+
+        edit_CursorRight();
+    } */
+}
+
+static bool edit_CursorUp(void) {
+    /* if (studioContext.row || studioContext.lineStart) {
+        edit_PreviousCursorCol(studioContext.column);
+    } else {
+        studioContext.cursorPtr = EDIT_BUFFER;
+        studioContext.column = 0;
+    } */
 
     return false;
 }
 
-static bool edit_CursorRight(void) {
-    if (studioContext.column < studioContext.rowLength) {
-        studioContext.column++;
-    } else {
-        if (studioContext.row < 13 && studioContext.lineStart + studioContext.row + 1 != studioContext.totalLines) {
-            studioContext.row++;
-            studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
-            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
-            studioContext.column = 0;
-        } else if (studioContext.lineStart + 14 < studioContext.totalLines) {
-            studioContext.lineStart++;
-            studioContext.pageDataStart = asm_files_NextLine(studioContext.pageDataStart);
-            studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
-            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
-            studioContext.column = 0;
-            studioContext.newlineStart += (*(studioContext.pageDataStart - 1) == OS_TOK_NEWLINE);
-            return true;
-        }
-    }
+static bool edit_CursorDown(void) {
+    // edit_NextCursorCol(studioContext.column);
 
     return false;
 }
 
 static void edit_Delete(void) {
-    if (studioContext.fileIsSaved) {
+    /* if (studioContext.fileIsSaved) {
         studioContext.fileIsSaved = false;
     }
 
-    asm_files_DeleteChar(studioContext.rowDataStart + studioContext.column, studioContext.openEOF - (studioContext.rowDataStart + studioContext.column - 1));
-    studioContext.openEOF--;
+    asm_files_DeleteChar(studioContext.rowDataStart + studioContext.column, studioContext.eofPtr - (studioContext.rowDataStart + studioContext.column - 1));
+    studioContext.eofPtr--;
     studioContext.fileSize--;
 
-    asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.openEOF);
+    asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.eofPtr);
 
     if (studioContext.lineStart && studioContext.lineStart + 12 >= studioContext.totalLines - 1) {
         studioContext.row++;
         studioContext.lineStart--;
-        studioContext.pageDataStart = asm_files_PreviousLine(studioContext.pageDataStart, studioContext.openEOF);
-        studioContext.newlineStart -= ((*(studioContext.pageDataStart - 1) == OS_TOK_NEWLINE) || !(studioContext.lineStart));
+        // studioContext.pagePtr = asm_files_PreviousLine(studioContext.pagePtr, studioContext.eofPtr);
+        studioContext.newlineStart -= ((*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE) || !(studioContext.lineStart));
     }
 
     if (studioContext.rowDataStart != (char *)EDIT_BUFFER && *(studioContext.rowDataStart - 1) != OS_TOK_NEWLINE && *(studioContext.rowDataStart) == OS_TOK_NEWLINE) {
         studioContext.rowDataStart += 1;
     }
 
-    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.openEOF);
+    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr); */
 }
 
 void edit_OpenEditor(void) {
@@ -263,10 +320,10 @@ void edit_OpenEditor(void) {
                     edit_Delete();
                 }
             } else if (kb_IsDown(kb_KeyDel)) {
-                if (studioContext.rowDataStart + studioContext.column <= studioContext.openEOF) {
+                /* if (studioContext.rowDataStart + studioContext.column <= studioContext.eofPtr) {
                     redraw = true;
                     edit_Delete();
-                }
+                } */
             } else if (kb_IsDown(kb_KeyAlpha)) {
                 if (studioContext.inputMode == INPUT_LOWERCASE) {
                     studioContext.inputMode = 0;
@@ -288,9 +345,9 @@ void edit_OpenEditor(void) {
                 redraw = util_InsertChar(inputChar);
             }
 
-            if (studioContext.column > studioContext.rowLength) {
+            /* if (studioContext.column > studioContext.rowLength) {
                 studioContext.column = studioContext.rowLength;
-            }
+            } */
 
             if (!redraw) {
                 ui_DrawCursor(cursorActive, false);

@@ -44,11 +44,11 @@ void util_GetFiles(unsigned int *fileCount);
  * @brief Returns a pointer to the end of a token.
  * 
  * @param string String to search.
- * @param openEOF End of the currently opened file.
+ * @param eofPtr End of the currently opened file.
  * @param parser Whether or not the parser is active.
  * @return char* Pointer to the end of the token.
  */
-char *util_GetStringEnd(char *string, char *openEOF, bool parser);
+char *util_GetStringEnd(char *string, char *eofPtr, bool parser);
 
 /**
  * @brief Returns a pointer to the start of a token.
