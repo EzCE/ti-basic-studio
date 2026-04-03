@@ -17,7 +17,7 @@ include 'include/equates.inc'
     public _asm_files_WriteFile
     public _asm_files_CheckFileExists
     public _asm_files_CountLines
-    public _asm_files_GetLineLength
+    public _asm_files_LineStart
     public _asm_files_NextLine
     public _asm_files_PreviousLine
     public _asm_files_InsertChar
@@ -202,36 +202,67 @@ _asm_files_CountLines:
     pop ix
     ret
 
-_asm_files_GetLineLength:
-    ld iy, 0
-    add iy, sp
-    ld hl, (iy + 6) ; EOF
-    ld (EOF), hl
-    ld hl, (iy + 3) ; current address
-    ld bc, 0
-    ld b, 38 ; max chars per line
-
-.loop:
-    ld a, ti.tEnter ; newline
-    cp a, (hl)
-    jr z, .return
-
-.loopNext:
-    push bc
+_asm_files_LineStart:
+    ld hl, -1
+    ld (hl), 2
+    ld iy, ti.flags
+    push ix
+    ld ix, 3
+    add ix, sp
+    ld hl, (ix + 3) ; current address
+    dec hl
+    dec hl
+    ld de, editBuffer
+    or a, a
+    sbc hl, de
     push hl
     pop bc
-    call _checkEOF
-    push bc
-    pop hl
-    pop bc
-    jr z, .return
-    inc c
+    add hl, de
+
+.findStart:
+    ld a, ti.tEnter
+    cpdr
+    jr nz, .next ; hit start of file
+    call ti.Isa2ByteTok
+    jr z, .findStart
     inc hl
-    djnz .loop
+
+.next:
+    inc hl ; skip newline
+    push hl
+    ld de, (ix + 3)
+    xor a, a
+    push de
+
+.loop:
+    pop de
+    ld b, a
+    or a, a
+    sbc hl, de
+    jr z, .return
+    push de
+    add hl, de
+    call ti.Get_Tok_Strng
+    push af
+    call _GetTokSize
+    call ti.AddHLAndA
+    pop af
+    add a, b
+    sub a, 38
+    jr nc, .line
+    add a, 38
+    jr .loop
+
+.line:
+    push hl
+    ld hl, (ix + 6)
+    dec (hl)
+    pop hl
+    jr .loop
 
 .return:
-    ; ld a, c
-    ld a, 38
+    pop hl
+    pop ix
     ret
 
 _asm_files_NextLine:

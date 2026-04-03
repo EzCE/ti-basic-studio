@@ -177,7 +177,7 @@ struct context_t {
     uint8_t charOfs;                /* Number of characters to skip when drawing the first token. */
     unsigned int newlineStart;      /* First line of the page, before word-wrap (using newline characters). */
     unsigned int lineStart;         /* First line of the page, after calculating word-wrap. */
-    unsigned int row;               /* Current row of the editor selected by the cursor (0 - 13). */
+    int8_t row;                     /* Current row of the editor selected by the cursor (0 - 13). */
     uint8_t column;                 /* Current column of the editor selected by the cursor. */
 };
 

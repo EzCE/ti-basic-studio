@@ -57,13 +57,13 @@ bool asm_files_CheckFileExists(char *name, uint8_t type);
 void asm_files_CountLines(unsigned int *newlineCount, unsigned int *lineCount, char *eofPtr);
 
 /**
- * @brief Get the number of characters in a word-wrapped line beginning at a specified pointer.
- *
- * @param rowDataStart Pointer to beginning of line.
- * @param eofPtr Pointer to the last byte of data in the edit buffer.
- * @return uint8_t Number of characters (maximum 38 because more would wrap to the next line).
+ * @brief Returns a pointer to the start of the line and decrements the row value accordingly.
+ * 
+ * @param cursorPtr Pointer to the current cursor location.
+ * @param row Pointer to the cursor row value.
+ * @return char* Pointer to the start of the line the cursor is in.
  */
-uint8_t asm_files_GetLineLength(char *rowDataStart, char *eofPtr);
+char *asm_files_LineStart(char *cursorPtr, int8_t *row);
 
 /**
  * @brief Gets a pointer to the beginning of the next word-wrapped line.
