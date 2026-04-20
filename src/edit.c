@@ -139,7 +139,7 @@ static bool edit_CursorDown(void) {
     int8_t tmpRow = studioContext.row;
     int8_t tmpCol = studioContext.column;
 
-    while (studioContext.cursorPtr <= studioContext.eofPtr && studioContext.row - tmpRow < 2 && !(studioContext.row - tmpRow == 1 && studioContext.column >= tmpCol)) {
+    while (studioContext.cursorPtr < studioContext.eofPtr && studioContext.row - tmpRow < 2 && !(studioContext.row - tmpRow == 1 && studioContext.column >= tmpCol)) {
         edit_CursorRight();
     }
 
