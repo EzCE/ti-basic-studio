@@ -234,6 +234,12 @@ _asm_files_LineStart:
     xor a, a
     push de
 
+.line:
+    push hl
+    ld hl, (ix + 6)
+    dec (hl)
+    pop hl
+
 .loop:
     pop de
     ld b, a
@@ -251,13 +257,6 @@ _asm_files_LineStart:
     sub a, 38
     jr nc, .line
     add a, 38
-    jr .loop
-
-.line:
-    push hl
-    ld hl, (ix + 6)
-    dec (hl)
-    pop hl
     jr .loop
 
 .return:

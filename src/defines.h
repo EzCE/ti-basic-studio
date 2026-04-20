@@ -172,7 +172,7 @@ struct context_t {
 
     char *pagePtr;                  /* Start of data for the current page of the open file being displayed. */
     char *cursorPtr;                /* Pointer to the first byte of the token after the cursor. */
-    char *eofPtr;                   /* Pointer to the end of the currently opened file's data in the edit buffer. Because it points to the last byte of data, it is equal to EDIT_BUFFER - 1 in an empty file. */
+    char *eofPtr;                   /* Pointer to the end of the currently opened file's data in the edit buffer. It points to the first byte after the data. */
 
     uint8_t charOfs;                /* Number of characters to skip when drawing the first token. */
     unsigned int newlineStart;      /* First line of the page, before word-wrap (using newline characters). */

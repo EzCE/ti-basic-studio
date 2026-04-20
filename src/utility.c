@@ -57,7 +57,7 @@ char *util_GetStringEnd(char *string, char *eofPtr, bool parser) {
         string++;
     }
 
-    while (string <= eofPtr) {
+    while (string < eofPtr) {
         if (*string == ' ' ||
             *string == OS_TOK_NEWLINE ||
             *string == ';' ||
@@ -320,7 +320,7 @@ bool util_OpenFile(char *fileName) {
         studioContext.pagePtr = (char *)EDIT_BUFFER;
         studioContext.cursorPtr = studioContext.pagePtr;
         // studioContext.rowDataStart = studioContext.pagePtr;
-        studioContext.eofPtr = (char *)EDIT_BUFFER + studioContext.fileSize - 1;
+        studioContext.eofPtr = (char *)EDIT_BUFFER + studioContext.fileSize;
 
         studioContext.charOfs = 0;
         studioContext.lineStart = 0;

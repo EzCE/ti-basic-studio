@@ -165,7 +165,7 @@ static char *ui_PrintLine(char *data, uint8_t *row, unsigned int line) {
         fontlib_ShiftCursorPosition(42, 0);
     }
 
-    while (*data != OS_TOK_NEWLINE && data <= studioContext.eofPtr) {
+    while (*data != OS_TOK_NEWLINE && data < studioContext.eofPtr) {
         uint8_t tokLength = asm_misc_TokToString(data);
         uint8_t i = (data == studioContext.pagePtr) ? studioContext.charOfs : 0;
 
@@ -235,7 +235,7 @@ void ui_UpdateText(uint8_t drawMode) {
 
         currentLine += (*(textStart - 1) == OS_TOK_NEWLINE);
 
-        if (textStart > studioContext.eofPtr + 1) {
+        if (textStart >= studioContext.eofPtr) {
             break;
         }
     }

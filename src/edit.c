@@ -60,127 +60,53 @@ static void edit_Scroll(uint8_t direction) {
 }
 
 static bool edit_CursorRight(void) {
-    /* if (studioContext.cursorPtr == studioContext.eofPtr) {
+    if (studioContext.cursorPtr == studioContext.eofPtr) {
         return false;
     }
 
     studioContext.column += asm_misc_TokToString(studioContext.cursorPtr);
-    if (studioContext.column > 38 || *studioContext.cursorPtr == OS_TOK_NEWLINE) {
-        if (studioContext.column > 38) {
+
+    if (studioContext.column >= 38 || *studioContext.cursorPtr == OS_TOK_NEWLINE) {
+        if (studioContext.column >= 38) {
             studioContext.column -= 38;
         } else {
             studioContext.column = 0;
         }
 
-        if (studioContext.row < 13 && studioContext.lineStart + studioContext.row + 1 != studioContext.totalLines) {
-            studioContext.row++;
-        } else if (studioContext.lineStart + 14 < studioContext.totalLines) {
-            studioContext.lineStart++;
-            studioContext.charOfs = asm_files_NextLine(&studioContext.pagePtr);
-            // studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
-            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
-            studioContext.newlineStart += (*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE);
-            return true;
-        }
+        studioContext.row += 1;
     }
 
     studioContext.cursorPtr += asm_misc_GetTokSize(studioContext.cursorPtr);
 
-    return false; */
-}
-
-static void edit_PreviousCursorCol(uint8_t targetCol) {
-    /* if (targetCol) {
-        asm_files_PreviousLine(&studioContext.cursorPtr, studioContext.eofPtr);
-    }
-
-    if (studioContext.cursorPtr == EDIT_BUFFER) {
-        studioContext.column = 0;
-        return;
-    }
-
-    uint8_t ofs = asm_files_PreviousLine(&studioContext.cursorPtr, studioContext.eofPtr);
-
-    if (ofs) {
-        studioContext.column = asm_misc_TokToString(studioContext.cursorPtr) - ofs;
-        studioContext.cursorPtr += asm_misc_GetTokSize(studioContext.cursorPtr);
-    }
-
-    if (studioContext.row) {
-        studioContext.row--;
-    } else {
-        studioContext.pagePtr = studioContext.cursorPtr;
-    }
-
-    uint8_t curRow = studioContext.row;
-
-    while (curRow == studioContext.row && studioContext.column <= targetCol) {
-        edit_CursorRight();
-    }
-
-    if (studioContext.cursorPtr == EDIT_BUFFER) {
-        return;
-    }
-
-    studioContext.cursorPtr -= asm_misc_GetPrevTokSize(studioContext.cursorPtr);
-    studioContext.column -= asm_misc_TokToString(studioContext.cursorPtr); */
+    return false;
 }
 
 static bool edit_CursorLeft(void) {
-    /* if (studioContext.cursorPtr == EDIT_BUFFER) {
+    if (studioContext.cursorPtr == EDIT_BUFFER) {
         return false;
     }
 
     char *prevTok = studioContext.cursorPtr - asm_misc_GetPrevTokSize(studioContext.cursorPtr);
     studioContext.column -= asm_misc_TokToString(prevTok);
 
-    if ((int8_t)studioContext.column < 0) {
-        edit_PreviousCursorCol(38);
-    } else {
+    if ((int8_t)studioContext.column >= 0) {
         studioContext.cursorPtr = prevTok;
-    }
-    if (studioContext.column) {
-        studioContext.column--;
-    } else {
-        if (studioContext.row) {
-            studioContext.row--;
-            studioContext.rowDataStart = asm_files_PreviousLine(studioContext.rowDataStart, studioContext.eofPtr);
-            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
-            studioContext.column = studioContext.rowLength;
-        } else if (studioContext.lineStart) {
-            studioContext.lineStart--;
-            studioContext.pagePtr = asm_files_PreviousLine(studioContext.pagePtr, studioContext.eofPtr);
-            studioContext.rowDataStart = studioContext.pagePtr;
-            studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
-            studioContext.column = studioContext.rowLength;
-            studioContext.newlineStart -= ((*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE) || !(studioContext.lineStart));
-            return true;
-        }
+        return false;
     }
 
-    return false; */
-}
+    int8_t row = studioContext.row;
+    studioContext.column = 0;
+    studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr, &studioContext.row);
 
-static void edit_NextCursorCol(uint8_t targetCol) {
-    /* uint8_t curRow = studioContext.row;
+    if (row == studioContext.row && studioContext.cursorPtr != EDIT_BUFFER) {
+        studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr - 1, &studioContext.row);
+    }
 
-    while (curRow == studioContext.row) {
-        if (studioContext.cursorPtr == studioContext.eofPtr) {
-            return;
-        }
-
+    while (studioContext.cursorPtr != prevTok) {
         edit_CursorRight();
     }
 
-    curRow = studioContext.row;
-
-    while (curRow == studioContext.row && studioContext.column < targetCol) {
-        if (studioContext.cursorPtr == studioContext.eofPtr || *studioContext.cursorPtr == OS_TOK_NEWLINE) {
-            return;
-        }
-
-        edit_CursorRight();
-    } */
+    return false;
 }
 
 static bool edit_CursorUp(void) {
@@ -191,11 +117,31 @@ static bool edit_CursorUp(void) {
         studioContext.column = 0;
     } */
 
+    int8_t tmpRow = studioContext.row;
+    int8_t tmpCol = studioContext.column;
+
+    studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr, &studioContext.row);
+
+    if (tmpRow == studioContext.row && studioContext.cursorPtr != EDIT_BUFFER) {
+        studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr - 1, &studioContext.row);
+    }
+
+    while (tmpRow - studioContext.row != 1 && studioContext.column < tmpCol) {
+        edit_CursorRight();
+    }
+
+    edit_CursorLeft(); // Maybe optimize later?
+
     return false;
 }
 
 static bool edit_CursorDown(void) {
-    // edit_NextCursorCol(studioContext.column);
+    int8_t tmpRow = studioContext.row;
+    int8_t tmpCol = studioContext.column;
+
+    while (studioContext.cursorPtr <= studioContext.eofPtr && studioContext.row - tmpRow < 2 && !(studioContext.row - tmpRow == 1 && studioContext.column >= tmpCol)) {
+        edit_CursorRight();
+    }
 
     return false;
 }
