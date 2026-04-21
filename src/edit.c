@@ -59,9 +59,9 @@ static void edit_Scroll(uint8_t direction) {
     ui_DrawScrollbar(312, 14, 209, studioContext.totalLines, studioContext.lineStart, 14);
 }
 
-static bool edit_CursorRight(void) {
+static void edit_CursorRight(void) {
     if (studioContext.cursorPtr == studioContext.eofPtr) {
-        return false;
+        return;
     }
 
     studioContext.column += asm_misc_TokToString(studioContext.cursorPtr);
@@ -78,12 +78,12 @@ static bool edit_CursorRight(void) {
 
     studioContext.cursorPtr += asm_misc_GetTokSize(studioContext.cursorPtr);
 
-    return false;
+    return;
 }
 
-static bool edit_CursorLeft(void) {
+static void edit_CursorLeft(void) {
     if (studioContext.cursorPtr == EDIT_BUFFER) {
-        return false;
+        return;
     }
 
     char *prevTok = studioContext.cursorPtr - asm_misc_GetPrevTokSize(studioContext.cursorPtr);
@@ -91,7 +91,7 @@ static bool edit_CursorLeft(void) {
 
     if ((int8_t)studioContext.column >= 0) {
         studioContext.cursorPtr = prevTok;
-        return false;
+        return;
     }
 
     int8_t row = studioContext.row;
@@ -107,44 +107,35 @@ static bool edit_CursorLeft(void) {
         edit_CursorRight();
     }
 
-    return false;
+    return;
 }
 
-static bool edit_CursorUp(void) {
-    /* if (studioContext.row || studioContext.lineStart) {
-        edit_PreviousCursorCol(studioContext.column);
-    } else {
-        studioContext.cursorPtr = EDIT_BUFFER;
-        studioContext.column = 0;
-    } */
-
+static void edit_CursorUp(void) {
     int8_t tmpRow = studioContext.row;
     int8_t tmpCol = studioContext.column;
 
-    studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr, &studioContext.row);
+    while (studioContext.cursorPtr != EDIT_BUFFER &&
+           tmpRow - studioContext.row < 2 &&
+           !(tmpRow - studioContext.row == 1 && studioContext.column <= tmpCol)) {
 
-    if (tmpRow == studioContext.row && studioContext.cursorPtr != EDIT_BUFFER) {
-        studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr - 1, &studioContext.row);
+        edit_CursorLeft();
     }
 
-    while (tmpRow - studioContext.row != 1 && studioContext.column < tmpCol) {
-        edit_CursorRight();
-    }
-
-    edit_CursorLeft(); // Maybe optimize later?
-
-    return false;
+    return;
 }
 
-static bool edit_CursorDown(void) {
+static void edit_CursorDown(void) {
     int8_t tmpRow = studioContext.row;
     int8_t tmpCol = studioContext.column;
 
-    while (studioContext.cursorPtr < studioContext.eofPtr && studioContext.row - tmpRow < 2 && !(studioContext.row - tmpRow == 1 && studioContext.column >= tmpCol)) {
+    while (studioContext.cursorPtr < studioContext.eofPtr &&
+           studioContext.row - tmpRow < 2 &&
+           !(studioContext.row - tmpRow == 1 && (studioContext.column >= tmpCol || *studioContext.cursorPtr == OS_TOK_NEWLINE))) {
+
         edit_CursorRight();
     }
 
-    return false;
+    return;
 }
 
 static void edit_Delete(void) {

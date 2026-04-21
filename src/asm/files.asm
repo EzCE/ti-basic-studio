@@ -203,8 +203,6 @@ _asm_files_CountLines:
     ret
 
 _asm_files_LineStart:
-    ld hl, -1
-    ld (hl), 2
     ld iy, ti.flags
     push ix
     ld ix, 3
