@@ -211,13 +211,13 @@ _asm_files_LineStart:
     add ix, sp
     ld hl, (ix + 3) ; current address
     dec hl
-    dec hl
     ld de, editBuffer
     or a, a
     sbc hl, de
     push hl
     pop bc
     add hl, de
+    jr c, .next
 
 .findStart:
     ld a, ti.tEnter
@@ -226,19 +226,13 @@ _asm_files_LineStart:
     call ti.Isa2ByteTok
     jr z, .findStart
     inc hl
+    inc hl ; skip newline
 
 .next:
-    inc hl ; skip newline
     push hl
     ld de, (ix + 3)
     xor a, a
     push de
-
-.line:
-    push hl
-    ld hl, (ix + 6)
-    dec (hl)
-    pop hl
 
 .loop:
     pop de
@@ -248,15 +242,24 @@ _asm_files_LineStart:
     jr z, .return
     push de
     add hl, de
+    push bc
     call ti.Get_Tok_Strng
     push af
     call _GetTokSize
     call ti.AddHLAndA
     pop af
+    pop bc
     add a, b
     sub a, 38
     jr nc, .line
     add a, 38
+    jr .loop
+
+.line:
+    push hl
+    ld hl, (ix + 6)
+    dec (hl)
+    pop hl
     jr .loop
 
 .return:

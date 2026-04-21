@@ -99,6 +99,7 @@ static bool edit_CursorLeft(void) {
     studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr, &studioContext.row);
 
     if (row == studioContext.row && studioContext.cursorPtr != EDIT_BUFFER) {
+        studioContext.row -= 1;
         studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr - 1, &studioContext.row);
     }
 
