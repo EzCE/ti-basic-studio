@@ -25,25 +25,7 @@
 #include <time.h>
 #include <ti/tokens.h>
 
-void edit_RedrawEditor(void) {
-    asm_spi_BeginFrame();
-    gfx_ZeroScreen();
-
-    if (studioContext.fileIsOpen) {
-        ui_DrawUIMain(0);
-        ui_UpdateText(UPDATE_ALL);
-        ui_DrawCursor(true, false);
-        gfx_SetColor(OUTLINE);
-        fontlib_SetForegroundColor(TEXT_DEFAULT);
-        fontlib_SetCursorPosition(312, 0);
-        fontlib_DrawGlyph("1Aa"[studioContext.inputMode]);
-        gfx_Rectangle_NoClip(312, 12, 8, 2);
-    } else {
-        ui_NoFile();
-    }
-
-    asm_spi_EndFrame();
-}
+/*
 
 static void edit_Scroll(uint8_t direction) {
     gfx_SetClipRegion(0, 0, 310, 223);
@@ -59,8 +41,10 @@ static void edit_Scroll(uint8_t direction) {
     ui_DrawScrollbar(312, 14, 209, studioContext.totalLines, studioContext.lineStart, 14);
 }
 
+*/
+
 static void edit_CursorRight(void) {
-    if (studioContext.cursorPtr == studioContext.eofPtr) {
+    if (studioContext.cursorPtr + asm_misc_TokToString(studioContext.cursorPtr) == studioContext.eofPtr) {
         return;
     }
 
@@ -128,7 +112,7 @@ static void edit_CursorDown(void) {
     int8_t tmpRow = studioContext.row;
     int8_t tmpCol = studioContext.column;
 
-    while (studioContext.cursorPtr < studioContext.eofPtr &&
+    while (studioContext.cursorPtr + asm_misc_TokToString(studioContext.cursorPtr) < studioContext.eofPtr &&
            studioContext.row - tmpRow < 2 &&
            !(studioContext.row - tmpRow == 1 && (studioContext.column >= tmpCol || *studioContext.cursorPtr == OS_TOK_NEWLINE))) {
 
@@ -136,6 +120,40 @@ static void edit_CursorDown(void) {
     }
 
     return;
+}
+
+static void edit_FixPageScroll(void) {
+    bool needRedraw = false;
+
+    while (studioContext.row < 0) {
+        needRedraw = true;
+
+        if (*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE) {
+            studioContext.newlineStart -= 1;
+        }
+
+        studioContext.charOfs = asm_files_PreviousLine(&(studioContext.pagePtr));
+        studioContext.row += 1;
+        studioContext.lineStart -= 1;
+    }
+
+    while (studioContext.row > 13) {
+        needRedraw = true;
+
+        studioContext.charOfs = asm_files_NextLine(&(studioContext.pagePtr), studioContext.charOfs);
+        studioContext.row -= 1;
+        studioContext.lineStart += 1;
+
+        if (*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE) {
+            studioContext.newlineStart += 1;
+        }
+    }
+
+    if (needRedraw) {
+        // Placeholder? Maybe fix this / optimize
+        ui_DrawScrollbar(312, 14, 209, studioContext.totalLines, studioContext.lineStart, 14);
+        ui_UpdateText(UPDATE_ALL);
+    }
 }
 
 static void edit_Delete(void) {
@@ -161,6 +179,26 @@ static void edit_Delete(void) {
     }
 
     studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr); */
+}
+
+void edit_RedrawEditor(void) {
+    asm_spi_BeginFrame();
+    gfx_ZeroScreen();
+
+    if (studioContext.fileIsOpen) {
+        ui_DrawUIMain(0);
+        ui_UpdateText(UPDATE_ALL);
+        ui_DrawCursor(true, false);
+        gfx_SetColor(OUTLINE);
+        fontlib_SetForegroundColor(TEXT_DEFAULT);
+        fontlib_SetCursorPosition(312, 0);
+        fontlib_DrawGlyph("1Aa"[studioContext.inputMode]);
+        gfx_Rectangle_NoClip(312, 12, 8, 2);
+    } else {
+        ui_NoFile();
+    }
+
+    asm_spi_EndFrame();
 }
 
 void edit_OpenEditor(void) {
@@ -229,28 +267,16 @@ void edit_OpenEditor(void) {
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyUp)) {
                 ui_DrawCursor(cursorActive, true); // Erase old cursor
-
-                if (edit_CursorUp()) {
-                    edit_Scroll(UPDATE_TOP);
-                }
+                edit_CursorUp();
             } else if (kb_IsDown(kb_KeyDown)) {
                 ui_DrawCursor(cursorActive, true);
-
-                if (edit_CursorDown()) {
-                    edit_Scroll(UPDATE_BOTTOM);
-                }
+                edit_CursorDown();
             } else if (kb_IsDown(kb_KeyLeft)) {
-                ui_DrawCursor(cursorActive, true); // Erase old cursor
-
-                if (edit_CursorLeft()) {
-                    edit_Scroll(UPDATE_TOP);
-                }
+                ui_DrawCursor(cursorActive, true);
+                edit_CursorLeft();
             } else if (kb_IsDown(kb_KeyRight)) {
-                ui_DrawCursor(cursorActive, true); // Erase old cursor
-
-                if (edit_CursorRight()) {
-                    edit_Scroll(UPDATE_BOTTOM);
-                }
+                ui_DrawCursor(cursorActive, true);
+                edit_CursorRight();
             } else if (kb_IsDown(kb_KeyMode)) {
                 if (!(studioContext.lineStart == 0 && studioContext.row == 0 && studioContext.column == 0)) {
                     redraw = true;
@@ -282,6 +308,8 @@ void edit_OpenEditor(void) {
 
                 redraw = util_InsertChar(inputChar);
             }
+
+            edit_FixPageScroll();
 
             /* if (studioContext.column > studioContext.rowLength) {
                 studioContext.column = studioContext.rowLength;

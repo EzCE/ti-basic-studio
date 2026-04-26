@@ -47,7 +47,7 @@ void util_WritePrefs(void) {
 
 void util_GetFiles(unsigned int *fileCount) {
     asm_misc_SortVAT();
-    *fileCount = asm_files_findPrgms();
+    *fileCount = asm_files_FindPrgms();
 }
 
 char *util_GetStringEnd(char *string, char *eofPtr, bool parser) {

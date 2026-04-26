@@ -69,18 +69,18 @@ char *asm_files_LineStart(char *cursorPtr, int8_t *row);
  * @brief Gets a pointer to the beginning of the next word-wrapped line.
  *
  * @param currentLine Address of pointer to the beginning byte of the current line.
+ * @param charOfs Character offset into token for the current line.
  * @return uint8_t Character offset into token for the next line.
  */
-uint8_t asm_files_NextLine(char **currentLine);
+uint8_t asm_files_NextLine(char **currentLine, uint8_t charOfs);
 
 /**
  * @brief Gets a pointer to the beginning of the previous word-wrapped line.
  *
  * @param currentLine Address of pointer to the beginning byte of the current line.
- * @param eofPtr Pointer to the last byte of data in the edit buffer.
  * @return uint8_t Character offset into token for the previous line.
  */
-uint8_t asm_files_PreviousLine(char **currentLine, char *eofPtr);
+uint8_t asm_files_PreviousLine(char **currentLine);
 
 /**
  * @brief Inserts a character into the edit buffer, and shifts the data after it one byte over to make room.
@@ -113,7 +113,7 @@ uint8_t asm_files_CreateProg(uint16_t size, char *name);
  *
  *  @return unsigned int File count.
  */
-unsigned int asm_files_findPrgms(void);
+unsigned int asm_files_FindPrgms(void);
 
 #ifdef __cplusplus
 }

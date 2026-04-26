@@ -23,7 +23,7 @@ include 'include/equates.inc'
     public _asm_files_InsertChar
     public _asm_files_DeleteChar
     public _asm_files_CreateProg
-    public _asm_files_findPrgms
+    public _asm_files_FindPrgms
 
     extern _GetTokSize
     extern _asm_misc_ClearBuffer
@@ -269,25 +269,30 @@ _asm_files_NextLine:
     ld iy, ti.flags
     pop de
     pop hl
+    pop bc
+    push bc
     push hl
     push de
     ld hl, (hl)
-    xor a, a
+    ld a, c
+    neg
 
 .loop:
     ld b, a
     ld a, ti.tEnter
     cp a, (hl)
     jr z, .hitNewline
+    push bc
     call ti.Get_Tok_Strng
-    push af
-    call _GetTokSize
-    call ti.AddHLAndA
-    pop af
+    pop bc
     add a, b
     sub a, 38
     jr nc, .return
     add a, 38
+    push af
+    call _GetTokSize
+    call ti.AddHLAndA
+    pop af
     jr .loop
 
 .hitNewline:
@@ -296,29 +301,30 @@ _asm_files_NextLine:
 
 .return:
     pop iy
+    ex de, hl
     pop hl
     ld (hl), de
     push hl
+    or a, a
+    jr z, .done
     ld b, a
     push bc
+    ex de, hl
     call ti.Get_Tok_Strng
     pop bc
     sub a, b
+
+.done:
     jp (iy)
 
 _asm_files_PreviousLine:
-    ld hl, -1
-    ld (hl), 2
     ld iy, ti.flags
     push ix
     ld ix, 0
     add ix, sp
-    ld hl, (ix + 9) ; end of file
-    ld (EOF), hl
     ld hl, (ix + 6) ; current address
     ld hl, (hl)
     ld (oldLineStart), hl
-    ld (currentLineStart), hl
     xor a, a
     ld (currentOfs), a
     dec hl
@@ -328,19 +334,18 @@ _asm_files_PreviousLine:
     push hl
     pop bc
     add hl, de
+    jr c, .next
 
 .findStart:
     ld a, ti.tEnter
     cpdr
     jr nz, .next ; hit start of file
-    ; dec hl
-    ; dec bc
     call ti.Isa2ByteTok
     jr z, .findStart
     inc hl
+    inc hl ; skip newline
 
 .next:
-    inc hl ; skip newline
     xor a, a
     ld (currentLineStart), hl
 
@@ -349,37 +354,24 @@ _asm_files_PreviousLine:
     ld a, ti.tEnter
     cp a, (hl)
     jr z, .hitNewline
-    push hl
-    push bc
-    push hl
-    pop bc
-    call _checkEOF
-    pop bc
-    pop hl
-    jr z, .return
     push bc
     call ti.Get_Tok_Strng
     pop bc
     add a, b
-    cp a, 39
-    jr nc, .ofs
+    sub a, 38
+    jr nc, .loopNext
+    add a, 38
     push af
     call _GetTokSize
     call ti.AddHLAndA
     pop af
-
-.ofs:
-    sub a, 38
-    jr nc, .loopNext
-    add a, 38
     jr .loop
 
 .loopNext:
-    push hl
     ld de, (oldLineStart)
     or a, a
     sbc hl, de
-    pop hl
+    add hl, de
     jr nc, .return
     ld (currentLineStart), hl
     ld (currentOfs), a
@@ -400,11 +392,13 @@ _asm_files_PreviousLine:
     ld (hl), de
     ex de, hl
     ld a, (currentOfs)
+    pop ix
+    or a, a
+    ret z
     push af
     call ti.Get_Tok_Strng
     pop bc
     sub a, b
-    pop ix
     ret
 
 .checkFileStart:
@@ -501,7 +495,7 @@ _checkEOF: ; bc = current address being read; destroys hl and a
     cp a, a
     ret
 
-_asm_files_findPrgms:
+_asm_files_FindPrgms:
     push ix
     ld ix, ti.pixelShadow
     ld iy, 0
