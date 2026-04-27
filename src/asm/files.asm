@@ -401,14 +401,6 @@ _asm_files_PreviousLine:
     sub a, b
     ret
 
-.checkFileStart:
-    ex de, hl
-    ld hl, editBuffer - 1
-    or a, a
-    sbc hl, de
-    ex de, hl
-    ret
-
 _asm_files_InsertChar:
     ld iy, 0
     add iy, sp
