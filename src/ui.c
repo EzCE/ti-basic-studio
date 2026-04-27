@@ -24,12 +24,11 @@
 // Draw scrollbar
 void ui_DrawScrollbar(unsigned int x, uint8_t y, uint8_t boxHeight, unsigned int totalLines, unsigned int startLine, uint8_t linesPerPage) {
     unsigned int scrollBarLength = (float)boxHeight / ((float)totalLines / (float)linesPerPage) + 1;
-
-    if (scrollBarLength > boxHeight) {
-        scrollBarLength = boxHeight;
-    }
-
     uint8_t scrollOffset = (float)boxHeight / (float)totalLines * (float)startLine;
+
+    if (scrollOffset + scrollBarLength > boxHeight) {
+        scrollBarLength -= (scrollOffset + scrollBarLength) - boxHeight;
+    }
 
     gfx_SetColor(BACKGROUND);
     gfx_FillRectangle_NoClip(x, y, 8, boxHeight);
@@ -172,6 +171,11 @@ static char *ui_PrintLine(char *data, uint8_t *row, unsigned int line) {
         for (; i < tokLength; i++) {
             if (fontlib_GetCursorX() > 302) {
                 *row += 1;
+
+                if (*row == 14) {
+                    return NULL;
+                }
+
                 fontlib_SetCursorPosition(42, 2 + *row * 16);
             }
             fontlib_DrawGlyph(TOKEN_STRING[i]);
@@ -235,7 +239,7 @@ void ui_UpdateText(uint8_t drawMode) {
 
         currentLine += (*(textStart - 1) == OS_TOK_NEWLINE);
 
-        if (textStart >= studioContext.eofPtr) {
+        if (textStart > studioContext.eofPtr) {
             break;
         }
     }

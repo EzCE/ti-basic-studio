@@ -44,7 +44,7 @@ static void edit_Scroll(uint8_t direction) {
 */
 
 static void edit_CursorRight(void) {
-    if (studioContext.cursorPtr + asm_misc_TokToString(studioContext.cursorPtr) == studioContext.eofPtr) {
+    if (studioContext.cursorPtr == studioContext.eofPtr) {
         return;
     }
 
@@ -112,7 +112,7 @@ static void edit_CursorDown(void) {
     int8_t tmpRow = studioContext.row;
     int8_t tmpCol = studioContext.column;
 
-    while (studioContext.cursorPtr + asm_misc_TokToString(studioContext.cursorPtr) < studioContext.eofPtr &&
+    while (studioContext.cursorPtr < studioContext.eofPtr &&
            studioContext.row - tmpRow < 2 &&
            !(studioContext.row - tmpRow == 1 && (studioContext.column >= tmpCol || *studioContext.cursorPtr == OS_TOK_NEWLINE))) {
 
