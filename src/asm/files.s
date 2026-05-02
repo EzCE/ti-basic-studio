@@ -7,26 +7,36 @@
 ;
 ;--------------------------------------
 
-    assume adl=1
+    .assume adl=1
 
-    section .text
+    .include "src/asm/include/equates.inc"
 
-include 'include/equates.inc'
+    .global _asm_files_ReadFile
+    .type   _asm_files_ReadFile, @function
+    .global _asm_files_WriteFile
+    .type   _asm_files_WriteFile, @function
+    .global _asm_files_CheckFileExists
+    .type   _asm_files_CheckFileExists, @function
+    .global _asm_files_CountLines
+    .type   _asm_files_CountLines, @function
+    .global _asm_files_LineStart
+    .type   _asm_files_LineStart, @function
+    .global _asm_files_NextLine
+    .type   _asm_files_NextLine, @function
+    .global _asm_files_PreviousLine
+    .type   _asm_files_PreviousLine, @function
+    .global _asm_files_InsertChar
+    .type   _asm_files_InsertChar, @function
+    .global _asm_files_DeleteChar
+    .type   _asm_files_DeleteChar, @function
+    .global _asm_files_CreateProg
+    .type   _asm_files_CreateProg, @function
+    .global _asm_files_FindPrgms
+    .type   _asm_files_FindPrgms, @function
 
-    public _asm_files_ReadFile
-    public _asm_files_WriteFile
-    public _asm_files_CheckFileExists
-    public _asm_files_CountLines
-    public _asm_files_LineStart
-    public _asm_files_NextLine
-    public _asm_files_PreviousLine
-    public _asm_files_InsertChar
-    public _asm_files_DeleteChar
-    public _asm_files_CreateProg
-    public _asm_files_FindPrgms
+;--------------------------------------
 
-    extern _GetTokSize
-    extern _asm_misc_ClearBuffer
+.section .text._asm_files_ReadFile
 
 _asm_files_ReadFile:
     pop de
@@ -50,7 +60,7 @@ _asm_files_ReadFile:
     pop de
     call ti.ChkInRam
     ex de, hl
-    jr z, .inRam
+    jr z, _asm_files_ReadFile.inRam
     ld de, 10
     add hl, de
     ld a, c
@@ -58,7 +68,7 @@ _asm_files_ReadFile:
     ld c, a
     add hl, bc
 
-.inRam:
+_asm_files_ReadFile.inRam:
     ld bc, 0
     ld c, (hl)
     inc hl
@@ -66,15 +76,19 @@ _asm_files_ReadFile:
     inc hl
     ld de, editBuffer
 
-.loop:
+_asm_files_ReadFile.loop:
     ld a, b
     or a, c
-    jr z, .return
+    jr z, _asm_files_ReadFile.return
     ldir
 
-.return:
+_asm_files_ReadFile.return:
     ld a, 1
     ret
+
+;--------------------------------------
+
+.section .text._asm_files_WriteFile
 
 _asm_files_WriteFile:
     ld iy, 0
@@ -83,11 +97,11 @@ _asm_files_WriteFile:
     ld hl, 128 ; be safe
     add hl, de
     call ti.EnoughMem
-    jr nc, .continue
+    jr nc, _asm_files_WriteFile.continue
     xor a, a
     ret
 
-.continue:
+_asm_files_WriteFile.continue:
     pop de
     ex (sp), hl
     push de
@@ -101,10 +115,10 @@ _asm_files_WriteFile:
     ex de, hl
     ldir ; move name to OP1
     call ti.ChkFindSym
-    jr c, .createFile
+    jr c, _asm_files_WriteFile.createFile
     call ti.DelVarArc
 
-.createFile:
+_asm_files_WriteFile.createFile:
     pop de
     ld hl, ti.OP1
     ld (hl), ti.ProgObj
@@ -124,6 +138,10 @@ _asm_files_WriteFile:
     ld a, 1
     ret
 
+;--------------------------------------
+
+.section .text._asm_files_CheckFileExists
+
 _asm_files_CheckFileExists:
     ld iy, 0
     add iy, sp
@@ -141,6 +159,10 @@ _asm_files_CheckFileExists:
     inc a
     ret
 
+;--------------------------------------
+
+.section .text._asm_files_CountLines
+
 _asm_files_CountLines:
     ld iy, 0
     add iy, sp
@@ -154,7 +176,7 @@ _asm_files_CountLines:
     xor a, a ; character count
     ld iy, ti.flags
 
-.loop:
+_asm_files_CountLines.loop:
     ld ixl, a
     push bc
     push hl
@@ -163,10 +185,10 @@ _asm_files_CountLines:
     call _checkEOF
     pop hl
     pop bc
-    jr z, .return
+    jr z, _asm_files_CountLines.return
     ld a, ti.tEnter
     cp a, (hl)
-    jr z, .hitNewline
+    jr z, _asm_files_CountLines.hitNewline
     push bc
     push de
     call ti.Get_Tok_Strng
@@ -178,22 +200,22 @@ _asm_files_CountLines:
     call ti.AddHLAndA
     pop af
     sub a, 38
-    jr nc, .hitMaxChars
+    jr nc, _asm_files_CountLines.hitMaxChars
     add a, 38
-    jr .loop
+    jr _asm_files_CountLines.loop
 
-.hitMaxChars:
+_asm_files_CountLines.hitMaxChars:
     inc de
-    jr .loop
+    jr _asm_files_CountLines.loop
 
-.hitNewline:
+_asm_files_CountLines.hitNewline:
     inc bc
     inc de
     xor a, a
     inc hl
-    jr .loop
+    jr _asm_files_CountLines.loop
 
-.return:
+_asm_files_CountLines.return:
     pop iy
     ld hl, (iy + 3)
     ld (hl), bc
@@ -201,6 +223,10 @@ _asm_files_CountLines:
     ld (hl), de
     pop ix
     ret
+
+;--------------------------------------
+
+.section .text._asm_files_LineStart
 
 _asm_files_LineStart:
     ld iy, ti.flags
@@ -215,29 +241,29 @@ _asm_files_LineStart:
     push hl
     pop bc
     add hl, de
-    jr c, .next
+    jr c, _asm_files_LineStart.next
 
-.findStart:
+_asm_files_LineStart.findStart:
     ld a, ti.tEnter
     cpdr
-    jr nz, .next ; hit start of file
+    jr nz, _asm_files_LineStart.next ; hit start of file
     call ti.Isa2ByteTok
-    jr z, .findStart
+    jr z, _asm_files_LineStart.findStart
     inc hl
     inc hl ; skip newline
 
-.next:
+_asm_files_LineStart.next:
     push hl
     ld de, (ix + 3)
     xor a, a
     push de
 
-.loop:
+_asm_files_LineStart.loop:
     pop de
     ld b, a
     or a, a
     sbc hl, de
-    jr z, .return
+    jr z, _asm_files_LineStart.return
     push de
     add hl, de
     push bc
@@ -249,21 +275,25 @@ _asm_files_LineStart:
     pop bc
     add a, b
     sub a, 38
-    jr nc, .line
+    jr nc, _asm_files_LineStart.line
     add a, 38
-    jr .loop
+    jr _asm_files_LineStart.loop
 
-.line:
+_asm_files_LineStart.line:
     push hl
     ld hl, (ix + 6)
     dec (hl)
     pop hl
-    jr .loop
+    jr _asm_files_LineStart.loop
 
-.return:
+_asm_files_LineStart.return:
     pop hl
     pop ix
     ret
+
+;--------------------------------------
+
+.section .text._asm_files_NextLine
 
 _asm_files_NextLine:
     ld iy, ti.flags
@@ -277,36 +307,36 @@ _asm_files_NextLine:
     ld a, c
     neg
 
-.loop:
+_asm_files_NextLine.loop:
     ld b, a
     ld a, ti.tEnter
     cp a, (hl)
-    jr z, .hitNewline
+    jr z, _asm_files_NextLine.hitNewline
     push bc
     call ti.Get_Tok_Strng
     pop bc
     add a, b
     sub a, 38
-    jr nc, .return
+    jr nc, _asm_files_NextLine.return
     add a, 38
     push af
     call _GetTokSize
     call ti.AddHLAndA
     pop af
-    jr .loop
+    jr _asm_files_NextLine.loop
 
-.hitNewline:
+_asm_files_NextLine.hitNewline:
     xor a, a
     inc hl
 
-.return:
+_asm_files_NextLine.return:
     pop iy
     ex de, hl
     pop hl
     ld (hl), de
     push hl
     or a, a
-    jr z, .done
+    jr z, _asm_files_NextLine.done
     ld b, a
     push bc
     ex de, hl
@@ -314,8 +344,12 @@ _asm_files_NextLine:
     pop bc
     sub a, b
 
-.done:
+_asm_files_NextLine.done:
     jp (iy)
+
+;--------------------------------------
+
+.section .text._asm_files_PreviousLine
 
 _asm_files_PreviousLine:
     ld iy, ti.flags
@@ -334,59 +368,59 @@ _asm_files_PreviousLine:
     push hl
     pop bc
     add hl, de
-    jr c, .next
+    jr c, _asm_files_PreviousLine.next
 
-.findStart:
+_asm_files_PreviousLine.findStart:
     ld a, ti.tEnter
     cpdr
-    jr nz, .next ; hit start of file
+    jr nz, _asm_files_PreviousLine.next ; hit start of file
     call ti.Isa2ByteTok
-    jr z, .findStart
+    jr z, _asm_files_PreviousLine.findStart
     inc hl
     inc hl ; skip newline
 
-.next:
+_asm_files_PreviousLine.next:
     xor a, a
     ld (currentLineStart), hl
 
-.loop:
+_asm_files_PreviousLine.loop:
     ld b, a
     ld a, ti.tEnter
     cp a, (hl)
-    jr z, .hitNewline
+    jr z, _asm_files_PreviousLine.hitNewline
     push bc
     call ti.Get_Tok_Strng
     pop bc
     add a, b
     sub a, 38
-    jr nc, .loopNext
+    jr nc, _asm_files_PreviousLine.loopNext
     add a, 38
     push af
     call _GetTokSize
     call ti.AddHLAndA
     pop af
-    jr .loop
+    jr _asm_files_PreviousLine.loop
 
-.loopNext:
+_asm_files_PreviousLine.loopNext:
     ld de, (oldLineStart)
     or a, a
     sbc hl, de
     add hl, de
-    jr nc, .return
+    jr nc, _asm_files_PreviousLine.return
     ld (currentLineStart), hl
     ld (currentOfs), a
     or a, a
-    jr z, .loop
+    jr z, _asm_files_PreviousLine.loop
     ld b, a
     call _GetTokSize
     call ti.AddHLAndA
     ld a, b
-    jr .loop
+    jr _asm_files_PreviousLine.loop
 
-.hitNewline:
+_asm_files_PreviousLine.hitNewline:
     xor a, a
 
-.return:
+_asm_files_PreviousLine.return:
     ld de, (currentLineStart)
     ld hl, (ix + 6)
     ld (hl), de
@@ -401,6 +435,10 @@ _asm_files_PreviousLine:
     sub a, b
     ret
 
+;--------------------------------------
+
+.section .text._asm_files_InsertChar
+
 _asm_files_InsertChar:
     ld iy, 0
     add iy, sp
@@ -410,18 +448,22 @@ _asm_files_InsertChar:
     pop de
     inc de
 
-.loop:
+_asm_files_InsertChar.loop:
     ld a, b
     or a, c
-    jr z, .return
+    jr z, _asm_files_InsertChar.return
     ldd
-    jr .loop
+    jr _asm_files_InsertChar.loop
 
-.return:
+_asm_files_InsertChar.return:
     ld a, (iy + 3) ; character
     inc hl
     ld (hl), a
     ret
+
+;--------------------------------------
+
+.section .text._asm_files_DeleteChar
 
 _asm_files_DeleteChar:
     ld iy, 0
@@ -432,17 +474,21 @@ _asm_files_DeleteChar:
     pop de
     inc hl
 
-.loop:
+_asm_files_DeleteChar.loop:
     ld a, b
     or a, c
-    jr z, .return
+    jr z, _asm_files_DeleteChar.return
     ldi
-    jr .loop
+    jr _asm_files_DeleteChar.loop
 
-.return:
+_asm_files_DeleteChar.return:
     dec hl
     ld (hl), 0
     ret
+
+;--------------------------------------
+
+.section .text._asm_files_CreateProg
 
 _asm_files_CreateProg:
     pop de
@@ -478,6 +524,10 @@ _asm_files_CreateProg:
     xor a, a
     ret
 
+;--------------------------------------
+
+.section .text._checkEOF
+
 _checkEOF: ; bc = current address being read; destroys hl and a
     ld hl, (EOF)
     inc hl
@@ -487,48 +537,52 @@ _checkEOF: ; bc = current address being read; destroys hl and a
     cp a, a
     ret
 
+;--------------------------------------
+
+.section .text._asm_files_FindPrgms
+
 _asm_files_FindPrgms:
     push ix
     ld ix, ti.pixelShadow
     ld iy, 0
     ld hl, (ti.progPtr)
 
-.searchLoop:
+_asm_files_FindPrgms.searchLoop:
     ld de, (ti.pTemp)
     or a, a
     sbc hl, de
-    jr z, .exit
-    jr c, .exit
+    jr z, _asm_files_FindPrgms.exit
+    jr c, _asm_files_FindPrgms.exit
     add hl, de
     ld a, (hl)
     and a, $1F
     cp a, ti.ProgObj
-    jr z, .isProgram
+    jr z, _asm_files_FindPrgms.isProgram
     cp a, ti.ProtProgObj
-    jr nz, .skipEntry
+    jr nz, _asm_files_FindPrgms.skipEntry
 
-.isProgram:
+_asm_files_FindPrgms.isProgram:
     call _checkIfBasic
-    jr z, .skipEntry
+    jr z, _asm_files_FindPrgms.skipEntry
     ld de, -6
     add hl, de
     ld b, (hl)
     dec hl
     push ix
 
-.storeName:
+_asm_files_FindPrgms.storeName:
     ld a, (hl)
     ld (ix), a
     dec hl
     inc ix
-    djnz .storeName
+    djnz _asm_files_FindPrgms.storeName
     ld (ix), 0
     pop ix
     lea ix, ix + 9
     inc iy
-    jr .searchLoop
+    jr _asm_files_FindPrgms.searchLoop
 
-.skipEntry:
+_asm_files_FindPrgms.skipEntry:
     ld de, -6
     add hl, de
     ld a, (hl)
@@ -536,12 +590,16 @@ _asm_files_FindPrgms:
     neg
     ld e, a
     add hl, de
-    jr .searchLoop
+    jr _asm_files_FindPrgms.searchLoop
 
-.exit:
+_asm_files_FindPrgms.exit:
     pop ix
     lea hl, iy - 2 ; remove ! and # programs
     ret
+
+;--------------------------------------
+
+.section .text._checkIfBasic
 
 _checkIfBasic:
     push hl
@@ -557,7 +615,7 @@ _checkIfBasic:
     inc hl
     ld e, (hl)
     call ti.ChkInRam
-    jr z, .inRam
+    jr z, _checkIfBasic.inRam
     ld hl, 10
     add hl, de
     ld a, c
@@ -566,7 +624,7 @@ _checkIfBasic:
     add hl, bc
     ex de, hl
 
-.inRam:
+_checkIfBasic.inRam:
     pop hl
     inc de
     inc de

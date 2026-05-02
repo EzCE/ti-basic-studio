@@ -16,12 +16,11 @@
 #include "defines.h"
 #include "asm/files.h"
 #include "asm/misc.h"
-#include "asm/spi.h"
 
-#include <graphx.h>
-#include <keypadc.h>
 #include <fileioc.h>
 #include <fontlibc.h>
+#include <graphx.h>
+#include <keypadc.h>
 #include <time.h>
 #include <ti/tokens.h>
 
@@ -182,7 +181,7 @@ static void edit_Delete(void) {
 }
 
 void edit_RedrawEditor(void) {
-    asm_spi_BeginFrame();
+    util_spi_BeginFrame;
     gfx_ZeroScreen();
 
     if (studioContext.fileIsOpen) {
@@ -198,7 +197,7 @@ void edit_RedrawEditor(void) {
         ui_NoFile();
     }
 
-    asm_spi_EndFrame();
+    util_spi_EndFrame();
 }
 
 void edit_OpenEditor(void) {
@@ -212,9 +211,9 @@ void edit_OpenEditor(void) {
 
     studioContext.fileIsSaved = true;
 
-    asm_spi_BeginFrame();
+    util_spi_BeginFrame;
     edit_RedrawEditor();
-    asm_spi_EndFrame();
+    util_spi_EndFrame();
 
     clock_t clockOffset = clock(); // Keep track of an offset for timer stuff
 
@@ -230,7 +229,7 @@ void edit_OpenEditor(void) {
             clockOffset = clock();
             cursorActive = true;
 
-            asm_spi_BeginFrame();
+            util_spi_BeginFrame;
 
             if (kb_IsDown(kb_KeyClear)) {
                 if (!studioContext.fileIsSaved) {
@@ -317,7 +316,7 @@ void edit_OpenEditor(void) {
 
             if (!redraw) {
                 ui_DrawCursor(cursorActive, false);
-                asm_spi_EndFrame();
+                util_spi_EndFrame();
             } else {
                 redraw = false;
                 edit_RedrawEditor();
@@ -328,7 +327,7 @@ void edit_OpenEditor(void) {
 
         if (clock() - clockOffset > CLOCKS_PER_SEC / 3 && !kb_AnyKey()) {
             ui_DrawCursor(cursorActive, false);
-            asm_spi_EndFrame();
+            util_spi_EndFrame();
             cursorActive = !cursorActive;
             clockOffset = clock();
         }

@@ -7,52 +7,36 @@
 ;
 ;--------------------------------------
 
-include 'ti84pceg.inc'
+.include "src/asm/include/ti84pceg.inc"
 
 ; Flags
 
-sortFlag := ti.asm_Flag1
-sortFirstItemFound := 0
-sortFirstHidden := 1
-sortSecondHidden := 2
+.equ sortFlag, 0x21
+.equ sortFirstItemFound, 0
+.equ sortFirstHidden, 1
+.equ sortSecondHidden, 2
 
 ; Editor
 
-editBuffer := ti.vRam + ti.lcdWidth * ti.lcdHeight
+.equ editBuffer, 0xD40000 + 320 * 240
 
 ; Assembler
 
-symbolTableStart := editBuffer + 65500 + 128
-
-; SPI defines
-
-spiValid := 8
-
-; Lexer types
-typeDefault := 3
-typeLabel := 4
-typeInstruction := 5
-typeRegister := 6
-typeCondition := 6
-typeNumber := 7
-typeParenthesis := 8
-typeString := 9
-typeComment := 10
-typeModifier := 11
+.equ symbolTableStart, editBuffer + 65500 + 128
 
 ; use cursorImage RAM for these variables
 ;-----------------------------------------
 
-EOF := ti.cursorImage
+.equ EOF, 0xE30800
 
-currentLineStart := EOF + 3
-oldLineStart := currentLineStart + 3
-currentOfs := oldLineStart + 3
+.equ currentLineStart, EOF + 3
+.equ oldLineStart, currentLineStart + 3
+.equ currentOfs, oldLineStart + 3
 
 ; VAT / Filesystem
 
-sortFirstItemFoundPtr := ti.mpLcdCrsrImage
-sortEndOfPartPtr := ti.mpLcdCrsrImage + 3
-sortVatEntrySize := ti.mpLcdCrsrImage + 6
-sortVatEntryNewLoc := ti.mpLcdCrsrImage + 9
-sortVatEntryTempEnd := ti.mpLcdCrsrImage + 12 + 15
+.equ sortFirstItemFoundPtr, 0xE30800
+.equ sortEndOfPartPtr, 0xE30800 + 3
+.equ sortVatEntrySize, 0xE30800 + 6
+.equ sortVatEntryNewLoc, 0xE30800 + 9
+.equ sortVatEntryTempEnd, 0xE30800 + 12 + 15

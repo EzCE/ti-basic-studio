@@ -12,14 +12,14 @@
 #include "menu.h"
 #include "edit.h"
 #include "ui.h"
-#include "asm/spi.h"
+#include "utility.h"
 #include "gfx/gfx.h"
 
-#include <graphx.h>
 #include <fontlibc.h>
+#include <graphx.h>
 
 static void menu_About(void) {
-    asm_spi_BeginFrame();
+    util_spi_BeginFrame;
     gfx_SetColor(BACKGROUND);
     gfx_FillRectangle_NoClip(86, 72, 138, 92);
 
@@ -53,7 +53,7 @@ static void menu_About(void) {
     fontlib_SetCursorPosition(87, 151);
     fontlib_DrawString("TIny_Hacker.");
 
-    asm_spi_EndFrame();
+    util_spi_EndFrame();
 
     while (kb_AnyKey());
 
@@ -140,14 +140,14 @@ void settings_Open(void) {
         .callback = settings_Callback,
     };
 
-    asm_spi_BeginFrame();
+    util_spi_BeginFrame;
     ui_DrawUIMain(5);
-    asm_spi_EndFrame();
+    util_spi_EndFrame();
     menu_Open(203, 168, 107, &menu, kb_KeyGraph);
 
     if (kb_IsDown(kb_KeyGraph)) { // Ensure the menu doesn't get opened again immediately
-        asm_spi_BeginFrame();
+        util_spi_BeginFrame;
         ui_DrawUIMain(5);
-        asm_spi_EndFrame();
+        util_spi_EndFrame();
     }
 }

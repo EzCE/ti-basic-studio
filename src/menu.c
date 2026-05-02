@@ -13,13 +13,12 @@
 #include "utility.h"
 #include "ui.h"
 #include "asm/misc.h"
-#include "asm/spi.h"
 
-#include <graphx.h>
 #include <fontlibc.h>
+#include <graphx.h>
 
 void menu_Error(struct error_t error) {
-    asm_spi_BeginFrame();
+    util_spi_BeginFrame;
     gfx_SetColor(OUTLINE);
     gfx_FillRectangle_NoClip(81, 94, 148, 34);
     gfx_SetColor(BACKGROUND);
@@ -82,7 +81,7 @@ void menu_Error(struct error_t error) {
             break;
     }
 
-    asm_spi_EndFrame();
+    util_spi_EndFrame();
 
     while(kb_AnyKey());
     while (!kb_IsDown(kb_KeyClear)) {
@@ -91,7 +90,7 @@ void menu_Error(struct error_t error) {
 }
 
 bool menu_Warning(uint8_t warning) {
-    asm_spi_BeginFrame();
+    util_spi_BeginFrame;
     gfx_SetColor(OUTLINE);
     gfx_FillRectangle_NoClip(80, 68, 150, 87);
     gfx_SetColor(BACKGROUND);
@@ -123,13 +122,13 @@ bool menu_Warning(uint8_t warning) {
             break;
     }
 
-    asm_spi_EndFrame();
+    util_spi_EndFrame();
 
     return menu_YesNo(83, 136, 71);
 }
 
 static void menu_YesNoRedraw(bool returnVal, unsigned int x, uint8_t y, uint8_t buttonWidth) {
-    asm_spi_BeginFrame();
+    util_spi_BeginFrame;
     gfx_SetColor(BACKGROUND);
     gfx_FillRectangle_NoClip(x, y, buttonWidth * 2 + 2, 16);
     gfx_SetColor(OUTLINE);
@@ -138,7 +137,7 @@ static void menu_YesNoRedraw(bool returnVal, unsigned int x, uint8_t y, uint8_t 
     fontlib_DrawString("Yes");
     fontlib_SetCursorPosition(x + buttonWidth + 2 + (buttonWidth - 14) / 2, y + 2);
     fontlib_DrawString("No");
-    asm_spi_EndFrame();
+    util_spi_EndFrame();
 }
 
 bool menu_YesNo(unsigned int x, uint8_t y, uint8_t buttonWidth) {
@@ -171,10 +170,10 @@ void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *men
     bool keyPressed = false;
     clock_t clockOffset = clock();
 
-    asm_spi_BeginFrame();
+    util_spi_BeginFrame;
     ui_DrawUIMain(0);
     ui_DrawMenuBox(x, y, width, menu);
-    asm_spi_EndFrame();
+    util_spi_EndFrame();
     while (kb_AnyKey());
 
     while (!kb_IsDown(kb_KeyClear) && !kb_IsDown(exitKey)) {
@@ -200,9 +199,9 @@ void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *men
                 }
             }
 
-            asm_spi_BeginFrame();
+            util_spi_BeginFrame;
             ui_DrawMenuBox(x, y, width, menu);
-            asm_spi_EndFrame();
+            util_spi_EndFrame();
 
             util_WaitBeforeKeypress(&clockOffset, &keyPressed);
         } else if (kb_IsDown(kb_Key2nd) || kb_IsDown(kb_KeyEnter) || kb_IsDown(kb_KeyLeft) || kb_IsDown(kb_KeyRight)) {
@@ -210,9 +209,9 @@ void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *men
                 return;
             }
 
-            asm_spi_BeginFrame();
+            util_spi_BeginFrame;
             ui_DrawMenuBox(x, y, width, menu);
-            asm_spi_EndFrame();
+            util_spi_EndFrame();
         }
     }
 
@@ -251,9 +250,9 @@ void menu_CharsRedraw(uint8_t selected, const char *chars) {
 }
 
 char menu_Chars(void) {
-    asm_spi_BeginFrame();
+    util_spi_BeginFrame;
     ui_DrawUIMain(4);
-    asm_spi_EndFrame();
+    util_spi_EndFrame();
 
     while (kb_AnyKey()); // Wait for key to be released
 
@@ -261,9 +260,9 @@ char menu_Chars(void) {
     uint8_t selected = 0;
     static const char chars[16] = {'\'', '`', ';', '@', '$', '~', '_', '!', '|', '<', '=', '>', '%', '\\', '#', '&'};
 
-    asm_spi_BeginFrame();
+    util_spi_BeginFrame;
     menu_CharsRedraw(0, chars);
-    asm_spi_EndFrame();
+    util_spi_EndFrame();
 
     clock_t clockOffset = clock();
 
@@ -298,9 +297,9 @@ char menu_Chars(void) {
                 }
             }
 
-            asm_spi_BeginFrame();
+            util_spi_BeginFrame;
             menu_CharsRedraw(selected, chars);
-            asm_spi_EndFrame();
+            util_spi_EndFrame();
 
             util_WaitBeforeKeypress(&clockOffset, &keyPressed);
         } else if (kb_IsDown(kb_Key2nd) || kb_IsDown(kb_KeyEnter)) {
@@ -311,9 +310,9 @@ char menu_Chars(void) {
 
     if (!kb_IsDown(kb_KeyClear)) {
         if (kb_IsDown(kb_KeyTrace)) { // Ensure the menu doesn't get opened again immediately
-            asm_spi_BeginFrame();
+            util_spi_BeginFrame;
             ui_DrawUIMain(4);
-            asm_spi_EndFrame();
+            util_spi_EndFrame();
         }
 
         while (kb_AnyKey());

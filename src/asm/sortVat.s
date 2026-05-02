@@ -31,13 +31,16 @@
 ;
 ; uses insertion sort to sort the vat alphabetically
 
-    assume adl=1
+    .assume adl=1
 
-    section .text
+    .include "src/asm/include/equates.inc"
 
-include 'include/equates.inc'
+    .global _asm_misc_SortVAT
+    .type   _asm_misc_SortVAT, @function
 
-    public _asm_misc_SortVAT
+;--------------------------------------
+
+.section .text._asm_misc_SortVAT
 
 _asm_misc_SortVAT:
     ld iy, ti.flags
@@ -69,7 +72,7 @@ _asm_misc_SortVAT:
     pop de
     push hl ; to continue from later on
     ld hl, (sortFirstItemFoundPtr)
-    jr .searchNextStart ; could speed up sorted list by first checking if it's the last item (not neccessary)
+    jr .searchNextStart
 
 .searchNext:
     call .skipName
@@ -139,7 +142,7 @@ _asm_misc_SortVAT:
     sbc hl, bc
     ld (sortEndOfPartPtr), hl
     pop hl ; pointer to continue from
-    jp .sortNext ; to skip name and rest of entry
+    jp .sortNext
 
 .noMoveNeeded:
     pop hl
@@ -217,10 +220,10 @@ _asm_misc_SortVAT:
     and a, $1F ; mask out state bytes
     push hl
     ld hl, misc_sortTypes
-    ld bc, misc_sortTypes.length
+    ld bc, misc_sortTypes_length
     cpir
     pop hl
-    jr nz, .skipToNext ; skip to next entry
+    jr nz, .skipToNext
     dec hl ; add check for folders here if needed
     dec hl
     dec hl ; to pointer
@@ -229,10 +232,15 @@ _asm_misc_SortVAT:
     ld d, (hl) ; pointer now in de
     dec hl
     ld a, (hl) ; high byte now in a
-    dec hl ; add check: do I need to sort this program (not necessary)
+    dec hl
     scf
     ret
 
+;--------------------------------------
+
+.section .rodata.misc_sortTypes
+
 misc_sortTypes:
-    db ti.ProgObj, ti.ProtProgObj, ti.AppVarObj
-.length := $-.
+    .byte ti.ProgObj, ti.ProtProgObj, ti.AppVarObj
+
+    .set misc_sortTypes_length, . - misc_sortTypes
