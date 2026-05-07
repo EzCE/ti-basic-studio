@@ -5,7 +5,7 @@
  * By RoccoLox Programs and TIny_Hacker
  * Copyright 2022 - 2026
  * License: GPL-3.0
- * Last Build: April 26, 2026
+ * Last Build: May 7, 2026
  * Version: 0.0.0
  * 
  * --------------------------------------
@@ -23,6 +23,7 @@
 #include <fileioc.h>
 #include <graphx.h>
 #include <keypadc.h>
+#include <lcddrvce.h>
 
 struct preferences_t studioPreferences;
 struct context_t studioContext = {

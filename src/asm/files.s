@@ -36,7 +36,7 @@
 
 ;--------------------------------------
 
-.section .text._asm_files_ReadFile
+    .section .text
 
 _asm_files_ReadFile:
     pop de
@@ -88,8 +88,6 @@ _asm_files_ReadFile.return:
 
 ;--------------------------------------
 
-.section .text._asm_files_WriteFile
-
 _asm_files_WriteFile:
     ld iy, 0
     add iy, sp
@@ -140,8 +138,6 @@ _asm_files_WriteFile.createFile:
 
 ;--------------------------------------
 
-.section .text._asm_files_CheckFileExists
-
 _asm_files_CheckFileExists:
     ld iy, 0
     add iy, sp
@@ -160,8 +156,6 @@ _asm_files_CheckFileExists:
     ret
 
 ;--------------------------------------
-
-.section .text._asm_files_CountLines
 
 _asm_files_CountLines:
     ld iy, 0
@@ -225,8 +219,6 @@ _asm_files_CountLines.return:
     ret
 
 ;--------------------------------------
-
-.section .text._asm_files_LineStart
 
 _asm_files_LineStart:
     ld iy, ti.flags
@@ -293,8 +285,6 @@ _asm_files_LineStart.return:
 
 ;--------------------------------------
 
-.section .text._asm_files_NextLine
-
 _asm_files_NextLine:
     ld iy, ti.flags
     pop de
@@ -348,8 +338,6 @@ _asm_files_NextLine.done:
     jp (iy)
 
 ;--------------------------------------
-
-.section .text._asm_files_PreviousLine
 
 _asm_files_PreviousLine:
     ld iy, ti.flags
@@ -437,8 +425,6 @@ _asm_files_PreviousLine.return:
 
 ;--------------------------------------
 
-.section .text._asm_files_InsertChar
-
 _asm_files_InsertChar:
     ld iy, 0
     add iy, sp
@@ -463,8 +449,6 @@ _asm_files_InsertChar.return:
 
 ;--------------------------------------
 
-.section .text._asm_files_DeleteChar
-
 _asm_files_DeleteChar:
     ld iy, 0
     add iy, sp
@@ -487,8 +471,6 @@ _asm_files_DeleteChar.return:
     ret
 
 ;--------------------------------------
-
-.section .text._asm_files_CreateProg
 
 _asm_files_CreateProg:
     pop de
@@ -526,8 +508,6 @@ _asm_files_CreateProg:
 
 ;--------------------------------------
 
-.section .text._checkEOF
-
 _checkEOF: ; bc = current address being read; destroys hl and a
     ld hl, (EOF)
     inc hl
@@ -538,8 +518,6 @@ _checkEOF: ; bc = current address being read; destroys hl and a
     ret
 
 ;--------------------------------------
-
-.section .text._asm_files_FindPrgms
 
 _asm_files_FindPrgms:
     push ix
@@ -598,8 +576,6 @@ _asm_files_FindPrgms.exit:
     ret
 
 ;--------------------------------------
-
-.section .text._checkIfBasic
 
 _checkIfBasic:
     push hl

@@ -32,7 +32,7 @@
 
 ;--------------------------------------
 
-.section .text._asm_misc_GetTokSize
+    .section .text
 
 _asm_misc_GetTokSize:
     pop de
@@ -49,8 +49,6 @@ _GetTokSize:
 
 ;--------------------------------------
 
-.section .text._asm_misc_GetPrevTokSize
-
 _asm_misc_GetPrevTokSize:
     pop de
     ex (sp), hl
@@ -66,8 +64,6 @@ _asm_misc_GetPrevTokSize:
 
 ;--------------------------------------
 
-.section .text._asm_misc_TokToString
-
 _asm_misc_TokToString:
     pop de
     ex (sp), hl
@@ -76,8 +72,6 @@ _asm_misc_TokToString:
     jp ti.Get_Tok_Strng
 
 ;--------------------------------------
-
-.section .text._asm_misc_StringToInt
 
 _asm_misc_StringToInt:
     pop de
@@ -116,8 +110,6 @@ _asm_misc_StringToInt.notANumber:
 
 ;--------------------------------------
 
-.section .text._asm_misc_ClearBuffer
-
 _asm_misc_ClearBuffer:
     pop de
     ex (sp), hl ; get address to clear
@@ -126,8 +118,6 @@ _asm_misc_ClearBuffer:
     jp ti.MemClear
 
 ;--------------------------------------
-
-.section .text._asm_misc_GetCharFromKey
 
 _asm_misc_GetCharFromKey: ; Scans for a keypress and converts it to a character
     di
@@ -180,8 +170,6 @@ _asm_misc_GetCharFromKey.return:
 
 ;--------------------------------------
 
-.section .text._asm_misc_ReverseCopy
-
 _asm_misc_ReverseCopy:
     ld iy, 0
     add iy, sp
@@ -192,8 +180,6 @@ _asm_misc_ReverseCopy:
     ret
 
 ;--------------------------------------
-
-.section .text._asm_misc_FindSymbol
 
 _asm_misc_FindSymbol:
     ld iy, 0

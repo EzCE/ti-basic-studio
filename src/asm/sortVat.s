@@ -40,7 +40,7 @@
 
 ;--------------------------------------
 
-.section .text._asm_misc_SortVAT
+    .section .text
 
 _asm_misc_SortVAT:
     ld iy, ti.flags
@@ -238,7 +238,7 @@ _asm_misc_SortVAT:
 
 ;--------------------------------------
 
-.section .rodata.misc_sortTypes
+    .section .rodata
 
 misc_sortTypes:
     .byte ti.ProgObj, ti.ProtProgObj, ti.AppVarObj
