@@ -24,6 +24,10 @@
 
 .equ symbolTableStart, editBuffer + 65500 + 128
 
+; SPI
+
+.equ spiValid, 8
+
 ; use cursorImage RAM for these variables
 ;-----------------------------------------
 

@@ -96,18 +96,6 @@ void util_WaitBeforeKeypress(clock_t *clockOffset, bool *keyPressed);
  */
 bool util_OpenFile(char *fileName);
 
-/**
- * @brief 
- * 
- */
-void util_spi_BeginFrame(void);
-
-/**
- * @brief 
- * 
- */
-void util_spi_EndFrame(void);
-
 #ifdef __cplusplus
 }
 #endif

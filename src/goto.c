@@ -14,19 +14,20 @@
 #include "utility.h"
 #include "asm/files.h"
 #include "asm/misc.h"
+#include "asm/spi.h"
 
 #include <fontlibc.h>
 #include <graphx.h>
 #include <ti/tokens.h>
 
 void goto_Open(void) {
-    util_spi_BeginFrame;
+    asm_spi_BeginFrame();
     ui_DrawUIMain(3);
-    util_spi_EndFrame();
+    asm_spi_EndFrame();
 
     while (kb_AnyKey()); // Wait for key to be released
 
-    util_spi_BeginFrame;
+    asm_spi_BeginFrame();
     ui_DrawUIMain(0);
     gfx_SetColor(OUTLINE);
     gfx_FillRectangle_NoClip(101, 207, 71, 16);
@@ -39,7 +40,7 @@ void goto_Open(void) {
     fontlib_SetForegroundColor(TEXT_DEFAULT);
     fontlib_SetCursorPosition(104, 210);
     fontlib_DrawString("Goto Line:");
-    util_spi_EndFrame();
+    asm_spi_EndFrame();
 
     char *input = util_StringInputBox(175, 210, 5, INPUT_NUMBERS, kb_KeyZoom);
 
@@ -79,9 +80,9 @@ void goto_Open(void) {
 
     if (!kb_IsDown(kb_KeyClear)) {
         if (kb_IsDown(kb_KeyZoom)) { // Ensure the menu doesn't get opened again immediately
-            util_spi_BeginFrame;
+            asm_spi_BeginFrame();
             ui_DrawUIMain(3);
-            util_spi_EndFrame();
+            asm_spi_EndFrame();
         }
 
         while (kb_AnyKey());

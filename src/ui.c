@@ -13,6 +13,7 @@
 #include "utility.h"
 #include "asm/files.h"
 #include "asm/misc.h"
+#include "asm/spi.h"
 
 #include <fontlibc.h>
 #include <graphx.h>
@@ -187,7 +188,7 @@ static char *ui_PrintLine(char *data, uint8_t *row, unsigned int line) {
 }
 
 void ui_DrawCursor(bool cursorActive, bool erase) {
-    util_spi_BeginFrame;
+    asm_spi_BeginFrame();
 
     if (erase) {
         gfx_SetColor(BACKGROUND);

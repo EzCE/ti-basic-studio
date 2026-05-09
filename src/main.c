@@ -19,11 +19,11 @@
 #include "ui.h"
 #include "utility.h"
 #include "asm/files.h"
+#include "asm/spi.h"
 
 #include <fileioc.h>
 #include <graphx.h>
 #include <keypadc.h>
-#include <lcddrvce.h>
 
 struct preferences_t studioPreferences;
 struct context_t studioContext = {
@@ -46,7 +46,7 @@ int main(void) {
     fontlib_SetNewlineCode(0xD6);
     fontlib_SetTransparency(true);
 
-    lcd_Init();
+    asm_spi_SetupSPI();
     gfx_Begin();
 
     if (studioPreferences.theme) {
@@ -98,7 +98,7 @@ int main(void) {
         }
     }
 
-    lcd_Cleanup();
+    asm_spi_EndFrame();
     gfx_End();
 
     util_WritePrefs();

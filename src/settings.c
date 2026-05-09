@@ -13,13 +13,14 @@
 #include "edit.h"
 #include "ui.h"
 #include "utility.h"
+#include "asm/spi.h"
 #include "gfx/gfx.h"
 
 #include <fontlibc.h>
 #include <graphx.h>
 
 static void menu_About(void) {
-    util_spi_BeginFrame;
+    asm_spi_BeginFrame();
     gfx_SetColor(BACKGROUND);
     gfx_FillRectangle_NoClip(86, 72, 138, 92);
 
@@ -47,13 +48,13 @@ static void menu_About(void) {
     gfx_HorizLine_NoClip(87, 125, 136);
 
     fontlib_SetCursorPosition(87, 127);
-    fontlib_DrawString("\xA9 2022 - 2026");
+    fontlib_DrawString("\xFF 2022 - 2026");
     fontlib_SetCursorPosition(87, 139);
     fontlib_DrawString("RoccoLox Programs,");
     fontlib_SetCursorPosition(87, 151);
     fontlib_DrawString("TIny_Hacker.");
 
-    util_spi_EndFrame();
+    asm_spi_EndFrame();
 
     while (kb_AnyKey());
 
@@ -131,7 +132,7 @@ static bool settings_Callback(struct menu_t *menu) {
 }
 
 void settings_Open(void) {
-    const char *options[3] = {"Themes       \xBB", "Highlighting \xBB", "About"}; // \xBB is a right arrow icon
+    const char *options[3] = {"Themes       \xfe", "Highlighting \xfe", "About"}; // \xfe is a right arrow icon
 
     struct menu_t menu = {
         .option = 0,
@@ -140,14 +141,14 @@ void settings_Open(void) {
         .callback = settings_Callback,
     };
 
-    util_spi_BeginFrame;
+    asm_spi_BeginFrame();
     ui_DrawUIMain(5);
-    util_spi_EndFrame();
+    asm_spi_EndFrame();
     menu_Open(203, 168, 107, &menu, kb_KeyGraph);
 
     if (kb_IsDown(kb_KeyGraph)) { // Ensure the menu doesn't get opened again immediately
-        util_spi_BeginFrame;
+        asm_spi_BeginFrame();
         ui_DrawUIMain(5);
-        util_spi_EndFrame();
+        asm_spi_EndFrame();
     }
 }

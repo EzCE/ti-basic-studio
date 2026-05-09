@@ -14,6 +14,7 @@
 #include "utility.h"
 #include "ui.h"
 #include "asm/files.h"
+#include "asm/spi.h"
 #include "gfx/gfx.h"
 
 #include <fileioc.h>
@@ -23,7 +24,7 @@
 
 static void file_NewFile(void) {
     while (kb_AnyKey());
-    util_spi_BeginFrame;
+    asm_spi_BeginFrame();
     gfx_SetColor(OUTLINE);
     gfx_FillRectangle_NoClip(123, 95, 64, 32);
     gfx_SetColor(BACKGROUND);
@@ -32,13 +33,13 @@ static void file_NewFile(void) {
     fontlib_SetForegroundColor(TEXT_DEFAULT);
     fontlib_SetCursorPosition(127, 97);
     fontlib_DrawString("New file");
-    util_spi_EndFrame();
+    asm_spi_EndFrame();
 
     char *newFile = util_StringInputBox(126, 112, 9, INPUT_UPPERCASE, kb_KeyClear);
 
     if (newFile != NULL) {
         if (asm_files_CheckFileExists(newFile, OS_TYPE_APPVAR)) {
-            util_spi_BeginFrame;
+            asm_spi_BeginFrame();
             gfx_SetColor(OUTLINE);
             gfx_FillRectangle_NoClip(82, 82, 146, 60);
             gfx_SetColor(BACKGROUND);
@@ -50,7 +51,7 @@ static void file_NewFile(void) {
             fontlib_DrawString("with that name.");
             fontlib_SetCursorPosition(110, 108);
             fontlib_DrawString("Overwrite it?");
-            util_spi_EndFrame();
+            asm_spi_EndFrame();
 
             if(!menu_YesNo(85, 123, 69)) {
                 return; // Don't make the file
@@ -126,7 +127,7 @@ static void file_OpenFile(unsigned int fileCount) {
     unsigned int fileStartLoc = 0;
     unsigned int fileSelected = 0;
 
-    util_spi_BeginFrame;
+    asm_spi_BeginFrame();
     gfx_SetColor(OUTLINE);
     gfx_Rectangle_NoClip(84, boxY, 142, boxHeight);
     gfx_Rectangle_NoClip(85, boxY + 1, 140, boxHeight - 2);
@@ -137,7 +138,7 @@ static void file_OpenFile(unsigned int fileCount) {
 
     file_OpenFileRedraw((fileCount + 1) / 2, fileCount, 0, 0, rowsPerScreen, boxY, boxHeight);
 
-    util_spi_EndFrame();
+    asm_spi_EndFrame();
 
     bool keyPressed = false;
     clock_t clockOffset = clock();
@@ -211,9 +212,9 @@ static void file_OpenFile(unsigned int fileCount) {
                 }
             }
 
-            util_spi_BeginFrame;
+            asm_spi_BeginFrame();
             file_OpenFileRedraw((fileCount + 1) / 2, fileCount, fileStartLoc, fileSelected, rowsPerScreen, boxY, boxHeight);
-            util_spi_EndFrame();
+            asm_spi_EndFrame();
 
             util_WaitBeforeKeypress(&clockOffset, &keyPressed);
         }
@@ -225,7 +226,7 @@ static void file_OpenFile(unsigned int fileCount) {
     }
 
     if (!util_OpenFile(&fileNames[(fileStartLoc + fileSelected) * 9])) {
-        util_spi_BeginFrame;
+        asm_spi_BeginFrame();
         gfx_ZeroScreen();
         ui_DrawUIMain(0);
 
@@ -238,7 +239,7 @@ static void file_OpenFile(unsigned int fileCount) {
 
         struct error_t error = {0, ERROR_NO_MEM};
         menu_Error(error);
-        util_spi_EndFrame();
+        asm_spi_EndFrame();
     }
 }
 
@@ -296,14 +297,14 @@ void file_Open(void) {
         .callback = file_Callback,
     };
 
-    util_spi_BeginFrame;
+    asm_spi_BeginFrame();
     ui_DrawUIMain(1);
-    util_spi_EndFrame();
+    asm_spi_EndFrame();
     menu_Open(0, 168, 73, &menu, kb_KeyYequ);
 
     if (kb_IsDown(kb_KeyYequ)) {
-        util_spi_BeginFrame;
+        asm_spi_BeginFrame();
         ui_DrawUIMain(1);
-        util_spi_EndFrame();
+        asm_spi_EndFrame();
     }
 }
