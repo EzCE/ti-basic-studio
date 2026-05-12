@@ -9,8 +9,9 @@
  * --------------------------------------
 **/
 
-#include "utility.h"
 #include "defines.h"
+#include "edit.h"
+#include "utility.h"
 #include "asm/files.h"
 #include "asm/misc.h"
 #include "asm/spi.h"
@@ -28,7 +29,7 @@ static void util_SetDefaults(void) {
 }
 
 void util_ReadPrefs(void) {
-    uint8_t appvar = ti_Open("EzStudio", "r");
+    uint8_t appvar = ti_Open("TIStudio", "r");
 
     if (appvar) {
         ti_Read(&studioPreferences, sizeof(struct preferences_t), 1, appvar);
@@ -40,7 +41,7 @@ void util_ReadPrefs(void) {
 }
 
 void util_WritePrefs(void) {
-    uint8_t appvar = ti_Open("EzStudio", "w");
+    uint8_t appvar = ti_Open("TIStudio", "w");
 
     ti_Write(&studioPreferences, sizeof(struct preferences_t), 1, appvar);
     ti_SetArchiveStatus(true, appvar);
@@ -119,58 +120,6 @@ char *util_GetStringStart(char *string) {
     return string + !singleChar;
 }
 
-bool util_InsertChar(char character) {
-    /* if (character) {
-        if (studioContext.fileIsSaved) {
-            studioContext.fileIsSaved = false;
-        }
-
-        asm_files_InsertChar(character, studioContext.eofPtr, studioContext.eofPtr - (studioContext.rowDataStart + studioContext.column) + 1);
-
-        studioContext.fileSize++;
-        studioContext.eofPtr++;
-
-        asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.eofPtr);
-        studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
-
-        if (character == OS_TOK_NEWLINE) {
-            studioContext.column = 0;
-
-            if (studioContext.row < 13 && studioContext.lineStart + studioContext.row + 1 != studioContext.totalLines) {
-                studioContext.row++;
-                // studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
-                studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
-            } else {
-                studioContext.lineStart++;
-                // studioContext.pagePtr = asm_files_NextLine(studioContext.pagePtr);
-                // studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
-                studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
-                studioContext.newlineStart += (*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE);
-            }
-        } else {
-            if (studioContext.column < studioContext.rowLength) {
-                studioContext.column++;
-            } else {
-                if (studioContext.row < 13 && studioContext.lineStart + studioContext.row + 1 != studioContext.totalLines) {
-                    studioContext.row++;
-                    // studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
-                    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
-                    studioContext.column = 1; // Skip the new character
-                } else if (studioContext.lineStart + 14 < studioContext.totalLines) {
-                    studioContext.lineStart++;
-                    // studioContext.pagePtr = asm_files_NextLine(studioContext.pagePtr);
-                    // studioContext.rowDataStart = asm_files_NextLine(studioContext.rowDataStart);
-                    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
-                    studioContext.column = 1;
-                    studioContext.newlineStart += (*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE);
-                }
-            }
-        }
-    }
-
-    return character != '\0'; */
-}
-
 char *util_StringInputBox(unsigned int x, uint8_t y, uint8_t stringLength, uint8_t inputMode, kb_lkey_t exitKey) {
     bool keyPressed = false;
     bool cursorActive = true;
@@ -237,7 +186,7 @@ char *util_StringInputBox(unsigned int x, uint8_t y, uint8_t stringLength, uint8
                     charCount--;
                 }
             } else if (kb_IsDown(kb_KeyAlpha)) {
-                if (inputMode == INPUT_LOWERCASE) {
+                if (inputMode == INPUT_ALPHA) { // TODO FIX ALL THIS
                     inputMode = 0;
                 } else {
                     inputMode++;
@@ -246,7 +195,7 @@ char *util_StringInputBox(unsigned int x, uint8_t y, uint8_t stringLength, uint8
                 while (kb_AnyKey());
             } else if (charCount < stringLength - 1) {
                 if (!keyPressed) {
-                    character = asm_misc_GetCharFromKey(inputMode);
+                    // character = asm_misc_GetTokFromKey(inputMode);
                 }
 
                 if ((character >= 'A' && character <= 'Z') || (character >= 'a' && character <= 'z') || (character >= '0' && character <= '9')) {

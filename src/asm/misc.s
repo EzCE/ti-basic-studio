@@ -23,12 +23,16 @@
     .type   _asm_misc_StringToInt, @function
     .global _asm_misc_ClearBuffer
     .type   _asm_misc_ClearBuffer, @function
-    .global _asm_misc_GetCharFromKey
-    .type   _asm_misc_GetCharFromKey, @function
+    .global _asm_misc_GetTokFromKey
+    .type   _asm_misc_GetTokFromKey, @function
     .global _asm_misc_ReverseCopy
     .type   _asm_misc_ReverseCopy, @function
     .global _asm_misc_FindSymbol
     .type   _asm_misc_FindSymbol, @function
+    .global _asm_misc_CopyForward
+    .type   _asm_misc_CopyForward, @function
+    .global _asm_misc_CopyBackward
+    .type   _asm_misc_CopyBackward, @function
 
 ;--------------------------------------
 
@@ -119,38 +123,38 @@ _asm_misc_ClearBuffer:
 
 ;--------------------------------------
 
-_asm_misc_GetCharFromKey: ; Scans for a keypress and converts it to a character
+_asm_misc_GetTokFromKey: ; Scans for a keypress and converts it to a character
     di
     ld hl, $F50200
     ld (hl), h
     xor a, a
 
-_asm_misc_GetCharFromKey.loop:
+_asm_misc_GetTokFromKey.loop:
     cp a, (hl)
-    jr nz, _asm_misc_GetCharFromKey.loop
+    jr nz, _asm_misc_GetTokFromKey.loop
     ld hl, ti.mpKeyRange + ti.keyData
     ld bc, 56 << 8
 
-_asm_misc_GetCharFromKey.getKeyLoop:
+_asm_misc_GetTokFromKey.getKeyLoop:
     ld a, b
     and a, 7
-    jr nz, _asm_misc_GetCharFromKey.sameGroup
+    jr nz, _asm_misc_GetTokFromKey.sameGroup
     inc hl
     inc hl
     ld e, (hl)
 
-_asm_misc_GetCharFromKey.sameGroup:
+_asm_misc_GetTokFromKey.sameGroup:
     sla e
-    jr nc, _asm_misc_GetCharFromKey.loopCode
+    jr nc, _asm_misc_GetTokFromKey.loopCode
     xor a, a
     cp a, c
-    jr nz, _asm_misc_GetCharFromKey.return
+    jr nz, _asm_misc_GetTokFromKey.return
     ld c, b
 
-_asm_misc_GetCharFromKey.loopCode:
-    djnz _asm_misc_GetCharFromKey.getKeyLoop
+_asm_misc_GetTokFromKey.loopCode:
+    djnz _asm_misc_GetTokFromKey.getKeyLoop
 
-_asm_misc_GetCharFromKey.return:
+_asm_misc_GetTokFromKey.return:
     pop de
     ex (sp), hl
     push de
@@ -160,12 +164,11 @@ _asm_misc_GetCharFromKey.return:
     add hl, de
     ld a, c
     sub a, 9
-    jr c, $ + 8
-    cp a, _rodata_sizeOfCharsLUT + 1
-    jr nc, $ + 4
+    ld bc, 0
     ld c, a
     add hl, bc
-    ld a, (hl)
+    add hl, bc
+    add hl, bc
     ret
 
 ;--------------------------------------
@@ -233,6 +236,34 @@ _asm_misc_FindSymbol.found:
 _asm_misc_FindSymbol.notFound:
     or a, a
     sbc hl, hl
+    ret
+
+;--------------------------------------
+
+_asm_misc_CopyForward:
+    ld iy, 0
+    add iy, sp
+    ld de, (iy + 3)
+    ld hl, (iy + 6)
+    ld bc, (iy + 9)
+    ld a, b
+    or a, c
+    ret z
+    ldir
+    ret
+
+;--------------------------------------
+
+_asm_misc_CopyBackward:
+    ld iy, 0
+    add iy, sp
+    ld de, (iy + 3)
+    ld hl, (iy + 6)
+    ld bc, (iy + 9)
+    ld a, b
+    or a, c
+    ret z
+    lddr
     ret
 
 ;--------------------------------------

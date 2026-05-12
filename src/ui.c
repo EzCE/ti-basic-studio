@@ -36,6 +36,24 @@ void ui_DrawScrollbar(unsigned int x, uint8_t y, uint8_t boxHeight, unsigned int
     gfx_FillRectangle_NoClip(x, y + scrollOffset, 8, scrollBarLength);
 }
 
+// Draw icon showing the current keypad input mode
+void ui_DrawInputModeGlyph(void) {
+    gfx_SetColor(BACKGROUND);
+    gfx_FillRectangle_NoClip(313, 2, 5, 8);
+
+    if (studioContext.inputMode) {
+        fontlib_SetCursorPosition(312, 0);
+
+        if (studioContext.inputMode & INPUT_2ND) {
+            fontlib_DrawGlyph('\x1E'); // 2nd arrow
+        } else if (studioContext.inputMode & INPUT_LOWER) {
+            fontlib_DrawGlyph('\x61'); // Upper alpha
+        } else {
+            fontlib_DrawGlyph('\x41'); // Lower alpha
+        }
+    }
+}
+
 // Draw the main UI elements
 void ui_DrawUIMain(uint8_t button) {
     // Clear area behind buttons and scrollbar

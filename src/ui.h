@@ -21,7 +21,13 @@ extern "C" {
 #endif
 
 /**
- * @brief Draws a scrollbar
+ * @brief Draw the icon showing the current keypad input mode.
+ * 
+ */
+void ui_DrawInputModeGlyph(void);
+
+/**
+ * @brief Draws a scrollbar.
  * 
  * @param x X coordinate to begin drawing the scrollbar at.
  * @param y Y coordinate to begin drawing the scrollbar at.

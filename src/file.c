@@ -35,7 +35,7 @@ static void file_NewFile(void) {
     fontlib_DrawString("New file");
     asm_spi_EndFrame();
 
-    char *newFile = util_StringInputBox(126, 112, 9, INPUT_UPPERCASE, kb_KeyClear);
+    char *newFile = util_StringInputBox(126, 112, 9, INPUT_ALPHA | INPUT_ALOCK, kb_KeyClear);
 
     if (newFile != NULL) {
         if (asm_files_CheckFileExists(newFile, OS_TYPE_APPVAR)) {

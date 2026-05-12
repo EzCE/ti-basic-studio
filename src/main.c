@@ -5,7 +5,7 @@
  * By RoccoLox Programs and TIny_Hacker
  * Copyright 2022 - 2026
  * License: GPL-3.0
- * Last Build: May 7, 2026
+ * Last Build: May 12, 2026
  * Version: 0.0.0
  * 
  * --------------------------------------
@@ -34,7 +34,7 @@ struct context_t studioContext = {
     .newlineStart = 0,
     .totalLines = 0,
     .newlineCount = 0,
-    .inputMode = INPUT_LOWERCASE,
+    .inputMode = INPUT_DEFAULT,
 };
 
 int main(void) {

@@ -59,15 +59,6 @@ char *util_GetStringEnd(char *string, char *eofPtr, bool parser);
 char *util_GetStringStart(char *string);
 
 /**
- * @brief Inserts a character at the current cursor location in the currently opened file.
- * 
- * @param character Character to insert.
- * @return true Character inserted succesfully.
- * @return false Character was not inserted.
- */
-bool util_InsertChar(char character);
-
-/**
  * @brief Displays a box asking for an input.
  * 
  * @param x X coordinate to begin drawing input box at.

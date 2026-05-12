@@ -83,23 +83,6 @@ uint8_t asm_files_NextLine(char **currentLine, uint8_t charOfs);
 uint8_t asm_files_PreviousLine(char **currentLine);
 
 /**
- * @brief Inserts a character into the edit buffer, and shifts the data after it one byte over to make room.
- *
- * @param character Character to insert.
- * @param eofPtr Pointer to the last byte of data in the edit buffer.
- * @param copySize Number of bytes to copy after the character being inserted.
- */
-void asm_files_InsertChar(char character, char *eofPtr, unsigned int copySize);
-
-/**
- * @brief Deletes a character in the edit buffer, and shifts the data after it one byte over to replace it.
- *
- * @param delete Pointer to character to delete.
- * @param copySize Number of bytes to copy after the character being deleted.
- */
-void asm_files_DeleteChar(char *delete, unsigned int copySize);
-
-/**
  * @brief Creates a protected program containing the data at ti.vRam.
  *
  * @param size Size of the program / data.

@@ -425,53 +425,6 @@ _asm_files_PreviousLine.return:
 
 ;--------------------------------------
 
-_asm_files_InsertChar:
-    ld iy, 0
-    add iy, sp
-    ld hl, (iy + 6) ; end of file
-    ld bc, (iy + 9) ; size to copy
-    push hl
-    pop de
-    inc de
-
-_asm_files_InsertChar.loop:
-    ld a, b
-    or a, c
-    jr z, _asm_files_InsertChar.return
-    ldd
-    jr _asm_files_InsertChar.loop
-
-_asm_files_InsertChar.return:
-    ld a, (iy + 3) ; character
-    inc hl
-    ld (hl), a
-    ret
-
-;--------------------------------------
-
-_asm_files_DeleteChar:
-    ld iy, 0
-    add iy, sp
-    ld hl, (iy + 3) ; what to start deleting
-    ld bc, (iy + 6) ; size to copy
-    push hl
-    pop de
-    inc hl
-
-_asm_files_DeleteChar.loop:
-    ld a, b
-    or a, c
-    jr z, _asm_files_DeleteChar.return
-    ldi
-    jr _asm_files_DeleteChar.loop
-
-_asm_files_DeleteChar.return:
-    dec hl
-    ld (hl), 0
-    ret
-
-;--------------------------------------
-
 _asm_files_CreateProg:
     pop de
     pop bc

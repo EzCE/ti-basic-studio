@@ -80,9 +80,19 @@ extern "C" {
 /**
  * Text input modes.
 */
-#define INPUT_NUMBERS       0       /* Numbers / symbols keypad layout. */
-#define INPUT_UPPERCASE     1       /* Uppercase letters keypad layout. */
-#define INPUT_LOWERCASE     2       /* Lowercase letters keypad layout. */
+#define INPUT_DEFAULT   0           /* No keypad modifiers. */
+#define INPUT_2ND       (1 << 0)    /* Keypad 2nd mode enabled. */
+#define INPUT_ALPHA     (1 << 1)    /* Keypad alpha mode enabled. */
+#define INPUT_LOWER     (1 << 2)    /* Keypad lowercase mode enabled. */
+#define INPUT_ALOCK     (1 << 3)    /* Keypad alpha-lock mode enabled. */
+
+/**
+ * Keypad maps.
+*/
+#define KEYPAD_DEFAULT  0           /* Default keypad map. */
+#define KEYPAD_2ND      1           /* 2nd keypad map. */
+#define KEYPAD_UPPER    2           /* Uppercase alpha keypad map. */
+#define KEYPAD_LOWER    3           /* Lowercase alpha keypad map. */
 
 /**
  * Maximum file size. 65500 bytes to be safe.

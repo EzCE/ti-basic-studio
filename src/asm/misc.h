@@ -64,12 +64,12 @@ void asm_misc_ClearBuffer(void *buffer);
 void asm_misc_SortVAT(void);
 
 /**
- * @brief Scans the keypad and returns a character based on the key pressed.
+ * @brief Scans the keypad and returns a token or menu based on the key pressed.
  * 
  * @param inputMode Input mode, like 2nd mode, uppercase mode, or lowercase mode.
- * @return char Character found from keypress.
+ * @return uint8_t * Pointer to token / menu data found from keypress.
  */
-char asm_misc_GetCharFromKey(uint8_t inputMode);
+uint8_t *asm_misc_GetTokFromKey(uint8_t inputMode);
 
 /**
  * @brief Copy backwards (lddr) from src -> dest, for a specified number of bytes.
@@ -87,6 +87,24 @@ void asm_misc_ReverseCopy(void *src, void *dest, unsigned int bytes);
  * @param table Pointer to start of symbol table.
  */
 void *asm_misc_FindSymbol(char *search, char *table);
+
+/**
+ * @brief Copy bytes from src to dst, incrementing each copy.
+ * 
+ * @param dst Pointer to destination buffer.
+ * @param src Pointer to source buffer.
+ * @param bytes Number of bytes to copy.
+ */
+void asm_misc_CopyForward(void *dst, void *src, uint16_t bytes);
+
+/**
+ * @brief Copy bytes from src to dst, decrementing each copy.
+ * 
+ * @param dst Pointer to destination buffer.
+ * @param src Pointer to source buffer.
+ * @param bytes Number of bytes to copy.
+ */
+void asm_misc_CopyBackward(void *dst, void *src, uint16_t bytes);
 
 #ifdef __cplusplus
 }

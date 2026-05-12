@@ -21,6 +21,30 @@ extern "C" {
 #endif
 
 /**
+ * @brief Move the editor cursor one token to the right.
+ * 
+ */
+void edit_CursorRight(void);
+
+/**
+ * @brief Move the editor cursor one token to the left.
+ * 
+ */
+void edit_CursorLeft(void);
+
+/**
+ * @brief Move the editor cursor one row up.
+ * 
+ */
+void edit_CursorUp(void);
+
+/**
+ * @brief Move the editor cursor one row down.
+ * 
+ */
+void edit_CursorDown(void);
+
+/**
  * @brief Redraw the editor view.
  * 
  */

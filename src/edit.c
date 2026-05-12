@@ -22,6 +22,7 @@
 #include <fontlibc.h>
 #include <graphx.h>
 #include <keypadc.h>
+#include <string.h>
 #include <time.h>
 #include <ti/tokens.h>
 
@@ -43,7 +44,7 @@ static void edit_Scroll(uint8_t direction) {
 
 */
 
-static void edit_CursorRight(void) {
+void edit_CursorRight(void) {
     if (studioContext.cursorPtr == studioContext.eofPtr) {
         return;
     }
@@ -65,7 +66,7 @@ static void edit_CursorRight(void) {
     return;
 }
 
-static void edit_CursorLeft(void) {
+void edit_CursorLeft(void) {
     if (studioContext.cursorPtr == EDIT_BUFFER) {
         return;
     }
@@ -94,7 +95,7 @@ static void edit_CursorLeft(void) {
     return;
 }
 
-static void edit_CursorUp(void) {
+void edit_CursorUp(void) {
     int8_t tmpRow = studioContext.row;
     int8_t tmpCol = studioContext.column;
 
@@ -108,7 +109,7 @@ static void edit_CursorUp(void) {
     return;
 }
 
-static void edit_CursorDown(void) {
+void edit_CursorDown(void) {
     int8_t tmpRow = studioContext.row;
     int8_t tmpCol = studioContext.column;
 
@@ -157,28 +158,34 @@ static void edit_FixPageScroll(void) {
 }
 
 static void edit_Delete(void) {
-    /* if (studioContext.fileIsSaved) {
+    if (studioContext.fileIsSaved) {
         studioContext.fileIsSaved = false;
     }
 
-    asm_files_DeleteChar(studioContext.rowDataStart + studioContext.column, studioContext.eofPtr - (studioContext.rowDataStart + studioContext.column - 1));
-    studioContext.eofPtr--;
-    studioContext.fileSize--;
-
+    uint8_t size = asm_misc_GetTokSize(studioContext.cursorPtr);
+    asm_misc_CopyForward(studioContext.cursorPtr, studioContext.cursorPtr + size, studioContext.eofPtr - (studioContext.cursorPtr + size));
+    studioContext.eofPtr -= size;
+    studioContext.fileSize -= size;
     asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.eofPtr);
+}
 
-    if (studioContext.lineStart && studioContext.lineStart + 12 >= studioContext.totalLines - 1) {
-        studioContext.row++;
-        studioContext.lineStart--;
-        // studioContext.pagePtr = asm_files_PreviousLine(studioContext.pagePtr, studioContext.eofPtr);
-        studioContext.newlineStart -= ((*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE) || !(studioContext.lineStart));
+static bool edit_InsertTok(uint8_t *tok, uint8_t size) {
+    if (!size) {
+        return false;
     }
 
-    if (studioContext.rowDataStart != (char *)EDIT_BUFFER && *(studioContext.rowDataStart - 1) != OS_TOK_NEWLINE && *(studioContext.rowDataStart) == OS_TOK_NEWLINE) {
-        studioContext.rowDataStart += 1;
+    if (studioContext.fileIsSaved) {
+        studioContext.fileIsSaved = false;
     }
 
-    studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr); */
+    asm_misc_CopyBackward(studioContext.eofPtr + size - 1, studioContext.eofPtr - 1, studioContext.eofPtr - studioContext.cursorPtr);
+    studioContext.fileSize += size;
+    studioContext.eofPtr += size;
+    memcpy(studioContext.cursorPtr, tok, size);
+    asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.eofPtr);
+    edit_CursorRight();
+
+    return true;
 }
 
 void edit_RedrawEditor(void) {
@@ -189,10 +196,8 @@ void edit_RedrawEditor(void) {
         ui_DrawUIMain(0);
         ui_UpdateText(UPDATE_ALL);
         ui_DrawCursor(true, false);
+        ui_DrawInputModeGlyph();
         gfx_SetColor(OUTLINE);
-        fontlib_SetForegroundColor(TEXT_DEFAULT);
-        fontlib_SetCursorPosition(312, 0);
-        fontlib_DrawGlyph("1Aa"[studioContext.inputMode]);
         gfx_Rectangle_NoClip(312, 12, 8, 2);
     } else {
         ui_NoFile();
@@ -207,8 +212,6 @@ void edit_OpenEditor(void) {
     bool keyPressed = false;
     bool cursorActive = true;
     bool redraw = false;
-
-    uint8_t inputChar = '\0';
 
     studioContext.fileIsSaved = true;
 
@@ -278,35 +281,61 @@ void edit_OpenEditor(void) {
                 ui_DrawCursor(cursorActive, true);
                 edit_CursorRight();
             } else if (kb_IsDown(kb_KeyMode)) {
-                if (!(studioContext.lineStart == 0 && studioContext.row == 0 && studioContext.column == 0)) {
+                if (studioContext.cursorPtr != EDIT_BUFFER) {
                     redraw = true;
                     edit_CursorLeft();
                     edit_Delete();
                 }
             } else if (kb_IsDown(kb_KeyDel)) {
-                /* if (studioContext.rowDataStart + studioContext.column <= studioContext.eofPtr) {
+                if (studioContext.cursorPtr != studioContext.eofPtr) {
                     redraw = true;
                     edit_Delete();
-                } */
+                }
+            } else if (kb_IsDown(kb_Key2nd)) {
+                studioContext.inputMode ^= INPUT_2ND;
+                ui_DrawInputModeGlyph();
+                while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyAlpha)) {
-                if (studioContext.inputMode == INPUT_LOWERCASE) {
-                    studioContext.inputMode = 0;
+                if (studioContext.inputMode & INPUT_2ND) {
+                    studioContext.inputMode |= INPUT_ALOCK;
+                    studioContext.inputMode |= INPUT_ALPHA;
+                    studioContext.inputMode &= ~INPUT_2ND;
+                } else if (studioContext.inputMode & INPUT_ALPHA) {
+                    if (studioContext.inputMode & INPUT_LOWER) {
+                        studioContext.inputMode = INPUT_DEFAULT;
+                    } else {
+                        studioContext.inputMode |= INPUT_LOWER;
+                    }
                 } else {
-                    studioContext.inputMode += 1;
+                    studioContext.inputMode |= INPUT_ALPHA;
                 }
 
-                gfx_SetColor(BACKGROUND);
-                gfx_FillRectangle_NoClip(313, 2, 5, 8);
-                fontlib_SetForegroundColor(TEXT_DEFAULT);
-                fontlib_SetCursorPosition(312, 0);
-                fontlib_DrawGlyph("1Aa"[studioContext.inputMode]);
+                ui_DrawInputModeGlyph();
                 while (kb_AnyKey());
             } else if (studioContext.fileSize < MAX_FILE_SIZE && !redraw) {
-                if (!keyPressed) {
-                    inputChar = asm_misc_GetCharFromKey(studioContext.inputMode);
+                uint8_t keyMap = KEYPAD_DEFAULT;
+                uint8_t *input = 0;
+
+                if (studioContext.inputMode & INPUT_2ND) {
+                    keyMap = KEYPAD_2ND;
+                    studioContext.inputMode &= ~INPUT_2ND;
+                } else if (studioContext.inputMode & INPUT_ALPHA) {
+                    if (studioContext.inputMode & INPUT_LOWER) {
+                        keyMap = KEYPAD_LOWER;
+                    } else {
+                        keyMap = KEYPAD_UPPER;
+                    }
+
+                    if (!(studioContext.inputMode & INPUT_ALOCK)) {
+                        studioContext.inputMode &= ~(INPUT_ALPHA | INPUT_LOWER);
+                    }
                 }
 
-                redraw = util_InsertChar(inputChar);
+                if (!keyPressed) {
+                    input = asm_misc_GetTokFromKey(keyMap);
+                }
+
+                redraw = edit_InsertTok(input, asm_misc_GetTokSize(input)); // TODO handle menus
             }
 
             edit_FixPageScroll();
