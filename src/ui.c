@@ -99,7 +99,7 @@ void ui_DrawMenuBox(unsigned int x, uint8_t y, uint8_t width, struct menu_t *men
     uint8_t height = menu->totalOptions * 17 + 6; // 17 px per option + 6 px border
 
     gfx_SetColor(BACKGROUND);
-    gfx_FillRectangle_NoClip(x + 2, y + 2, width - 4, height - 4);
+    gfx_FillRectangle_NoClip(x, y + 2, width - 2, height - 4);
 
     gfx_SetColor(OUTLINE);
     gfx_FillRectangle_NoClip(x + 1 + (2 * (x > 0)), y + 3 + (menu->option * 17), width - 4 - (2 * ((x > 0) && (x + width < 310))), 17);
