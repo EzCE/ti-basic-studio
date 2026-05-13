@@ -11,6 +11,7 @@
 
 #include "defines.h"
 #include "edit.h"
+#include "ui.h"
 #include "utility.h"
 #include "asm/files.h"
 #include "asm/misc.h"
@@ -129,12 +130,12 @@ char *util_StringInputBox(unsigned int x, uint8_t y, uint8_t stringLength, uint8
     clock_t clockOffset = clock();
 
     static char input[MAX_INPUT_LENGTH];
-    char character = '\0';
 
     for (uint8_t i = 0; i <= stringLength; i++) {
         input[i] = '\0';
     }
 
+    ui_DrawInputModeGlyph(inputMode);
     fontlib_SetForegroundColor(TEXT_DEFAULT);
 
     while (!kb_IsDown(kb_KeyClear) && !kb_IsDown(exitKey)) {
@@ -154,7 +155,7 @@ char *util_StringInputBox(unsigned int x, uint8_t y, uint8_t stringLength, uint8
 
             if (kb_IsDown(kb_KeyClear) || kb_IsDown(exitKey)) {
                 break;
-            } else if ((kb_IsDown(kb_Key2nd) || kb_IsDown(kb_KeyEnter)) && charCount != 0) {
+            } else if ((kb_IsDown(kb_KeyEnter)) && charCount != 0) {
                 break;
             } else if (kb_IsDown(kb_KeyLeft)) {
                 if (currentOffset) {
@@ -185,25 +186,35 @@ char *util_StringInputBox(unsigned int x, uint8_t y, uint8_t stringLength, uint8
 
                     charCount--;
                 }
+            } else if (kb_IsDown(kb_Key2nd)) {
+                inputMode ^= INPUT_2ND;
+                while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyAlpha)) {
-                if (inputMode == INPUT_ALPHA) { // TODO FIX ALL THIS
-                    inputMode = 0;
+                if (inputMode & INPUT_2ND) {
+                    inputMode |= INPUT_ALOCK;
+                    inputMode |= INPUT_ALPHA;
+                    inputMode &= ~INPUT_2ND;
+                } else if (inputMode & INPUT_ALPHA) {
+                    if (inputMode & INPUT_LOWER) {
+                        inputMode = INPUT_DEFAULT;
+                    } else {
+                        inputMode |= INPUT_LOWER;
+                    }
                 } else {
-                    inputMode++;
+                    inputMode |= INPUT_ALPHA;
                 }
-
                 while (kb_AnyKey());
             } else if (charCount < stringLength - 1) {
                 if (!keyPressed) {
-                    // character = asm_misc_GetTokFromKey(inputMode);
+                    asm_misc_TokToString(asm_misc_GetTokFromKey(util_GetKeyMap(&inputMode)));
                 }
 
-                if ((character >= 'A' && character <= 'Z') || (character >= 'a' && character <= 'z') || (character >= '0' && character <= '9')) {
+                if ((os_OP3[1] == '\0') && ((os_OP3[0] >= 'A' && os_OP3[0] <= 'Z') || (os_OP3[0] >= '0' && os_OP3[0] <= '9') || os_OP3[0] == '\x5B')) {
                     for (uint8_t i = stringLength - 1; i != currentOffset; i--) {
                         input[i] = input[i - 1];
                     }
 
-                    input[currentOffset] = character;
+                    input[currentOffset] = os_OP3[0];
                     charCount++;
                     currentOffset++;
                 }
@@ -214,6 +225,7 @@ char *util_StringInputBox(unsigned int x, uint8_t y, uint8_t stringLength, uint8
             gfx_FillRectangle_NoClip(x + (currentOffset * 7), y, 2, 12); // Draw new cursor
             fontlib_SetCursorPosition(x + 1, y);
             fontlib_DrawString(input);
+            ui_DrawInputModeGlyph(inputMode);
             asm_spi_EndFrame();
 
             util_WaitBeforeKeypress(&clockOffset, &keyPressed);
@@ -235,7 +247,7 @@ char *util_StringInputBox(unsigned int x, uint8_t y, uint8_t stringLength, uint8
         }
     }
 
-    if (kb_IsDown(kb_Key2nd) || kb_IsDown(kb_KeyEnter)) {
+    if (kb_IsDown(kb_KeyEnter)) {
         return input;
     }
 
@@ -286,4 +298,25 @@ bool util_OpenFile(char *fileName) {
     }
 
     return false;
+}
+
+uint8_t util_GetKeyMap(uint8_t *inputMode) {
+    uint8_t keyMap = KEYPAD_DEFAULT;
+
+    if (*inputMode & INPUT_2ND) {
+        keyMap = KEYPAD_2ND;
+        *inputMode &= ~INPUT_2ND;
+    } else if (*inputMode & INPUT_ALPHA) {
+        if (*inputMode & INPUT_LOWER) {
+            keyMap = KEYPAD_LOWER;
+        } else {
+            keyMap = KEYPAD_UPPER;
+        }
+
+        if (!(*inputMode & INPUT_ALOCK)) {
+            *inputMode &= ~(INPUT_ALPHA | INPUT_LOWER);
+        }
+    }
+
+    return keyMap;
 }

@@ -23,8 +23,9 @@ extern "C" {
 /**
  * @brief Draw the icon showing the current keypad input mode.
  * 
+ * @param inputMode Current input mode.
  */
-void ui_DrawInputModeGlyph(void);
+void ui_DrawInputModeGlyph(uint8_t inputMode);
 
 /**
  * @brief Draws a scrollbar.

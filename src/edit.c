@@ -196,7 +196,7 @@ void edit_RedrawEditor(void) {
         ui_DrawUIMain(0);
         ui_UpdateText(UPDATE_ALL);
         ui_DrawCursor(true, false);
-        ui_DrawInputModeGlyph();
+        ui_DrawInputModeGlyph(studioContext.inputMode);
         gfx_SetColor(OUTLINE);
         gfx_Rectangle_NoClip(312, 12, 8, 2);
     } else {
@@ -293,7 +293,7 @@ void edit_OpenEditor(void) {
                 }
             } else if (kb_IsDown(kb_Key2nd)) {
                 studioContext.inputMode ^= INPUT_2ND;
-                ui_DrawInputModeGlyph();
+                ui_DrawInputModeGlyph(studioContext.inputMode);
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyAlpha)) {
                 if (studioContext.inputMode & INPUT_2ND) {
@@ -310,29 +310,13 @@ void edit_OpenEditor(void) {
                     studioContext.inputMode |= INPUT_ALPHA;
                 }
 
-                ui_DrawInputModeGlyph();
+                ui_DrawInputModeGlyph(studioContext.inputMode);
                 while (kb_AnyKey());
             } else if (studioContext.fileSize < MAX_FILE_SIZE && !redraw) {
-                uint8_t keyMap = KEYPAD_DEFAULT;
-                uint8_t *input = 0;
-
-                if (studioContext.inputMode & INPUT_2ND) {
-                    keyMap = KEYPAD_2ND;
-                    studioContext.inputMode &= ~INPUT_2ND;
-                } else if (studioContext.inputMode & INPUT_ALPHA) {
-                    if (studioContext.inputMode & INPUT_LOWER) {
-                        keyMap = KEYPAD_LOWER;
-                    } else {
-                        keyMap = KEYPAD_UPPER;
-                    }
-
-                    if (!(studioContext.inputMode & INPUT_ALOCK)) {
-                        studioContext.inputMode &= ~(INPUT_ALPHA | INPUT_LOWER);
-                    }
-                }
+                uint8_t *input = NULL;
 
                 if (!keyPressed) {
-                    input = asm_misc_GetTokFromKey(keyMap);
+                    input = asm_misc_GetTokFromKey(util_GetKeyMap(&studioContext.inputMode));
                 }
 
                 redraw = edit_InsertTok(input, asm_misc_GetTokSize(input)); // TODO handle menus

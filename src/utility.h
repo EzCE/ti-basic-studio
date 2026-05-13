@@ -87,6 +87,14 @@ void util_WaitBeforeKeypress(clock_t *clockOffset, bool *keyPressed);
  */
 bool util_OpenFile(char *fileName);
 
+/**
+ * @brief Get the appropriate keymap given the current input mode.
+ * 
+ * @param inputMode Pointer to input mode.
+ * @return uint8_t Keymap.
+ */
+uint8_t util_GetKeyMap(uint8_t *inputMode);
+
 #ifdef __cplusplus
 }
 #endif
