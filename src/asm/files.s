@@ -242,9 +242,9 @@ _asm_files_LineStart.findStart:
     call ti.Isa2ByteTok
     jr z, _asm_files_LineStart.findStart
     inc hl
-    inc hl ; skip newline
 
 _asm_files_LineStart.next:
+    inc hl ; skip newline
     push hl
     ld de, (ix + 3)
     xor a, a
@@ -365,9 +365,9 @@ _asm_files_PreviousLine.findStart:
     call ti.Isa2ByteTok
     jr z, _asm_files_PreviousLine.findStart
     inc hl
-    inc hl ; skip newline
 
 _asm_files_PreviousLine.next:
+    inc hl ; skip newline
     xor a, a
     ld (currentLineStart), hl
 
