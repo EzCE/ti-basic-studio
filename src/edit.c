@@ -212,6 +212,7 @@ void edit_OpenEditor(void) {
     bool keyPressed = false;
     bool cursorActive = true;
     bool redraw = false;
+    uint8_t *input = NULL;
 
     studioContext.fileIsSaved = true;
 
@@ -313,8 +314,6 @@ void edit_OpenEditor(void) {
                 ui_DrawInputModeGlyph(studioContext.inputMode);
                 while (kb_AnyKey());
             } else if (studioContext.fileSize < MAX_FILE_SIZE && !redraw) {
-                uint8_t *input = NULL;
-
                 if (!keyPressed) {
                     input = asm_misc_GetTokFromKey(util_GetKeyMap(&studioContext.inputMode));
                 }

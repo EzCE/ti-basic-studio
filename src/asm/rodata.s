@@ -154,7 +154,7 @@ _rodata_characters:
     .d24 ti.tJ                      ; J
     .d24 ti.tE                      ; E
     .d24 ti.tB                      ; B
-    .d24 0                          ; undef
+    .db ti.tExtTok, ti.tFracSlash, 0; /
 
     .d24 0                          ; undef
     .d24 ti.tX                      ; X
@@ -204,7 +204,7 @@ _rodata_characters:
     .db ti.t2ByteTok, ti.tLj, 0     ; j
     .db ti.t2ByteTok, ti.tLsmalle, 0; e
     .db ti.t2ByteTok, ti.tLb, 0     ; b
-    .d24 0                          ; undef
+    .db ti.tExtTok, ti.tFracSlash, 0; /
 
     .d24 0                          ; undef
     .db ti.t2ByteTok, ti.tLx, 0     ; x
