@@ -233,7 +233,7 @@ _asm_files_LineStart:
     push hl
     pop bc
     add hl, de
-    jr c, _asm_files_LineStart.next
+    jr c, _asm_files_LineStart.fileStart
 
 _asm_files_LineStart.findStart:
     ld a, ti.tEnter
@@ -243,8 +243,10 @@ _asm_files_LineStart.findStart:
     jr z, _asm_files_LineStart.findStart
     inc hl
 
-_asm_files_LineStart.next:
+_asm_files_LineStart.fileStart:
     inc hl ; skip newline
+
+_asm_files_LineStart.next:
     push hl
     ld de, (ix + 3)
     xor a, a
@@ -356,7 +358,7 @@ _asm_files_PreviousLine:
     push hl
     pop bc
     add hl, de
-    jr c, _asm_files_PreviousLine.next
+    jr c, _asm_files_PreviousLine.fileStart
 
 _asm_files_PreviousLine.findStart:
     ld a, ti.tEnter
@@ -366,8 +368,10 @@ _asm_files_PreviousLine.findStart:
     jr z, _asm_files_PreviousLine.findStart
     inc hl
 
-_asm_files_PreviousLine.next:
+_asm_files_PreviousLine.fileStart:
     inc hl ; skip newline
+
+_asm_files_PreviousLine.next:
     xor a, a
     ld (currentLineStart), hl
 
