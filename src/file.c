@@ -38,7 +38,12 @@ static void file_NewFile(void) {
     char *newFile = util_StringInputBox(126, 112, 9, INPUT_ALPHA | INPUT_ALOCK, kb_KeyClear);
 
     if (newFile != NULL) {
-        if (asm_files_CheckFileExists(newFile, OS_TYPE_APPVAR)) {
+        if (*newFile >= '0' && *newFile <= '9') {
+            menu_Error(ERROR_INVAL_NAME);
+            return;
+        }
+
+        if (asm_files_CheckFileExists(newFile, OS_TYPE_PRGM)) {
             asm_spi_BeginFrame();
             gfx_SetColor(OUTLINE);
             gfx_FillRectangle_NoClip(82, 82, 146, 60);
@@ -57,15 +62,14 @@ static void file_NewFile(void) {
                 return; // Don't make the file
             }
 
-            ti_DeleteVar(newFile, OS_TYPE_APPVAR);
+            ti_DeleteVar(newFile, OS_TYPE_PRGM);
         }
 
         uint8_t file = ti_OpenVar(newFile, "w", OS_TYPE_PRGM);
         ti_Close(file);
 
         if (!util_OpenFile(newFile)) {
-            struct error_t error = {0, ERROR_NO_MEM};
-            menu_Error(error);
+            menu_Error(ERROR_NO_MEM);
         }
     }
 }
@@ -237,8 +241,7 @@ static void file_OpenFile(unsigned int fileCount) {
             ui_NoFile();
         }
 
-        struct error_t error = {0, ERROR_NO_MEM};
-        menu_Error(error);
+        menu_Error(ERROR_NO_MEM);
         asm_spi_EndFrame();
     }
 }
@@ -272,8 +275,7 @@ static bool file_Callback(struct menu_t *menu) {
             }
 
             if (!asm_files_WriteFile(studioContext.fileName, studioContext.fileSize)) {
-                struct error_t error = {0, ERROR_NO_MEM};
-                menu_Error(error);
+                menu_Error(ERROR_NO_MEM);
             } else {
                 studioContext.fileIsSaved = true;
             }

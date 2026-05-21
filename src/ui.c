@@ -39,6 +39,7 @@ void ui_DrawScrollbar(unsigned int x, uint8_t y, uint8_t boxHeight, unsigned int
 // Draw icon showing the current keypad input mode
 void ui_DrawInputModeGlyph(uint8_t inputMode) {
     gfx_SetColor(BACKGROUND);
+    fontlib_SetForegroundColor(TEXT_DEFAULT);
     gfx_FillRectangle_NoClip(313, 2, 5, 8);
 
     if (inputMode) {
@@ -155,16 +156,18 @@ static bool ui_CheckIsComment(char *dataStart) {
 static bool ui_CheckIsString(char *dataStart) {
     bool isString = false;
 
-    if ((*dataStart == '\"' || *dataStart == '\'') && (*(dataStart - 1) != '\\')) {
-        return true;
-    }
-
-    while (dataStart >= (char *)EDIT_BUFFER && *dataStart != OS_TOK_NEWLINE) {
-        if ((*dataStart == '\"' || *dataStart == '\'') && (*(dataStart - 1) != '\\')) {
+    while (*dataStart != OS_TOK_NEWLINE) {
+        if (*dataStart == OS_TOK_DOUBLE_QUOTE) {
             isString = !isString;
+        } else if (*dataStart == OS_TOK_STO) {
+            isString = false;
         }
 
-        dataStart--;
+        if (dataStart == EDIT_BUFFER) {
+            break;
+        }
+
+        dataStart -= asm_misc_GetPrevTokSize(dataStart);
     }
 
     return isString;
@@ -172,10 +175,11 @@ static bool ui_CheckIsString(char *dataStart) {
 
 // Print a line
 static char *ui_PrintLine(char *data, uint8_t *row, unsigned int line) {
+    bool isString = ui_CheckIsString(data);
     fontlib_SetCursorPosition(0, 2 + *row * 16);
+    fontlib_SetForegroundColor(TEXT_DEFAULT);
 
     if ((*(data - 1) == OS_TOK_NEWLINE) || (!(studioContext.lineStart) && *row == 0)) {
-        fontlib_SetForegroundColor(TEXT_DEFAULT);
         fontlib_DrawInt(line, 4);
         fontlib_DrawString(": ");
     } else {
@@ -185,6 +189,18 @@ static char *ui_PrintLine(char *data, uint8_t *row, unsigned int line) {
     while (*data != OS_TOK_NEWLINE && data < studioContext.eofPtr) {
         uint8_t tokLength = asm_misc_TokToString(data);
         uint8_t i = (data == studioContext.pagePtr) ? studioContext.charOfs : 0;
+
+        if (*data == OS_TOK_STO) {
+            isString = false;
+        }
+
+        if (studioPreferences.highlighting) {
+            if (isString || *data == OS_TOK_DOUBLE_QUOTE) {
+                fontlib_SetForegroundColor(TEXT_STRING);
+            } else {
+                fontlib_SetForegroundColor(TEXT_DEFAULT);
+            }
+        }
 
         for (; i < tokLength; i++) {
             if (fontlib_GetCursorX() > 302) {
@@ -200,6 +216,10 @@ static char *ui_PrintLine(char *data, uint8_t *row, unsigned int line) {
         }
 
         data += asm_misc_GetTokSize(data);
+
+        if (*data == OS_TOK_DOUBLE_QUOTE) {
+            isString = !isString;
+        }
     }
 
     return data + 1;

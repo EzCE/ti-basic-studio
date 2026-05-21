@@ -23,9 +23,9 @@ extern "C" {
 /**
  * @brief Displays an error message based on the specified error code.
  * 
- * @param error Error message info to display.
+ * @param err Error code to display.
  */
-void menu_Error(struct error_t error);
+void menu_Error(uint8_t err);
 
 /**
  * @brief Displays a warning message based on the specified warning code.

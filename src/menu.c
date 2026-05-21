@@ -17,7 +17,7 @@
 #include <fontlibc.h>
 #include <graphx.h>
 
-void menu_Error(struct error_t error) {
+void menu_Error(uint8_t err) {
     asm_spi_BeginFrame();
     gfx_SetColor(OUTLINE);
     gfx_FillRectangle_NoClip(81, 94, 148, 34);
@@ -25,26 +25,15 @@ void menu_Error(struct error_t error) {
     gfx_FillRectangle_NoClip(83, 110, 144, 16);
     fontlib_SetForegroundColor(TEXT_DEFAULT);
 
-    if (error.code) {
-        if (error.line) {
-            fontlib_SetCursorPosition(96, 96);
-        } else {
-            fontlib_SetCursorPosition(137, 96);
-        }
-
+    if (err) {
+        fontlib_SetCursorPosition(137, 96);
         fontlib_DrawString("Error");
-
-        if (error.line) {
-            fontlib_DrawString(" (Line ");
-            fontlib_DrawUInt(error.line, 4);
-            fontlib_DrawGlyph(')');
-        }
     } else {
         fontlib_SetCursorPosition(130, 96);
         fontlib_DrawString("Success");
     }
 
-    switch (error.code) {
+    switch (err) {
         case ERROR_SUCCESS:
             fontlib_SetCursorPosition(90, 112);
             fontlib_DrawString("Operation complete.");
@@ -57,25 +46,9 @@ void menu_Error(struct error_t error) {
             fontlib_SetCursorPosition(93, 112);
             fontlib_DrawString("Not enough memory.");
             break;
-        case ERROR_INVAL_TOK:
-            fontlib_SetCursorPosition(86, 112);
-            fontlib_DrawString("Invalid instruction.");
-            break;
-        case ERROR_INVAL_SYMBOL:
-            fontlib_SetCursorPosition(103, 112);
-            fontlib_DrawString("Invalid symbol.");
-            break;
-        case ERROR_MAX_SYMBOLS:
-            fontlib_SetCursorPosition(96, 112);
-            fontlib_DrawString("Too many symbols.");
-            break;
-        case ERROR_TOO_LARGE:
-            fontlib_SetCursorPosition(96, 112);
-            fontlib_DrawString("Output too large.");
-            break;
-        case ERROR_RANGE:
+        case ERROR_INVAL_NAME:
             fontlib_SetCursorPosition(111, 112);
-            fontlib_DrawString("Out of range.");
+            fontlib_DrawString("Invalid name.");
             break;
         default:
             break;

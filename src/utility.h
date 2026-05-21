@@ -41,24 +41,6 @@ void util_WritePrefs(void);
 void util_GetFiles(unsigned int *fileCount);
 
 /**
- * @brief Returns a pointer to the end of a token.
- * 
- * @param string String to search.
- * @param eofPtr End of the currently opened file.
- * @param parser Whether or not the parser is active.
- * @return char* Pointer to the end of the token.
- */
-char *util_GetStringEnd(char *string, char *eofPtr, bool parser);
-
-/**
- * @brief Returns a pointer to the start of a token.
- * 
- * @param string String to search.
- * @return char* Pointer to the start of the token.
- */
-char *util_GetStringStart(char *string);
-
-/**
  * @brief Displays a box asking for an input.
  * 
  * @param x X coordinate to begin drawing input box at.

@@ -110,11 +110,7 @@ extern "C" {
 #define ERROR_SUCCESS       0       /* The action was completed succesfully. */
 #define ERROR_UNKNOWN       1       /* The action failed for an unknown reason. (Not sure if this will be used?) */
 #define ERROR_NO_MEM        2       /* There is not enough memory to perform the requested action. */
-#define ERROR_INVAL_TOK     3       /* A token was invalid. */
-#define ERROR_INVAL_SYMBOL  4       /* A symbol / expression was invalid. */
-#define ERROR_MAX_SYMBOLS   5       /* Symbols or labels in the assembly source overflowed the symbol table. */
-#define ERROR_TOO_LARGE     6       /* Assembly output produced was too large. */
-#define ERROR_RANGE         7       /* Argument out of range. */
+#define ERROR_INVAL_NAME    3       /* The file name provided was invalid. */
 
 /**
  * Warning codes used in the editor and assembler.
@@ -207,11 +203,6 @@ struct menu_t {
 struct opcode_t {
     uint8_t size;
     void *data;
-};
-
-struct error_t {
-    uint16_t line;
-    uint8_t code;
 };
 
 extern struct preferences_t studioPreferences;
