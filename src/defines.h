@@ -45,14 +45,13 @@ extern "C" {
 #define OUTLINE             1       /* Outlines of dialog boxes, buttons, etc. */
 #define CURSOR              2       /* Cursor color, also used for pressed buttons. */
 #define TEXT_DEFAULT        3       /* Default text color. */
-#define TEXT_LABEL          4       /* Text color for labels. */
-#define TEXT_INSTRUCTION    5       /* Text color for instructions. */
-#define TEXT_REGISTER       6       /* Text color for registers. */
+#define TEXT_LABEL          4       /* Text color for labels, prgmNAME, catalog functions. */
+#define TEXT_CONTROL        5       /* Text color for control, some operators. */
+#define TEXT_CONSTANT       6       /* Text color for constants. */
 #define TEXT_NUMBER         7       /* Text color for numbers. */
 #define TEXT_PARENTHESIS    8       /* Text color for parenthesis. */
 #define TEXT_STRING         9       /* Text color for strings. */
-#define TEXT_COMMENT        10      /* Text color for comments. */
-#define TEXT_MODIFIER       11      /* Text color for suffixes. */
+#define TEXT_VARIABLE       10      /* Text color for variables. */
 
 /**
  * Number types, used by the highlighting code.

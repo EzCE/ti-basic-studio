@@ -175,7 +175,7 @@ static bool ui_CheckIsString(char *dataStart) {
 
 // Print a line
 static char *ui_PrintLine(char *data, uint8_t *row, unsigned int line) {
-    bool isString = ui_CheckIsString(data);
+    bool isString = ui_CheckIsString(data); // TODO handle custom lists, program names similarly
     fontlib_SetCursorPosition(0, 2 + *row * 16);
     fontlib_SetForegroundColor(TEXT_DEFAULT);
 
@@ -198,7 +198,7 @@ static char *ui_PrintLine(char *data, uint8_t *row, unsigned int line) {
             if (isString || *data == OS_TOK_DOUBLE_QUOTE) {
                 fontlib_SetForegroundColor(TEXT_STRING);
             } else {
-                fontlib_SetForegroundColor(TEXT_DEFAULT);
+                fontlib_SetForegroundColor(util_GetTokColor(data));
             }
         }
 

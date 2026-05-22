@@ -77,6 +77,14 @@ bool util_OpenFile(char *fileName);
  */
 uint8_t util_GetKeyMap(uint8_t *inputMode);
 
+/**
+ * @brief Get the appropriate highlighting color for a token.
+ * 
+ * @param tok Pointer to first byte of token.
+ * @return uint8_t Highlight color.
+ */
+uint8_t util_GetTokColor(uint8_t *tok);
+
 #ifdef __cplusplus
 }
 #endif

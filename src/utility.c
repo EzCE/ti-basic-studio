@@ -252,3 +252,72 @@ uint8_t util_GetKeyMap(uint8_t *inputMode) {
 
     return keyMap;
 }
+
+uint8_t util_GetTokColor(uint8_t *tok) {
+    if ((*tok >= OS_TOK_IF && *tok <= OS_TOK_DS_LESS_THAN) ||
+        (*tok == OS_TOK_OR || *tok == OS_TOK_XOR || *tok == OS_TOK_AND || *tok == OS_TOK_NOT)) {
+
+        return TEXT_CONTROL;
+    }
+
+    if (*tok >= OS_TOK_0 && *tok <= OS_TOK_EXP_10) {
+        return TEXT_NUMBER;
+    }
+
+    if ((*tok >= OS_TOK_A && *tok <= OS_TOK_THETA) ||
+        *tok == OS_TOK_ANS ||
+        (*tok >= OS_TOK_MATRIX && *tok <= OS_TOK_EQU) ||
+        (*tok == OS_TOK_PIC && *tok <= OS_TOK_SYS) ||
+        *tok == OS_TOK_STR) {
+
+        return TEXT_VARIABLE;
+    }
+
+    if ((*tok == OS_TOK_PI) ||
+        (*tok >= OS_TOK_RADIAN && *tok <= OS_TOK_FLOAT) ||
+        (*tok >= OS_TOK_FUNC && *tok <= OS_TOK_SEQM) ||
+        (*tok >= OS_TOK_HISTOGRAM && *tok <= OS_TOK_HISTOGRAM)) {
+
+        return TEXT_CONSTANT;
+    }
+
+    if (*tok == OS_TOK_GRAPH) {
+        return TEXT_LABEL;
+    }
+
+    if (*tok == OS_TOK_2BYTE) {
+        tok++;
+
+        if (*tok == OS_TOK_GRAPH_STYLE ||
+            *tok == OS_TOK_DELVAR ||
+            *tok == OS_TOK_WAIT) {
+
+            return TEXT_CONTROL;
+        }
+
+        if (*tok >= OS_TOK_LEFT && *tok <= OS_TOK_RIGHT) {
+            return TEXT_CONSTANT;
+        }
+
+        return TEXT_LABEL;
+    }
+
+    if (*tok == OS_TOK_2BYTE_EXT) {
+        tok++;
+
+        if (*tok == OS_TOK_OPEN_LIB ||
+            *tok == OS_TOK_EXEC_LIB ||
+            *tok == OS_TOK_GRAPH_COLOR) {
+
+            return TEXT_CONTROL;
+        }
+
+        if (*tok >= OS_TOK_MATHPRINT && *tok <= OS_TOK_DARKGREY) {
+            return TEXT_CONSTANT;
+        }
+
+        return TEXT_LABEL;
+    }
+
+    return TEXT_DEFAULT;
+}
