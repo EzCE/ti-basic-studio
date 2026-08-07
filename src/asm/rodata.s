@@ -1,6 +1,6 @@
 ;--------------------------------------
 ;
-; TI-BASIC Studio Source Code - rodata.asm
+; TI-BASIC Studio Source Code - rodata.s
 ; By RoccoLox Programs and TIny_Hacker
 ; Copyright 2022 - 2026
 ; License: GPL-3.0
@@ -16,6 +16,17 @@
     .global _rodata_characters
     .global _rodata_sizeOfCharsLUT
 
+    .extern menuStatPlot
+    .extern menuTableSetu
+    .extern menuFormat
+    .extern menuList
+    .extern menuTest
+    .extern menuAngle
+    .extern menuDraw
+    .extern menuDistr
+    .extern menuMatrix
+    .extern menuMem
+
 _rodata_characters:
     ; default
     .d24 ti.tEnter                  ; enter
@@ -26,7 +37,7 @@ _rodata_characters:
     .d24 ti.tPower                  ; ^
     .d24 0                          ; clear
     .d24 0                          ; undef
-    
+
     .d24 ti.tChs                    ; (-)
     .d24 ti.t3                      ; 3
     .d24 ti.t6                      ; 6
@@ -71,7 +82,7 @@ _rodata_characters:
 
     ; 2nd
     .d24 0                          ; entry
-    .d24 0                          ; mem
+    .d24 menuMem                    ; mem
     .d24 ti.tRBrack                 ; ]
     .d24 ti.tLBrack                 ; [
     .db ti.t2ByteTok, ti.tConste, 0 ; e
@@ -85,7 +96,7 @@ _rodata_characters:
     .db ti.tVarequ, ti.twn, 0       ; w
     .d24 ti.tRBrace                 ; }
     .d24 ti.tATan                   ; tan⁻¹
-    .d24 0                          ; distr
+    .d24 menuDistr                  ; distr
     .d24 0                          ; undef
 
     .d24 ti.tii                     ; i
@@ -94,8 +105,8 @@ _rodata_characters:
     .db ti.tVarequ, ti.tvn, 0       ; v
     .d24 ti.tLBrace                 ; {
     .d24 ti.tACos                   ; cos⁻¹
-    .d24 0                          ; draw
-    .d24 0                          ; list
+    .d24 menuDraw                   ; draw
+    .d24 menuList                   ; list
 
     .d24 0                          ; catalog
     .db ti.tVarLst, ti.tL1, 0       ; L1
@@ -103,7 +114,7 @@ _rodata_characters:
     .db ti.tVarequ, ti.tun, 0       ; u
     .d24 ti.tee                     ; EE
     .d24 ti.tASin                   ; sin⁻¹
-    .d24 0                          ; angle
+    .d24 menuAngle                  ; angle
     .d24 0                          ; link
 
     .d24 0                          ; undef
@@ -111,8 +122,8 @@ _rodata_characters:
     .d24 ti.tExp                    ; e^x
     .d24 ti.tALog                   ; log
     .d24 ti.tSqrt                   ; √
-    .d24 0                          ; matrix
-    .d24 0                          ; test
+    .d24 menuMatrix                 ; matrix
+    .d24 menuTest                   ; test
     .d24 0                          ; A-lock
     .d24 0                          ; 2nd
 

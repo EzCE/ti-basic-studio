@@ -281,7 +281,18 @@ uint8_t util_GetTokColor(uint8_t *tok) {
         return TEXT_CONSTANT;
     }
 
-    if (*tok == OS_TOK_GRAPH) {
+    if ((*tok == OS_TOK_GRAPH) ||
+        (*tok >= OS_TOK_TO_DMS && *tok <= OS_TOK_TO_FRAC) ||
+        (*tok >= OS_TOK_ROUND && *tok <= OS_TOK_FMAX) ||
+        (*tok == OS_TOK_CUBIC_REG) ||
+        (*tok == OS_TOK_QUART_REG) ||
+        (*tok >= OS_TOK_TRACE && *tok <= OS_TOK_GETKEY) ||
+        (*tok >= OS_TOK_INT && *tok <= OS_TOK_INV_TANH && *tok != OS_TOK_2BYTE) ||
+        (*tok >= OS_TOK_INPUT && *tok <= OS_TOK_PLOTS_OFF) ||
+        (*tok >= OS_TOK_PLOT_1 && *tok <= OS_TOK_PLOT_3) ||
+        (*tok >= OS_TOK_POWER && *tok <= OS_TOK_CLR_TABLE) ||
+        (*tok == OS_TOK_LIN_REG_AX_B)) {
+
         return TEXT_LABEL;
     }
 

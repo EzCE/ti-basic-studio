@@ -1,6 +1,6 @@
 ;--------------------------------------
 ;
-; TI-BASIC Studio Source Code - files.asm
+; TI-BASIC Studio Source Code - files.s
 ; By RoccoLox Programs and TIny_Hacker
 ; Copyright 2022 - 2026
 ; License: GPL-3.0

@@ -5731,7 +5731,7 @@
 .equ ti.tRecip, ti.tPOST1 + 2 ;0Ch Linverse
 .equ ti.tSqr, ti.tPOST1 + 3 ;0Dh Lsquare
 .equ ti.tTrnspos, ti.tPOST1 + 4 ;0Eh Ltranspose
-.equ ti.tCube, ti.tPOST1 + 5 ;0Fh ' xor 3'
+.equ ti.tCube, ti.tPOST1 + 5 ;0Fh '^3'
 ;
 .equ ti.tLParen, 0x10 ;10h '('
 .equ ti.tRParen, 0x11 ;11h ')'
