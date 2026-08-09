@@ -191,6 +191,110 @@ void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *men
     while (kb_AnyKey());
 }
 
+static void menu_TokensRedraw(void *menu, uint8_t submenu, uint8_t start, uint8_t selected) {
+    unsigned int x = 49;
+    uint8_t y = 24;
+    unsigned int width = 213;
+    uint8_t height = 176;
+    uint8_t total = ((uint8_t *)(menu + 1))[submenu];
+
+    gfx_SetColor(OUTLINE);
+    gfx_FillRectangle_NoClip(x, y, width, height);
+
+    gfx_SetColor(BACKGROUND);
+    gfx_FillRectangle_NoClip(x + 2, y + 20, width - 14, height - 22);
+    // submenu bg
+
+    gfx_SetColor(OUTLINE);
+    gfx_FillRectangle_NoClip(x + 3, y + 21 + (17 * (selected - start)), width - 16, 16);
+    // submenu highlight
+
+    ui_DrawScrollbar(x + width - 10, y + 20, 154, total, start, 9);
+}
+
+uint8_t *menu_TokensOpen(void *menu) {
+    bool keyPressed = false;
+    clock_t clockOffset = clock();
+
+    uint8_t submenu = 0;
+    uint8_t start = 0;
+    uint8_t selected = 0;
+    uint8_t submenus = *(uint8_t *)menu;
+
+    asm_spi_BeginFrame();
+    ui_DrawUIMain(0);
+    menu_TokensRedraw(menu, submenu, start, selected);
+    asm_spi_EndFrame();
+    while (kb_AnyKey());
+
+    while (!kb_IsDown(kb_KeyClear)) {
+        kb_Scan();
+
+        if (!kb_AnyKey()) {
+            keyPressed = false;
+            clockOffset = clock();
+        }
+
+        if (kb_Data[7] && (!keyPressed || clock() - clockOffset > CLOCKS_PER_SEC / 16)) {
+            if (kb_IsDown(kb_KeyLeft) || kb_IsDown(kb_KeyRight)) {
+                selected = 0;
+                start = 0;
+
+                if (kb_IsDown(kb_KeyLeft)) {
+                    if (submenu == 0) {
+                        submenu = submenus - 1;
+                    } else {
+                        submenu -= 1;
+                    }
+                } else {
+                    if (submenu == submenus - 1) {
+                        submenu = 0;
+                    } else {
+                        submenu += 1;
+                    }
+                }
+            }
+
+            if (kb_IsDown(kb_KeyUp)) {
+                if (selected == 0) { // Loop the cursor
+                    selected = ((uint8_t *)(menu + 1))[submenu] - 1;
+                    start = (selected - 8 < 0) ? 0 : selected - 8;
+                } else {
+                    selected -= 1;
+
+                    if (selected < start) {
+                        start -= 1;
+                    }
+                }
+            } else if (kb_IsDown(kb_KeyDown)) {
+                if (selected == ((uint8_t *)(menu + 1))[submenu] - 1) { // Loop the cursor
+                    selected = 0;
+                    start = 0;
+                } else {
+                    selected += 1;
+
+                    if (selected == start + 9) {
+                        start += 1;
+                    }
+                }
+            }
+
+            asm_spi_BeginFrame();
+            menu_TokensRedraw(menu, submenu, start, selected);
+            asm_spi_EndFrame();
+
+            util_WaitBeforeKeypress(&clockOffset, &keyPressed);
+        } else if (kb_IsDown(kb_Key2nd) || kb_IsDown(kb_KeyEnter)) {
+            // Return selected token
+            return NULL;
+        }
+    }
+
+    while (kb_AnyKey());
+
+    return NULL;
+}
+
 /*
 void menu_CharsRedraw(uint8_t selected, const char *chars) {
     gfx_SetColor(OUTLINE);

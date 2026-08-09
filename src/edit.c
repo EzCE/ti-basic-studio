@@ -318,7 +318,14 @@ void edit_OpenEditor(void) {
                     input = asm_misc_GetTokFromKey(util_GetKeyMap(&studioContext.inputMode));
                 }
 
-                redraw = edit_InsertTok(input, asm_misc_GetTokSize(input)); // TODO handle menus
+                if (*(input + 2)) {
+                    input = menu_TokensOpen(*(void **)input);
+                    redraw = true;
+                }
+
+                if (input != NULL){
+                    redraw = edit_InsertTok(input, asm_misc_GetTokSize(input)); // TODO handle menus
+                }
             }
 
             edit_FixPageScroll();

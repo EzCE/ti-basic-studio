@@ -16,6 +16,10 @@
     .global _rodata_characters
     .global _rodata_sizeOfCharsLUT
 
+    .extern menuZoom
+    .extern menuMode
+    .extern menuStat
+    .extern menuMath
     .extern menuStatPlot
     .extern menuTableSetu
     .extern menuFormat
@@ -54,7 +58,7 @@ _rodata_characters:
     .d24 ti.tLParen                 ; (
     .d24 ti.tCos                    ; cos
     .d24 0                          ; prgm
-    .d24 0                          ; stat
+    .d24 menuStat                   ; stat
 
     .d24 ti.t0                      ; 0
     .d24 ti.t1                      ; 1
@@ -75,7 +79,7 @@ _rodata_characters:
     .d24 0                          ; alpha
     .d24 0                          ; 2nd
 
-    .d24 0                          ; mode
+    .d24 menuMode                   ; mode
     .d24 0                          ; del
 
     .set _rodata_sizeOfCharsLUT, . - _rodata_characters

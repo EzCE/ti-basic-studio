@@ -24,7 +24,7 @@ extern "C" {
  * @param data Pointer to read token from.
  * @return uint8_t Size of the token pointed to, in bytes.
  */
-uint8_t asm_misc_GetTokSize(char *tok);
+uint8_t asm_misc_GetTokSize(uint8_t *tok);
 
 /**
  * @brief Returns the size of a prior token.
@@ -32,7 +32,7 @@ uint8_t asm_misc_GetTokSize(char *tok);
  * @param data Pointer to second token.
  * @return uint8_t Size of the token prior to the second, in bytes.
  */
-uint8_t asm_misc_GetPrevTokSize(char *tok);
+uint8_t asm_misc_GetPrevTokSize(uint8_t *tok);
 
 /**
  * @brief Gets a TI ASCII string from a token and stores it to os_OP3.
@@ -40,7 +40,7 @@ uint8_t asm_misc_GetPrevTokSize(char *tok);
  * @param tok Pointer to token to convert.
  * @return uint8_t Length of token string result.
  */
-uint8_t asm_misc_TokToString(char *tok);
+uint8_t asm_misc_TokToString(uint8_t *tok);
 
 /**
  * @brief Converts a string such as "123" to an integer value.

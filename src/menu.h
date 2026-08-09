@@ -83,6 +83,14 @@ void goto_Open(void);
  */
 void settings_Open(void);
 
+/**
+ * @brief Opens a token menu.
+ * 
+ * @param menu Pointer to data for menu being opened.
+ * @return Pointer to token selected, or NULL if no token was chosen.
+ */
+uint8_t *menu_TokensOpen(void *menu);
+
 #ifdef __cplusplus
 }
 #endif

@@ -15,6 +15,10 @@
 
     .global _rodata_menuDataStart
 
+    .global menuZoom
+    .global menuMode
+    .global menuStat
+    .global menuMath
     .global menuStatPlot
     .global menuTableSetup
     .global menuFormat
