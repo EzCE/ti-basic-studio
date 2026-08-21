@@ -85,6 +85,15 @@ uint8_t util_GetKeyMap(uint8_t *inputMode);
  */
 uint8_t util_GetTokColor(uint8_t *tok);
 
+/**
+ * @brief Seek a specified number of tokens within a buffer.
+ * 
+ * @param t Pointer to start of buffer.
+ * @param seek Number of tokens to seek.
+ * @return uint8_t* Pointer to buffer + seek number of tokens.
+ */
+uint8_t *util_SeekTok(uint8_t *t, uint8_t seek);
+
 #ifdef __cplusplus
 }
 #endif

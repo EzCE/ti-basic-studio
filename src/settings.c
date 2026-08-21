@@ -71,7 +71,7 @@ static bool settings_ThemeCallback(struct menu_t *menu) {
 
 static bool settings_HighlightCallback(struct menu_t *menu) {
     if (kb_IsDown(kb_KeyEnter) || kb_IsDown(kb_Key2nd)) {
-        studioPreferences.highlighting = menu->option;
+        studioPreferences.highlighting = !menu->option;
     }
 
     return !kb_IsDown(kb_KeyRight);

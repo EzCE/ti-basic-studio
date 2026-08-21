@@ -332,3 +332,11 @@ uint8_t util_GetTokColor(uint8_t *tok) {
 
     return TEXT_DEFAULT;
 }
+
+uint8_t *util_SeekTok(uint8_t *t, uint8_t seek) {
+    for (; seek; seek--) {
+        t += asm_misc_GetTokSize(t);
+    }
+
+    return t;
+}

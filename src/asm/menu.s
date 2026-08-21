@@ -82,8 +82,8 @@ menuMode:
     .db ti.tSeqG
     .db ti.tGFormat, 0x06 ; Thick
     .db ti.tGFormat, 0x07 ; Dot-Thick
-    .db ti.tGFormat, ti.tThin
-    .db ti.tGFormat, 0x75 ; Dot-Thin
+    .db ti.tExtTok, ti.tThin
+    .db ti.tExtTok, 0x75 ; Dot-Thin
     .db ti.tGFormat, ti.tSeq
     .db ti.tGFormat, ti.tSimulG
     .db ti.t2ByteTok, ti.tRealM
@@ -191,9 +191,9 @@ menuMath:
     .db ti.tInt
     .db ti.tMin
     .db ti.tMax
-    .db ti.tLCM
-    .db ti.tGCD
-    .db ti.tRemainder
+    .db ti.t2ByteTok, ti.tLCM
+    .db ti.t2ByteTok, ti.tGCD
+    .db ti.tExtTok, ti.tRemainder
     .db ti.tExtTok, ti.tSwapImProper
     .db ti.tExtTok, ti.tSwapFracDec
     .db ti.tExtTok, 0x3A ; Un/d
@@ -311,6 +311,7 @@ menuList:
     .db ti.tAug
     .db ti.t2ByteTok, ti.tLstToMat
     .db ti.t2ByteTok, ti.tMatToLst
+    .db ti.tListName
     ; MATH items
     .db ti.tMin
     .db ti.tMax
@@ -415,7 +416,7 @@ menuDistr:
     .db ti.tExtTok, ti.tInvBinom
     .db ti.t2ByteTok, ti.tPOIPDF
     .db ti.t2ByteTok, ti.tPOICDF
-    .db ti.t2ByteTok, ti.tGEOCDF
+    .db ti.t2ByteTok, ti.tGEOPDF
     .db ti.t2ByteTok, ti.tGEOCDF
     ; DRAW items
     .db ti.t2ByteTok, ti.tShadeNorm

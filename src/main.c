@@ -43,6 +43,7 @@ int main(void) {
     fontlib_SetFont(fontCherryTI, 0);
     fontlib_SetForegroundColor(TEXT_DEFAULT);
     fontlib_SetNewlineOptions(1);
+    fontlib_SetFirstPrintableCodePoint(1);
     fontlib_SetNewlineCode(0xD6);
     fontlib_SetTransparency(true);
 

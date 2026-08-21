@@ -236,7 +236,20 @@ void edit_OpenEditor(void) {
 
             asm_spi_BeginFrame();
 
-            if (kb_IsDown(kb_KeyClear)) {
+            if (!keyPressed) {
+                input = asm_misc_GetTokFromKey(util_GetKeyMap(&studioContext.inputMode));
+            }
+
+            if (studioContext.fileSize < MAX_FILE_SIZE && !redraw && *(unsigned int *)input) {
+                if (*(input + 2)) {
+                    input = menu_TokensOpen(*(void **)input);
+                    redraw = true;
+                }
+
+                if (input != NULL){
+                    redraw = edit_InsertTok(input, asm_misc_GetTokSize(input));
+                }
+            } else if (kb_IsDown(kb_KeyClear)) {
                 if (!studioContext.fileIsSaved) {
                     if (menu_Warning(WARNING_UNSAVED)) {
                         studioContext.fileIsOpen = false;
@@ -249,7 +262,7 @@ void edit_OpenEditor(void) {
                 } else {
                     studioContext.fileIsOpen = false;
                 }
-            } if (kb_IsDown(kb_KeyYequ)) {
+            } else if (kb_IsDown(kb_KeyYequ)) {
                 file_Open();
                 edit_RedrawEditor();
                 while (kb_AnyKey());
@@ -269,6 +282,12 @@ void edit_OpenEditor(void) {
                 settings_Open();
                 edit_RedrawEditor();
                 while (kb_AnyKey());
+            } else if (kb_IsDown(kb_KeyMode)) {
+                if (studioContext.cursorPtr != EDIT_BUFFER) {
+                    redraw = true;
+                    edit_CursorLeft();
+                    edit_Delete();
+                }
             } else if (kb_IsDown(kb_KeyUp)) {
                 ui_DrawCursor(cursorActive, true); // Erase old cursor
                 edit_CursorUp();
@@ -281,12 +300,6 @@ void edit_OpenEditor(void) {
             } else if (kb_IsDown(kb_KeyRight)) {
                 ui_DrawCursor(cursorActive, true);
                 edit_CursorRight();
-            } else if (kb_IsDown(kb_KeyMode)) {
-                if (studioContext.cursorPtr != EDIT_BUFFER) {
-                    redraw = true;
-                    edit_CursorLeft();
-                    edit_Delete();
-                }
             } else if (kb_IsDown(kb_KeyDel)) {
                 if (studioContext.cursorPtr != studioContext.eofPtr) {
                     redraw = true;
@@ -313,19 +326,6 @@ void edit_OpenEditor(void) {
 
                 ui_DrawInputModeGlyph(studioContext.inputMode);
                 while (kb_AnyKey());
-            } else if (studioContext.fileSize < MAX_FILE_SIZE && !redraw) {
-                if (!keyPressed) {
-                    input = asm_misc_GetTokFromKey(util_GetKeyMap(&studioContext.inputMode));
-                }
-
-                if (*(input + 2)) {
-                    input = menu_TokensOpen(*(void **)input);
-                    redraw = true;
-                }
-
-                if (input != NULL){
-                    redraw = edit_InsertTok(input, asm_misc_GetTokSize(input)); // TODO handle menus
-                }
             }
 
             edit_FixPageScroll();

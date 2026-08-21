@@ -12,10 +12,12 @@
 #include "menu.h"
 #include "utility.h"
 #include "ui.h"
+#include "asm/misc.h"
 #include "asm/spi.h"
 
 #include <fontlibc.h>
 #include <graphx.h>
+#include <string.h>
 
 void menu_Error(uint8_t err) {
     asm_spi_BeginFrame();
@@ -191,7 +193,7 @@ void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *men
     while (kb_AnyKey());
 }
 
-static void menu_TokensRedraw(void *menu, uint8_t submenu, uint8_t start, uint8_t selected) {
+static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint8_t start, uint8_t selected) {
     unsigned int x = 49;
     uint8_t y = 24;
     unsigned int width = 213;
@@ -210,6 +212,28 @@ static void menu_TokensRedraw(void *menu, uint8_t submenu, uint8_t start, uint8_
     // submenu highlight
 
     ui_DrawScrollbar(x + width - 10, y + 20, 154, total, start, 9);
+
+    uint8_t textY = y + 23;
+    menudat = util_SeekTok(menudat, start);
+
+    for (uint8_t i = start; i < start + 9 && i < total; i++) {
+        fontlib_SetCursorPosition(x + 6, textY);
+
+        if (i < 9) {
+            fontlib_DrawGlyph('1' + i);
+        } else if (i == 9) {
+            fontlib_DrawGlyph('0');
+        } else {
+            fontlib_DrawGlyph('A' + (i - 10));
+        }
+
+        fontlib_DrawString(": ");
+
+        asm_misc_TokToString(menudat);
+        fontlib_DrawString((char *)os_OP3);
+        menudat += asm_misc_GetTokSize(menudat);
+        textY += 17;
+    }
 }
 
 uint8_t *menu_TokensOpen(void *menu) {
@@ -220,10 +244,22 @@ uint8_t *menu_TokensOpen(void *menu) {
     uint8_t start = 0;
     uint8_t selected = 0;
     uint8_t submenus = *(uint8_t *)menu;
+    uint8_t *submenuData[5];
+
+    uint8_t *data = menu + 1 + submenus;
+
+    for (uint8_t i = 0; i < submenus; i++) {
+        data += strlen(data) + 1;
+    }
+
+    for (uint8_t i = 0; i < submenus; i++) {
+        submenuData[i] = data;
+        data = util_SeekTok(data, ((uint8_t *)menu + 1)[i]);
+    }
 
     asm_spi_BeginFrame();
     ui_DrawUIMain(0);
-    menu_TokensRedraw(menu, submenu, start, selected);
+    menu_TokensRedraw(menu, submenuData[submenu], submenu, start, selected);
     asm_spi_EndFrame();
     while (kb_AnyKey());
 
@@ -280,7 +316,7 @@ uint8_t *menu_TokensOpen(void *menu) {
             }
 
             asm_spi_BeginFrame();
-            menu_TokensRedraw(menu, submenu, start, selected);
+            menu_TokensRedraw(menu, submenuData[submenu], submenu, start, selected);
             asm_spi_EndFrame();
 
             util_WaitBeforeKeypress(&clockOffset, &keyPressed);

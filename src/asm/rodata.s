@@ -21,7 +21,7 @@
     .extern menuStat
     .extern menuMath
     .extern menuStatPlot
-    .extern menuTableSetu
+    .extern menuTableSetup
     .extern menuFormat
     .extern menuList
     .extern menuTest
@@ -75,11 +75,16 @@ _rodata_characters:
     .d24 ti.tLog                    ; log
     .d24 ti.tSqr                    ; x²
     .d24 ti.tRecip                  ; x⁻¹
-    .d24 0                          ; math
+    .d24 menuMath                   ; math
     .d24 0                          ; alpha
-    .d24 0                          ; 2nd
 
-    .d24 menuMode                   ; mode
+    .d24 0                          ; graph
+    .d24 0                          ; trace
+    .d24 0                          ; zoom
+    .d24 0                          ; window
+    .d24 0                          ; y=
+    .d24 0                          ; 2nd
+    .d24 0                          ; mode (backspace)
     .d24 0                          ; del
 
     .set _rodata_sizeOfCharsLUT, . - _rodata_characters
@@ -93,7 +98,7 @@ _rodata_characters:
     .d24 ti.tPi                     ; π
     .d24 0                          ; clear
     .d24 0                          ; undef
-    
+
     .d24 ti.tAns                    ; ans
     .db ti.tVarLst, ti.tL3, 0       ; L3
     .db ti.tVarLst, ti.tL6, 0       ; L6
@@ -129,8 +134,13 @@ _rodata_characters:
     .d24 menuMatrix                 ; matrix
     .d24 menuTest                   ; test
     .d24 0                          ; A-lock
-    .d24 0                          ; 2nd
 
+    .d24 0                          ; table
+    .d24 0                          ; calc
+    .d24 menuFormat                 ; format
+    .d24 menuTableSetup             ; tblset
+    .d24 menuStatPlot               ; stat plot
+    .d24 0                          ; 2nd
     .d24 0                          ; quit
     .d24 0                          ; ins
 
@@ -179,9 +189,14 @@ _rodata_characters:
     .d24 ti.tD                      ; D
     .d24 ti.tA                      ; A
     .d24 0                          ; alpha
-    .d24 0                          ; 2nd
 
-    .d24 0                          ; mode
+    .d24 0                          ; f5
+    .d24 0                          ; f4
+    .d24 menuZoom                   ; f3 (zoom)
+    .d24 0                          ; f2
+    .d24 0                          ; f1
+    .d24 0                          ; 2nd
+    .d24 menuMode                   ; mode
     .d24 0                          ; del
 
     ; lowercase
@@ -193,7 +208,7 @@ _rodata_characters:
     .db ti.t2ByteTok, ti.tLh, 0     ; h
     .d24 0                          ; undef
     .d24 0                          ; undef
-    
+
     .d24 ti.tQuest                  ; ?
     .d24 ti.tTheta                  ; θ
     .db ti.t2ByteTok, ti.tLv, 0     ; v
@@ -229,7 +244,12 @@ _rodata_characters:
     .db ti.t2ByteTok, ti.tLd, 0     ; d
     .db ti.t2ByteTok, ti.tLa, 0     ; a
     .d24 0                          ; alpha
-    .d24 0                          ; 2nd
 
-    .d24 0                          ; mode
+    .d24 0                          ; f5
+    .d24 0                          ; f4
+    .d24 menuZoom                   ; f3 (zoom)
+    .d24 0                          ; f2
+    .d24 0                          ; f1
+    .d24 0                          ; 2nd
+    .d24 menuMode                   ; mode
     .d24 0                          ; del
