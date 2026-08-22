@@ -70,12 +70,12 @@ void util_WaitBeforeKeypress(clock_t *clockOffset, bool *keyPressed);
 bool util_OpenFile(char *fileName);
 
 /**
- * @brief Get the appropriate keymap given the current input mode.
+ * @brief Get a token from a pressed key given the current input mode.
  * 
  * @param inputMode Pointer to input mode.
  * @return uint8_t Keymap.
  */
-uint8_t util_GetKeyMap(uint8_t *inputMode);
+uint8_t *util_GetTokFromKey(uint8_t *inputMode);
 
 /**
  * @brief Get the appropriate highlighting color for a token.

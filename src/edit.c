@@ -237,7 +237,7 @@ void edit_OpenEditor(void) {
             asm_spi_BeginFrame();
 
             if (!keyPressed) {
-                input = asm_misc_GetTokFromKey(util_GetKeyMap(&studioContext.inputMode));
+                input = util_GetTokFromKey(&studioContext.inputMode);
             }
 
             if (studioContext.fileSize < MAX_FILE_SIZE && !redraw && *(unsigned int *)input) {

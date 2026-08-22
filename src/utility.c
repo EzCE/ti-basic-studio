@@ -138,7 +138,7 @@ char *util_StringInputBox(unsigned int x, uint8_t y, uint8_t stringLength, uint8
                 while (kb_AnyKey());
             } else if (charCount < stringLength - 1) {
                 if (!keyPressed) {
-                    asm_misc_TokToString(asm_misc_GetTokFromKey(util_GetKeyMap(&inputMode)));
+                    asm_misc_TokToString(util_GetTokFromKey(&inputMode));
                 }
 
                 if ((os_OP3[1] == '\0') && ((os_OP3[0] >= 'A' && os_OP3[0] <= 'Z') || (os_OP3[0] >= '0' && os_OP3[0] <= '9') || os_OP3[0] == '\x5B')) {
@@ -232,25 +232,30 @@ bool util_OpenFile(char *fileName) {
     return false;
 }
 
-uint8_t util_GetKeyMap(uint8_t *inputMode) {
+uint8_t *util_GetTokFromKey(uint8_t *inputMode) {
     uint8_t keyMap = KEYPAD_DEFAULT;
 
     if (*inputMode & INPUT_2ND) {
         keyMap = KEYPAD_2ND;
-        *inputMode &= ~INPUT_2ND;
     } else if (*inputMode & INPUT_ALPHA) {
         if (*inputMode & INPUT_LOWER) {
             keyMap = KEYPAD_LOWER;
         } else {
             keyMap = KEYPAD_UPPER;
         }
+    }
 
-        if (!(*inputMode & INPUT_ALOCK)) {
+    uint8_t *input = asm_misc_GetTokFromKey(keyMap);
+
+    if (*(unsigned int *)input) {
+        if (*inputMode & INPUT_2ND) {
+            *inputMode &= ~INPUT_2ND;
+        } else if ((*inputMode & INPUT_ALPHA) && !(*inputMode & INPUT_ALOCK)) {
             *inputMode &= ~(INPUT_ALPHA | INPUT_LOWER);
         }
     }
 
-    return keyMap;
+    return input;
 }
 
 uint8_t util_GetTokColor(uint8_t *tok) {
