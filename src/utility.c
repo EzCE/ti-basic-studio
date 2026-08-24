@@ -247,7 +247,7 @@ uint8_t *util_GetTokFromKey(uint8_t *inputMode) {
 
     uint8_t *input = asm_misc_GetTokFromKey(keyMap);
 
-    if (*(unsigned int *)input) {
+    if (input != NULL && *(unsigned int *)input) {
         if (*inputMode & INPUT_2ND) {
             *inputMode &= ~INPUT_2ND;
         } else if ((*inputMode & INPUT_ALPHA) && !(*inputMode & INPUT_ALOCK)) {

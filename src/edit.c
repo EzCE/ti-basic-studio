@@ -240,7 +240,7 @@ void edit_OpenEditor(void) {
                 input = util_GetTokFromKey(&studioContext.inputMode);
             }
 
-            if (studioContext.fileSize < MAX_FILE_SIZE && !redraw && *(unsigned int *)input) {
+            if (studioContext.fileSize < MAX_FILE_SIZE && !redraw && input != NULL && *(unsigned int *)input) {
                 if (*(input + 2)) {
                     input = menu_TokensOpen(*(void **)input);
                     redraw = true;

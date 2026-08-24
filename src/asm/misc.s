@@ -165,10 +165,16 @@ _asm_misc_GetTokFromKey.return:
     ld a, c
     sub a, 9
     ld bc, 0
+    jr c, _asm_misc_GetTokFromKey.skip
     ld c, a
     add hl, bc
     add hl, bc
     add hl, bc
+    ret
+
+_asm_misc_GetTokFromKey.skip:
+    push bc
+    pop hl
     ret
 
 ;--------------------------------------

@@ -364,7 +364,7 @@ menuDraw:
     .string "DRAW"
     .string "POINTS"
     .string "STO"
-    .string "BACKGROUND"
+    .string "BG"
     ; DRAW items
     .db ti.tClDrw
     .db ti.tLine

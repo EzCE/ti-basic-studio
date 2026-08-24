@@ -194,27 +194,36 @@ void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *men
 }
 
 static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint8_t start, uint8_t selected) {
-    unsigned int x = 49;
+    unsigned int x = 38;
     uint8_t y = 24;
-    unsigned int width = 213;
+    unsigned int width = 244;
     uint8_t height = 176;
+    uint8_t submenus = *(uint8_t *)menu;
     uint8_t total = ((uint8_t *)(menu + 1))[submenu];
+    uint8_t titleWidth = (width - 4) / submenus;
 
     gfx_SetColor(OUTLINE);
     gfx_FillRectangle_NoClip(x, y, width, height);
 
     gfx_SetColor(BACKGROUND);
     gfx_FillRectangle_NoClip(x + 2, y + 20, width - 14, height - 22);
-    // submenu bg
+    gfx_FillRectangle_NoClip(x + 2, y + 2, width - 4, 16);
 
     gfx_SetColor(OUTLINE);
     gfx_FillRectangle_NoClip(x + 3, y + 21 + (17 * (selected - start)), width - 16, 16);
-    // submenu highlight
+    gfx_FillRectangle_NoClip(x + 2 + submenu * titleWidth, y + 2, titleWidth, 16);
 
     ui_DrawScrollbar(x + width - 10, y + 20, 154, total, start, 9);
 
     uint8_t textY = y + 23;
     menudat = util_SeekTok(menudat, start);
+    char *title = (char *)(menu + 1 + submenus);
+
+    for (uint8_t i = 0; i < submenus; i++) {
+        fontlib_SetCursorPosition(x + 2 + i * titleWidth + ((titleWidth - fontlib_GetStringWidth(title)) / 2), y + 4);
+        fontlib_DrawString(title);
+        title += 1 + strlen(title);
+    }
 
     for (uint8_t i = start; i < start + 9 && i < total; i++) {
         fontlib_SetCursorPosition(x + 6, textY);
