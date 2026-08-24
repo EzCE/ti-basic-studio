@@ -140,20 +140,7 @@ void ui_NoFile(void) {
     fontlib_DrawString("to get started.");
 }
 
-// Check if top line was a highlightComment, string, etc.
-static bool ui_CheckIsComment(char *dataStart) {
-    while (dataStart >= (char *)EDIT_BUFFER && *dataStart != OS_TOK_NEWLINE) {
-        if (*dataStart == ';') {
-            return true; // No need to keep searching
-        }
-
-        dataStart--;
-    }
-
-    return false;
-}
-
-static bool ui_CheckIsString(char *dataStart) {
+static bool ui_CheckIsString(uint8_t *dataStart) {
     bool isString = false;
 
     while (*dataStart != OS_TOK_NEWLINE) {
@@ -174,7 +161,7 @@ static bool ui_CheckIsString(char *dataStart) {
 }
 
 // Print a line
-static char *ui_PrintLine(char *data, uint8_t *row, unsigned int line) {
+static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
     bool isString = ui_CheckIsString(data); // TODO handle custom lists, program names similarly
     fontlib_SetCursorPosition(0, 2 + *row * 16);
     fontlib_SetForegroundColor(TEXT_DEFAULT);
@@ -262,7 +249,7 @@ void ui_UpdateText(uint8_t drawMode) {
     }
 
     unsigned int currentLine = studioContext.newlineStart + 1;
-    char *textStart = studioContext.pagePtr;
+    uint8_t *textStart = studioContext.pagePtr;
 
     for (uint8_t row = 0; row < 14; row++) {
         if (row == 13 || drawMode != UPDATE_BOTTOM) {

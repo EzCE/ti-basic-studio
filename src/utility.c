@@ -211,18 +211,15 @@ bool util_OpenFile(char *fileName) {
         studioContext.fileSize = ti_GetSize(file);
         ti_Close(file);
 
-        studioContext.pagePtr = (char *)EDIT_BUFFER;
+        studioContext.pagePtr = EDIT_BUFFER;
         studioContext.cursorPtr = studioContext.pagePtr;
-        // studioContext.rowDataStart = studioContext.pagePtr;
-        studioContext.eofPtr = (char *)EDIT_BUFFER + studioContext.fileSize;
+        studioContext.eofPtr = EDIT_BUFFER + studioContext.fileSize;
 
         studioContext.charOfs = 0;
         studioContext.lineStart = 0;
         studioContext.newlineStart = 0;
         studioContext.row = 0;
         studioContext.column = 0;
-
-        // studioContext.rowLength = asm_files_GetLineLength(studioContext.rowDataStart, studioContext.eofPtr);
 
         asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.eofPtr);
 

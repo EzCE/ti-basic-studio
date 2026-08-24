@@ -42,9 +42,9 @@ void goto_Open(void) {
     fontlib_DrawString("Goto Line:");
     asm_spi_EndFrame();
 
-    char *input = util_StringInputBox(175, 210, 5, INPUT_DEFAULT, kb_KeyZoom);
+    /* char *input = util_StringInputBox(175, 210, 5, INPUT_DEFAULT, kb_KeyZoom);
 
-    /* if (input != NULL) {
+    if (input != NULL) {
         int targetLine = asm_misc_StringToInt(input) - 1;
 
         if (targetLine >= 0 && (unsigned int)targetLine < studioContext.newlineCount) {

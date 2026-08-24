@@ -72,12 +72,6 @@ void file_Open(void);
 void goto_Open(void);
 
 /**
- * @brief Opens the special characters menu.
- * 
- */
-// char menu_Chars(void);
-
-/**
  * @brief Opens the settings menu.
  * 
  */

@@ -54,7 +54,7 @@ bool asm_files_CheckFileExists(char *name, uint8_t type);
  * @param lineCount Pointer to store word-wrapped line count to.
  * @param eofPtr Pointer to the last byte of data in the edit buffer.
  */
-void asm_files_CountLines(unsigned int *newlineCount, unsigned int *lineCount, char *eofPtr);
+void asm_files_CountLines(unsigned int *newlineCount, unsigned int *lineCount, uint8_t *eofPtr);
 
 /**
  * @brief Returns a pointer to the start of the line and decrements the row value accordingly.
@@ -63,7 +63,7 @@ void asm_files_CountLines(unsigned int *newlineCount, unsigned int *lineCount, c
  * @param row Pointer to the cursor row value.
  * @return char* Pointer to the start of the line the cursor is in.
  */
-char *asm_files_LineStart(char *cursorPtr, int8_t *row);
+uint8_t *asm_files_LineStart(uint8_t *cursorPtr, int8_t *row);
 
 /**
  * @brief Gets a pointer to the beginning of the next word-wrapped line.
@@ -72,7 +72,7 @@ char *asm_files_LineStart(char *cursorPtr, int8_t *row);
  * @param charOfs Character offset into token for the current line.
  * @return uint8_t Character offset into token for the next line.
  */
-uint8_t asm_files_NextLine(char **currentLine, uint8_t charOfs);
+uint8_t asm_files_NextLine(uint8_t **currentLine, uint8_t charOfs);
 
 /**
  * @brief Gets a pointer to the beginning of the previous word-wrapped line.
@@ -80,7 +80,7 @@ uint8_t asm_files_NextLine(char **currentLine, uint8_t charOfs);
  * @param currentLine Address of pointer to the beginning byte of the current line.
  * @return uint8_t Character offset into token for the previous line.
  */
-uint8_t asm_files_PreviousLine(char **currentLine);
+uint8_t asm_files_PreviousLine(uint8_t **currentLine);
 
 /**
  * @brief Creates a protected program containing the data at ti.vRam.

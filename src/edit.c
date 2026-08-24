@@ -71,7 +71,7 @@ void edit_CursorLeft(void) {
         return;
     }
 
-    char *prevTok = studioContext.cursorPtr - asm_misc_GetPrevTokSize(studioContext.cursorPtr);
+    uint8_t *prevTok = studioContext.cursorPtr - asm_misc_GetPrevTokSize(studioContext.cursorPtr);
     studioContext.column -= asm_misc_TokToString(prevTok);
 
     if ((int8_t)studioContext.column >= 0) {

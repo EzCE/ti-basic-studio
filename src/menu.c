@@ -258,7 +258,7 @@ uint8_t *menu_TokensOpen(void *menu) {
     uint8_t *data = menu + 1 + submenus;
 
     for (uint8_t i = 0; i < submenus; i++) {
-        data += strlen(data) + 1;
+        data += strlen((char *)data) + 1;
     }
 
     for (uint8_t i = 0; i < submenus; i++) {
@@ -339,107 +339,3 @@ uint8_t *menu_TokensOpen(void *menu) {
 
     return NULL;
 }
-
-/*
-void menu_CharsRedraw(uint8_t selected, const char *chars) {
-    gfx_SetColor(OUTLINE);
-    gfx_FillRectangle_NoClip(165, 178, 117, 45);
-    gfx_SetColor(BACKGROUND);
-    gfx_FillRectangle_NoClip(167, 194, 113, 29);
-    fontlib_SetCursorPosition(167, 180);
-    fontlib_SetForegroundColor(TEXT_DEFAULT);
-    fontlib_DrawString("Insert Character");
-    gfx_SetColor(OUTLINE);
-
-    unsigned int drawX = 168;
-    uint8_t drawY = 195;
-
-    for (uint8_t drawing = 0; drawing < 16; drawing++) {
-        if (selected == drawing) {
-            gfx_FillRectangle_NoClip(drawX, drawY, 13, 13);
-        }
-
-        fontlib_SetCursorPosition(drawX + 3, drawY);
-        fontlib_DrawGlyph(chars[drawing]);
-
-        if (drawing == 7) {
-            drawX = 168;
-            drawY = 209;
-        } else {
-            drawX += 14;
-        }
-    }
-}
-
-char menu_Chars(void) {
-    asm_spi_BeginFrame();
-    ui_DrawUIMain(4);
-    asm_spi_EndFrame();
-
-    while (kb_AnyKey()); // Wait for key to be released
-
-    bool keyPressed = false;
-    uint8_t selected = 0;
-    static const char chars[16] = {'\'', '`', ';', '@', '$', '~', '_', '!', '|', '<', '=', '>', '%', '\\', '#', '&'};
-
-    asm_spi_BeginFrame();
-    menu_CharsRedraw(0, chars);
-    asm_spi_EndFrame();
-
-    clock_t clockOffset = clock();
-
-    while (!kb_IsDown(kb_KeyClear) && !kb_IsDown(kb_KeyTrace)) {
-        kb_Scan();
-
-        if (!kb_AnyKey()) {
-            keyPressed = false;
-            clockOffset = clock();
-        }
-
-        if (kb_Data[7] && (!keyPressed || clock() - clockOffset > CLOCKS_PER_SEC / 16)) {
-            if (kb_IsDown(kb_KeyUp) || kb_IsDown(kb_KeyDown)) {
-                if (selected > 7) {
-                    selected -= 8;
-                } else {
-                    selected += 8;
-                }
-            }
-
-            if (kb_IsDown(kb_KeyLeft)) {
-                if (selected) {
-                    selected--;
-                } else {
-                    selected = 15;
-                }
-            } else if (kb_IsDown(kb_KeyRight)) {
-                if (selected < 15) {
-                    selected++;
-                } else {
-                    selected = 0;
-                }
-            }
-
-            asm_spi_BeginFrame();
-            menu_CharsRedraw(selected, chars);
-            asm_spi_EndFrame();
-
-            util_WaitBeforeKeypress(&clockOffset, &keyPressed);
-        } else if (kb_IsDown(kb_Key2nd) || kb_IsDown(kb_KeyEnter)) {
-            while (kb_AnyKey());
-            return chars[selected];
-        }
-    }
-
-    if (!kb_IsDown(kb_KeyClear)) {
-        if (kb_IsDown(kb_KeyTrace)) { // Ensure the menu doesn't get opened again immediately
-            asm_spi_BeginFrame();
-            ui_DrawUIMain(4);
-            asm_spi_EndFrame();
-        }
-
-        while (kb_AnyKey());
-    }
-
-    return '\0';
-}
-*/
