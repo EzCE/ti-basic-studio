@@ -21,19 +21,28 @@
 
 ;--------------------------------------
 
-    section .text
+    .section .text
+
+.macro spi cmd, params:vararg
+    ld a, \cmd
+    call spi_spiCmd
+    .ifnb \params
+        .irp param, \params
+            ld a, \param
+            call spi_spiParam
+        .endr
+    .endif
+.endm
+
+;--------------------------------------
 
 _asm_spi_BeginFrame:
     ld a, (ti.mpLcdRis)
     and a, ti.lcdIntVcomp
     jr z, _asm_spi_BeginFrame
     ld (ti.mpLcdIcr), a
-    ld a, $B0
-    call spi_spiCmd
-    ld a, $01
-    call spi_spiParam ; disable framebuffer copies
-    ld a, $2C
-    call spi_spiCmd
+    spi $B0, 01 ; disable framebuffer copies
+    spi $2C
     ret
 
 _asm_spi_EndFrame:
@@ -60,10 +69,7 @@ _asm_spi_EndFrame.loop:
 _asm_spi_EndFrame.resetVcomp:
     ld a, ti.lcdIntVcomp
     ld (ti.mpLcdIcr), a
-    ld a, $B0
-    call spi_spiCmd
-    ld a, $11
-    call spi_spiParam ; enable framebuffer copies
+    spi $B0, $11 ; enable framebuffer copies
     ret
 
 _asm_spi_SetupSPI: ; set these defaults for the SPI so everything works on Python models (this seems to work instead of using boot.InitializeHardware)
