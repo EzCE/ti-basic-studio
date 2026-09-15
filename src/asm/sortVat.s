@@ -241,6 +241,5 @@ _asm_misc_SortVAT:
     .section .rodata
 
 misc_sortTypes:
-    .byte ti.ProgObj, ti.ProtProgObj, ti.AppVarObj
-
-    .set misc_sortTypes_length, . - misc_sortTypes
+    .db ti.ProgObj, ti.ProtProgObj, ti.AppVarObj
+.equ misc_sortTypes_length, . - misc_sortTypes

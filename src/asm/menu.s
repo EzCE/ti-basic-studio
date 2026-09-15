@@ -29,6 +29,7 @@
     .global menuDistr
     .global menuMatrix
     .global menuMem
+    .global menuCatalog
 
 _rodata_menuDataStart:
 
@@ -36,8 +37,8 @@ _rodata_menuDataStart:
 
 menuZoom:
     .db 2
-    .db 17
-    .db 3
+    .dw 17
+    .dw 3
     .string "ZOOM"
     .string "MEMORY"
     ; ZOOM items
@@ -65,7 +66,7 @@ menuZoom:
 
 menuMode:
     .db 1
-    .db 35
+    .dw 35
     .string "MODE"
     .db ti.tExtTok, ti.tMathPrint
     .db ti.tExtTok, ti.tClassic
@@ -111,9 +112,9 @@ menuMode:
 
 menuStat:
     .db 3
-    .db 4
-    .db 14
-    .db 18
+    .dw 4
+    .dw 14
+    .dw 18
     .string "EDIT"
     .string "CALC"
     .string "TESTS"
@@ -159,11 +160,11 @@ menuStat:
 
 menuMath:
     .db 5
-    .db 13
-    .db 14
-    .db 7
-    .db 8
-    .db 4
+    .dw 13
+    .dw 14
+    .dw 7
+    .dw 8
+    .dw 4
     .string "MATH"
     .string "NUM"
     .string "CMPLX"
@@ -225,9 +226,9 @@ menuMath:
 
 menuStatPlot:
     .db 3
-    .db 5
-    .db 6
-    .db 4
+    .dw 5
+    .dw 6
+    .dw 4
     .string "PLOTS"
     .string "TYPE"
     .string "MARK"
@@ -252,7 +253,7 @@ menuStatPlot:
 
 menuTableSetup:
     .db 1
-    .db 4
+    .dw 4
     .string "TABLE SETUP"
     ; TABLE SETUP items
     .db 0x7A ; IndpntAuto
@@ -262,7 +263,7 @@ menuTableSetup:
 
 menuFormat:
     .db 1
-    .db 18
+    .dw 18
     .string "FORMAT"
     ; FORMAT items
     .db ti.tGFormat, ti.tRectG
@@ -286,9 +287,9 @@ menuFormat:
 
 menuList:
     .db 3
-    .db 6
-    .db 12
-    .db 8
+    .dw 6
+    .dw 12
+    .dw 8
     .string "NAMES"
     .string "OPS"
     .string "MATH"
@@ -324,8 +325,8 @@ menuList:
 
 menuTest:
     .db 2
-    .db 6
-    .db 4
+    .dw 6
+    .dw 4
     .string "TEST"
     .string "LOGIC"
     ; TEST items
@@ -343,7 +344,7 @@ menuTest:
 
 menuAngle:
     .db 1
-    .db 8
+    .dw 8
     .string "ANGLE"
     ; ANGLE items
     .db ti.tFromDeg
@@ -357,10 +358,10 @@ menuAngle:
 
 menuDraw:
     .db 4
-    .db 11
-    .db 7
-    .db 4
-    .db 2
+    .dw 11
+    .dw 7
+    .dw 4
+    .dw 2
     .string "DRAW"
     .string "POINTS"
     .string "STO"
@@ -396,8 +397,8 @@ menuDraw:
 
 menuDistr:
     .db 2
-    .db 17
-    .db 4
+    .dw 17
+    .dw 4
     .string "DISTR"
     .string "DRAW"
     ; DISTR items
@@ -426,8 +427,8 @@ menuDistr:
 
 menuMatrix:
     .db 2
-    .db 10
-    .db 16
+    .dw 10
+    .dw 16
     .string "NAMES"
     .string "MATH"
     ; NAMES items
@@ -461,10 +462,405 @@ menuMatrix:
 
 menuMem:
     .db 1
-    .db 4
+    .dw 4
     .string "MEMORY"
     ; MEMORY items
     .db ti.t2ByteTok, ti.tDelLast ; Clear Entries
     .db ti.t2ByteTok, ti.tClrAllLst
     .db ti.t2ByteTok, ti.tArchive
     .db ti.t2ByteTok, ti.tUnarchive
+
+menuCatalog:
+    .db 1
+    .dw 389
+    .string "CATALOG"
+    ; CATALOG items
+    .db ti.tAbs
+    .db ti.tAnd
+    .db ti.t2ByteTok, ti.tAngle
+    .db ti.t2ByteTok, ti.tANOVA
+    .db ti.tAns
+    .db ti.t2ByteTok, ti.tArchive
+    .db ti.t2ByteTok, ti.tasm
+    .db ti.t2ByteTok, ti.tasmComp
+    .db ti.tExtTok, ti.tAsm84CePrgm
+    .db ti.tAug
+    .db ti.tExtTok, ti.tAutoAnswer
+    .db ti.tGFormat, ti.tAxisOff
+    .db ti.tGFormat, ti.tAxisOn
+    .db ti.t2ByteTok, ti.tRectM
+    .db ti.tExtTok, ti.tBackgroundOff
+    .db ti.tExtTok, ti.tBackgroundOn
+    .db ti.t2ByteTok, ti.tFinBAL
+    .db ti.t2ByteTok, ti.tBINCDF
+    .db ti.t2ByteTok, ti.tBINPDF
+    .db ti.tExtTok, ti.tBorderColor
+    .db ti.tBoxPlot
+    .db ti.tExtTok, ti.tCENTER
+    .db ti.tExtTok, ti.tCheckTmr
+    .db ti.t2ByteTok, ti.tChI ; X^2cdf(
+    .db ti.t2ByteTok, ti.tChiPDF
+    .db ti.t2ByteTok, ti.tChiTest
+    .db ti.tExtTok, ti.tChiSquaredGofTest
+    .db ti.tCircl
+    .db ti.tExtTok, ti.tClassic
+    .db ti.t2ByteTok, ti.tDelLast ; Clear Entries
+    .db ti.tExtTok, ti.tClockOff
+    .db ti.tExtTok, ti.tClockOn
+    .db ti.t2ByteTok, ti.tClrAllLst
+    .db ti.tClDrw
+    .db ti.tClLCD
+    .db ti.tClrLst
+    .db ti.tClrTbl
+    .db ti.t2ByteTok, ti.tConj
+    .db ti.tGFormat, ti.tCoordOff
+    .db ti.tGFormat, ti.tCoordOn
+    .db ti.tCos
+    .db ti.tACos
+    .db ti.tCoshH
+    .db ti.tACosH
+    .db ti.tCubicR
+    .db ti.t2ByteTok, ti.tCumSum
+    .db ti.tExtTok, ti.tDayOfWk
+    .db ti.t2ByteTok, ti.tFinDBD
+    .db ti.tExtTok, ti.tDecAnswer
+    .db ti.tToDEC
+    .db ti.tDeg
+    .db ti.t2ByteTok, ti.tDelVar
+    .db 0x7D ; DependAsk
+    .db 0x7C ; DependAuto
+    .db ti.tDet
+    .db ti.tExtTok, 0x6B ; DetectAsymOff
+    .db ti.tExtTok, 0x6A ; DetectAsymOn
+    .db ti.t2ByteTok, ti.tDiag_off
+    .db ti.t2ByteTok, ti.tDiag_on
+    .db ti.tDim
+    .db ti.tDisp
+    .db ti.tDispG
+    .db ti.tDispTab
+    .db ti.tToDMS
+    .db ti.tGFormat, 0x07 ; Dot-Thick
+    .db ti.tExtTok, 0x75 ; Dot-Thin
+    .db ti.tDrawF
+    .db ti.tDrInv
+    .db ti.tDSL
+    .db ti.t2ByteTok, ti.tConste
+    .db ti.tExp
+    .db ti.tee
+    .db ti.t2ByteTok, ti.tFinToEff
+    .db ti.tElse
+    .db ti.tEnd
+    .db ti.tEng
+    .db ti.t2ByteTok, ti.tEquToStrng
+    .db ti.tExtTok, ti.tEval
+    .db ti.tExtTok, ti.tExecLib
+    .db ti.t2ByteTok, ti.tExpr
+    .db ti.tLRExp
+    .db ti.t2ByteTok, ti.tExprOff
+    .db ti.t2ByteTok, ti.tExprOn
+    .db ti.t2ByteTok, ti.tDF
+    .db ti.tExtTok, ti.tSwapFracDec
+    .db ti.tConst ; Fill(
+    .db ti.tFix
+    .db ti.tFloat
+    .db ti.tFmax
+    .db ti.tFmin
+    .db ti.tFnInt
+    .db ti.tYOff
+    .db ti.tYOn
+    .db ti.tFor
+    .db ti.tFPart
+    .db ti.t2ByteTok, ti.tFPDF
+    .db ti.tToAbc
+    .db ti.tFullScreen
+    .db ti.tStndrd
+    .db ti.t2ByteTok, ti.tGarbagec
+    .db ti.t2ByteTok, ti.tGCD
+    .db ti.t2ByteTok, ti.tGEOCDF
+    .db ti.t2ByteTok, ti.tGEOPDF
+    .db ti.tGetMBL
+    .db ti.t2ByteTok, ti.tGetCalc
+    .db ti.tExtTok, ti.tGetDate
+    .db ti.tExtTok, ti.tGtDtFmt
+    .db ti.tExtTok, ti.tGetDtStr
+    .db ti.tExtTok, ti.tGetTime
+    .db ti.tExtTok, ti.tGetTmFmt
+    .db ti.tExtTok, ti.tGetTmStr
+    .db ti.tGetKey
+    .db ti.tGoto
+    .db ti.tExtTok, ti.tGraphColor
+    .db ti.t2ByteTok, ti.tGraphStyle
+    .db ti.tGFormat, ti.tGridOn
+    .db ti.tExtTok, 0x5A
+    .db ti.tGFormat, ti.tGridOff
+    .db ti.t2ByteTok, ti.tMGT
+    .db ti.tHist
+    .db ti.tSplitOn
+    .db ti.tHorz
+    .db ti.tii
+    .db ti.tIdent
+    .db ti.tIf
+    .db ti.t2ByteTok, ti.tImag
+    .db 0x7B ; IndpntAsk
+    .db 0x7A ; IndpntAuto
+    .db ti.tInput
+    .db ti.t2ByteTok, ti.tInStrng
+    .db ti.tInt
+    .db ti.t2ByteTok, ti.tFinINT
+    .db ti.tExtTok, ti.tInvBinom
+    .db ti.t2ByteTok, ti.tInvNorm
+    .db ti.tExtTok, ti.tInvT
+    .db ti.tIPart
+    .db ti.t2ByteTok, ti.tFinIRR
+    .db ti.tExtTok, ti.tIsClockOn
+    .db ti.tISG
+    .db ti.tListName
+    .db ti.tGFormat, ti.tLblOff
+    .db ti.tGFormat, ti.tLblOn
+    .db ti.tLbl
+    .db ti.t2ByteTok, ti.tLCM
+    .db ti.tExtTok, ti.tLEFT
+    .db ti.t2ByteTok, ti.tLength
+    .db ti.tLine
+    .db ti.tLR
+    .db ti.tLR1
+    .db ti.tExtTok, ti.tLinRegTInt
+    .db ti.t2ByteTok, ti.tLinRegTTest
+    .db ti.t2ByteTok, ti.tDeltaLst
+    .db ti.t2ByteTok, ti.tLstToMat
+    .db ti.tLn
+    .db ti.tLRLn
+    .db ti.tLog
+    .db ti.tExtTok, ti.tLogBase
+    .db ti.t2ByteTok, ti.tLogistic
+    .db ti.tExtTok, ti.tManualFit
+    .db ti.tExtTok, ti.tMathPrint
+    .db ti.t2ByteTok, ti.tMatToLst
+    .db ti.tMax
+    .db ti.tMean
+    .db ti.tMedian
+    .db ti.tMedMed
+    .db ti.tMenu
+    .db ti.tMin
+    .db ti.t2ByteTok, ti.tModBox
+    .db ti.tVarOut, ti.tRecurn
+    .db ti.tnCr
+    .db ti.tExtTok, 0x39 ; n/d
+    .db ti.tNDeriv
+    .db ti.tExtTok, ti.tSwapImProper
+    .db ti.t2ByteTok, ti.tFinToNom
+    .db ti.tNormF
+    .db ti.t2ByteTok, ti.tDNormal ; normalcdf(
+    .db ti.t2ByteTok, ti.tNormalPDF
+    .db ti.t2ByteTok, ti.tNormProb
+    .db ti.tNot
+    .db ti.tnPr
+    .db ti.t2ByteTok, ti.tFinNPV
+    .db ti.tExtTok, ti.tOpenLib
+    .db ti.tOr
+    .db ti.tOutput
+    .db ti.tParam
+    .db ti.tPause
+    .db ti.tExtTok, 0xA6 ; piecewise(
+    .db ti.tPlot1
+    .db ti.tPlot2
+    .db ti.tPlot3
+    .db ti.tPlotOff
+    .db ti.tPlotOn
+    .db ti.t2ByteTok, ti.tFinPMTbeg
+    .db ti.t2ByteTok, ti.tFinPMTend
+    .db ti.t2ByteTok, ti.tPOICDF
+    .db ti.t2ByteTok, ti.tPOIPDF
+    .db ti.tPolar
+    .db ti.t2ByteTok, ti.tToPolar
+    .db ti.tGFormat, ti.tPolarG
+    .db ti.tProg
+    .db ti.t2ByteTok, ti.tFinPRN
+    .db ti.tProd
+    .db ti.tPrompt
+    .db ti.t2ByteTok, ti.t1PropZInt
+    .db ti.t2ByteTok, ti.t2PropZInt
+    .db ti.t2ByteTok, ti.t1PropZTest
+    .db ti.t2ByteTok, ti.t2PropZTest
+    .db ti.tPtChg
+    .db ti.tPtOff
+    .db ti.tPtOn
+    .db ti.tLRPwr
+    .db ti.tPXChg
+    .db ti.tPXOff
+    .db ti.tPXOn
+    .db ti.tPxTst
+    .db ti.tPToRx
+    .db ti.tPToRy
+    .db ti.tQuad
+    .db ti.tQuartR
+    .db ti.tRad
+    .db ti.tRand
+    .db ti.t2ByteTok, ti.tRandBin
+    .db ti.t2ByteTok, ti.tRandInt
+    .db ti.tExtTok, ti.tRandIntNoRep
+    .db ti.tRandM
+    .db ti.t2ByteTok, ti.tRandNorm
+    .db ti.t2ByteTok, ti.tPolarM
+    .db ti.t2ByteTok, ti.tRealM
+    .db ti.t2ByteTok, ti.tReal
+    .db ti.tRclDB
+    .db ti.tRcPic
+    .db ti.t2ByteTok, ti.tToRect
+    .db ti.tGFormat, ti.tRectG
+    .db ti.t2ByteTok, ti.tRef
+    .db ti.tExtTok, ti.tRemainder
+    .db ti.tRepeat
+    .db ti.tReturn
+    .db ti.tExtTok, ti.tRIGHT
+    .db ti.tRound
+    .db ti.tmRow
+    .db ti.tRowPlus
+    .db ti.tmRowPlus
+    .db ti.tRowSwap
+    .db ti.t2ByteTok, ti.tRRef
+    .db ti.tRToPr
+    .db ti.tRToPo
+    .db ti.t2ByteTok, ti.t2SampFTest
+    .db ti.t2ByteTok, ti.t2SampTInt
+    .db ti.t2ByteTok, ti.t2SampTTest
+    .db ti.t2ByteTok, ti.t2SampZInt
+    .db ti.t2ByteTok, ti.t2SampZTest
+    .db ti.tScatter
+    .db ti.tSci
+    .db ti.t2ByteTok, ti.tSelect
+    .db ti.tSendMBL
+    .db ti.tSeries
+    .db ti.tSeqG
+    .db ti.tExtTok, 0x8F ; SEQ(n)
+    .db ti.tExtTok, 0x90 ; SEQ(n+1)
+    .db ti.tExtTok, 0x91 ; SEQ(n+2)
+    .db ti.tGFormat, ti.tSeq
+    .db ti.tExtTok, ti.tSetDate
+    .db ti.tExtTok, ti.tSetDtFmt
+    .db ti.tExtTok, ti.tSetTime
+    .db ti.tExtTok, ti.tSetTmFmt
+    .db ti.t2ByteTok, ti.tSetupLst
+    .db ti.tShade
+    .db ti.t2ByteTok, ti.tShadeChi
+    .db ti.t2ByteTok, ti.tShadeF
+    .db ti.t2ByteTok, ti.tShadeNorm
+    .db ti.t2ByteTok, ti.tShadeT
+    .db ti.tGFormat, ti.tSimulG
+    .db ti.tSin
+    .db ti.tASin
+    .db ti.tSinH
+    .db ti.tASinH
+    .db ti.t2ByteTok, ti.tSinReg
+    .db 0x22 ; solve(
+    .db ti.tSortA
+    .db ti.tSortD
+    .db ti.tExtTok, ti.tStartTmr
+    .db ti.tExtTok, 0x40 ; STATWIZARD OFF
+    .db ti.tExtTok, 0x3F ; STATWIZARD ON
+    .db ti.t2ByteTok, ti.tStdDev
+    .db ti.tStop
+    .db ti.tStoDB
+    .db ti.tStPic
+    .db ti.t2ByteTok, ti.tStrngToequ
+    .db ti.t2ByteTok, ti.tSubStrng
+    .db ti.tSum
+    .db ti.tExtTok, ti.tSummationSigma
+    .db ti.tTan
+    .db ti.tATan
+    .db ti.tTanLn
+    .db ti.tTanH
+    .db ti.tATanH
+    .db ti.t2ByteTok, ti.tDT ; tcdf(
+    .db ti.tText
+    .db ti.tExtTok, ti.tTextColor
+    .db ti.tThen
+    .db ti.tGFormat, 0x06 ; Thick
+    .db ti.tExtTok, ti.tThin
+    .db ti.tGFormat, 0x0F ; Time
+    .db ti.tExtTok, ti.tTimeCnv
+    .db ti.t2ByteTok, ti.tTIntVal
+    .db ti.tExtTok, ti.tToString
+    .db ti.t2ByteTok, ti.tTPDF
+    .db ti.tTrace
+    .db ti.t2ByteTok, ti.tTTest
+    .db ti.t2ByteTok, ti.tFinFFV
+    .db ti.t2ByteTok, ti.tFinFI
+    .db ti.t2ByteTok, ti.tFinFN
+    .db ti.t2ByteTok, ti.tFinFPMT
+    .db ti.t2ByteTok, ti.tFinFPV
+    .db ti.t2ByteTok, ti.tUnarchive
+    .db ti.tExtTok, 0x3A ; Un/d
+    .db ti.tGFormat, 0x10 ; uvAxes
+    .db ti.tGFormat, 0x12 ; uwAxes
+    .db ti.tOneVar
+    .db ti.tTwoVar
+    .db ti.t2ByteTok, ti.tVariance
+    .db ti.tVert
+    .db ti.tGFormat, 0x11 ; vwAxes
+    .db ti.tExtTok, ti.tWait
+    .db ti.tGFormat, 0x0E ; Web
+    .db ti.tWhile
+    .db ti.tXor
+    .db ti.txyLine
+    .db ti.tZoomBox
+    .db ti.tZoomDec
+    .db ti.tExtTok, ti.tZFracHalf
+    .db ti.tExtTok, ti.tZFracThird
+    .db ti.tExtTok, ti.tZFracFourth
+    .db ti.tExtTok, ti.tZFracFifth
+    .db ti.tExtTok, ti.tZFracEighth
+    .db ti.tExtTok, ti.tZFracTenth
+    .db ti.tZoomInt
+    .db ti.t2ByteTok, ti.tZIntVal
+    .db ti.tZoomIn
+    .db ti.tZoomOut
+    .db ti.t2ByteTok, ti.tZFit
+    .db ti.tUsrZm ; ZRcl
+    .db ti.tZoomStat
+    .db ti.tZoomSto
+    .db ti.tZoomPrev
+    .db ti.tExtTok, ti.tZQuadrant
+    .db ti.tZoomSqr
+    .db ti.tZoomStd
+    .db ti.t2ByteTok, ti.tZTest
+    .db ti.tZoomtrg
+    .db ti.tFact
+    .db ti.tFromDeg
+    .db ti.tFromRad
+    .db ti.tTrnspos
+    .db ti.tXRoot
+    .db ti.tCube
+    .db ti.tCubRt
+    .db ti.tEQ
+    .db ti.tNE
+    .db ti.tLT
+    .db ti.tGT
+    .db ti.tLE
+    .db ti.tGE
+    .db ti.tBoxIcon
+    .db ti.tCrossIcon
+    .db ti.tDotIcon
+    .db ti.tExtTok, 0x73 ; tiny dot
+    .db ti.tRecip
+    .db ti.tSqr
+    .db ti.tPower
+    .db ti.tChs
+    .db 0xC1 ; 10^(
+    .db ti.tSqrt
+    .db ti.tMul
+    .db ti.tDiv
+    .db ti.tAdd
+    .db ti.tSub
+    .db ti.tLBrace
+    .db ti.tLBrack
+    .db ti.tLParen
+    .db ti.tRBrace
+    .db ti.tRBrack
+    .db ti.tRParen
+    .db ti.tComma
+    .db ti.t2ByteTok, 0xD0 ; '
+    .db ti.tString
+    .db ti.tColon
+    .db ti.tPi
+    .db ti.tQuest

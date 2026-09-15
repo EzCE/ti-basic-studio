@@ -30,6 +30,7 @@
     .extern menuDistr
     .extern menuMatrix
     .extern menuMem
+    .extern menuCatalog
 
 _rodata_characters:
     ; default
@@ -87,7 +88,7 @@ _rodata_characters:
     .d24 0                          ; mode (backspace)
     .d24 0                          ; del
 
-    .set _rodata_sizeOfCharsLUT, . - _rodata_characters
+    .equ _rodata_sizeOfCharsLUT, . - _rodata_characters
 
     ; 2nd
     .d24 0                          ; entry
@@ -117,7 +118,7 @@ _rodata_characters:
     .d24 menuDraw                   ; draw
     .d24 menuList                   ; list
 
-    .d24 0                          ; catalog
+    .d24 menuCatalog                ; catalog
     .db ti.tVarLst, ti.tL1, 0       ; L1
     .db ti.tVarLst, ti.tL4, 0       ; L4
     .db ti.tVarequ, ti.tun, 0       ; u

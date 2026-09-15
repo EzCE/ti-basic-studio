@@ -193,13 +193,13 @@ void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *men
     while (kb_AnyKey());
 }
 
-static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint8_t start, uint8_t selected) {
+static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint16_t start, uint8_t selected) {
     unsigned int x = 38;
     uint8_t y = 24;
     unsigned int width = 244;
     uint8_t height = 176;
     uint8_t submenus = *(uint8_t *)menu;
-    uint8_t total = ((uint8_t *)(menu + 1))[submenu];
+    uint16_t total = ((uint16_t *)(menu + 1))[submenu];
     uint8_t titleWidth = (width - 4) / submenus;
 
     gfx_SetColor(OUTLINE);
@@ -217,7 +217,7 @@ static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint8_
 
     uint8_t textY = y + 23;
     menudat = util_SeekTok(menudat, start);
-    char *title = (char *)(menu + 1 + submenus);
+    char *title = (char *)(menu + 1 + (submenus * sizeof(uint16_t)));
 
     for (uint8_t i = 0; i < submenus; i++) {
         fontlib_SetCursorPosition(x + 2 + i * titleWidth + ((titleWidth - fontlib_GetStringWidth(title)) / 2), y + 4);
@@ -225,7 +225,7 @@ static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint8_
         title += 1 + strlen(title);
     }
 
-    for (uint8_t i = start; i < start + 9 && i < total; i++) {
+    for (uint16_t i = start; i < start + 9 && i < total; i++) {
         fontlib_SetCursorPosition(x + 6, textY);
 
         if (i < 9) {
@@ -250,12 +250,12 @@ uint8_t *menu_TokensOpen(void *menu) {
     clock_t clockOffset = clock();
 
     uint8_t submenu = 0;
-    uint8_t start = 0;
-    uint8_t selected = 0;
+    uint16_t start = 0;
+    uint16_t selected = 0;
     uint8_t submenus = *(uint8_t *)menu;
     uint8_t *submenuData[5];
 
-    uint8_t *data = menu + 1 + submenus;
+    uint8_t *data = menu + 1 + (submenus * sizeof(uint16_t));
 
     for (uint8_t i = 0; i < submenus; i++) {
         data += strlen((char *)data) + 1;
@@ -263,7 +263,7 @@ uint8_t *menu_TokensOpen(void *menu) {
 
     for (uint8_t i = 0; i < submenus; i++) {
         submenuData[i] = data;
-        data = util_SeekTok(data, ((uint8_t *)menu + 1)[i]);
+        data = util_SeekTok(data, ((uint16_t *)menu + 1)[i]);
     }
 
     asm_spi_BeginFrame();
@@ -302,7 +302,7 @@ uint8_t *menu_TokensOpen(void *menu) {
 
             if (kb_IsDown(kb_KeyUp)) {
                 if (selected == 0) { // Loop the cursor
-                    selected = ((uint8_t *)(menu + 1))[submenu] - 1;
+                    selected = ((uint16_t *)(menu + 1))[submenu] - 1;
                     start = (selected - 8 < 0) ? 0 : selected - 8;
                 } else {
                     selected -= 1;
@@ -312,7 +312,7 @@ uint8_t *menu_TokensOpen(void *menu) {
                     }
                 }
             } else if (kb_IsDown(kb_KeyDown)) {
-                if (selected == ((uint8_t *)(menu + 1))[submenu] - 1) { // Loop the cursor
+                if (selected == ((uint16_t *)(menu + 1))[submenu] - 1) { // Loop the cursor
                     selected = 0;
                     start = 0;
                 } else {
