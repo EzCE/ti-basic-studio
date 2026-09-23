@@ -18,6 +18,7 @@
 #include <fontlibc.h>
 #include <graphx.h>
 #include <string.h>
+#include <ti/tokens.h>
 
 void menu_Error(uint8_t err) {
     asm_spi_BeginFrame();
@@ -228,15 +229,17 @@ static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint16
     for (uint16_t i = start; i < start + 9 && i < total; i++) {
         fontlib_SetCursorPosition(x + 6, textY);
 
-        if (i < 9) {
-            fontlib_DrawGlyph('1' + i);
-        } else if (i == 9) {
-            fontlib_DrawGlyph('0');
-        } else {
-            fontlib_DrawGlyph('A' + (i - 10));
-        }
+        if (total < 37) {
+            if (i < 9) {
+                fontlib_DrawGlyph('1' + i);
+            } else if (i == 9) {
+                fontlib_DrawGlyph('0');
+            } else {
+                fontlib_DrawGlyph('A' + (i - 10));
+            }
 
-        fontlib_DrawString(": ");
+            fontlib_DrawString(": ");
+        }
 
         asm_misc_TokToString(menudat);
         fontlib_DrawString((char *)os_OP3);
@@ -246,6 +249,10 @@ static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint16
 }
 
 uint8_t *menu_TokensOpen(void *menu) {
+    if (menu == NULL) {
+        return NULL;
+    }
+
     bool keyPressed = false;
     clock_t clockOffset = clock();
 
@@ -253,9 +260,18 @@ uint8_t *menu_TokensOpen(void *menu) {
     uint16_t start = 0;
     uint16_t selected = 0;
     uint8_t submenus = *(uint8_t *)menu;
+    uint16_t total = ((uint16_t *)(menu + 1))[submenu];
+    uint8_t inputMode = (total < 37) ? INPUT_DEFAULT : (INPUT_ALOCK | INPUT_ALPHA);
     uint8_t *submenuData[5];
-
     uint8_t *data = menu + 1 + (submenus * sizeof(uint16_t));
+    static const uint16_t catalogOfs[27] = {
+        0, 14, 21, 46, 69,
+        83, 99, 119, 122, 139,
+        139, 139, 158, 168, 181,
+        184, 217, 219, 246, 291,
+        314, 318, 323, 326, 328,
+        328, 350,
+    };
 
     for (uint8_t i = 0; i < submenus; i++) {
         data += strlen((char *)data) + 1;
@@ -263,12 +279,13 @@ uint8_t *menu_TokensOpen(void *menu) {
 
     for (uint8_t i = 0; i < submenus; i++) {
         submenuData[i] = data;
-        data = util_SeekTok(data, ((uint16_t *)menu + 1)[i]);
+        data = util_SeekTok(data, ((uint16_t *)(menu + 1))[i]);
     }
 
     asm_spi_BeginFrame();
     ui_DrawUIMain(0);
     menu_TokensRedraw(menu, submenuData[submenu], submenu, start, selected);
+    ui_DrawInputModeGlyph(inputMode);
     asm_spi_EndFrame();
     while (kb_AnyKey());
 
@@ -280,7 +297,7 @@ uint8_t *menu_TokensOpen(void *menu) {
             clockOffset = clock();
         }
 
-        if (kb_Data[7] && (!keyPressed || clock() - clockOffset > CLOCKS_PER_SEC / 16)) {
+        if ((kb_Data[7] || kb_IsDown(kb_KeyAlpha)) && (!keyPressed || clock() - clockOffset > CLOCKS_PER_SEC / 16)) {
             if (kb_IsDown(kb_KeyLeft) || kb_IsDown(kb_KeyRight)) {
                 selected = 0;
                 start = 0;
@@ -302,7 +319,7 @@ uint8_t *menu_TokensOpen(void *menu) {
 
             if (kb_IsDown(kb_KeyUp)) {
                 if (selected == 0) { // Loop the cursor
-                    selected = ((uint16_t *)(menu + 1))[submenu] - 1;
+                    selected = total - 1;
                     start = (selected - 8 < 0) ? 0 : selected - 8;
                 } else {
                     selected -= 1;
@@ -312,7 +329,7 @@ uint8_t *menu_TokensOpen(void *menu) {
                     }
                 }
             } else if (kb_IsDown(kb_KeyDown)) {
-                if (selected == ((uint16_t *)(menu + 1))[submenu] - 1) { // Loop the cursor
+                if (selected == total - 1) { // Loop the cursor
                     selected = 0;
                     start = 0;
                 } else {
@@ -324,14 +341,61 @@ uint8_t *menu_TokensOpen(void *menu) {
                 }
             }
 
+            if (kb_IsDown(kb_Key2nd)) {
+                studioContext.inputMode ^= INPUT_2ND;
+            } else if (kb_IsDown(kb_KeyAlpha)) {
+                if (inputMode & INPUT_2ND) {
+                    inputMode |= INPUT_ALOCK;
+                    inputMode |= INPUT_ALPHA;
+                    inputMode &= ~INPUT_2ND;
+                } else if (inputMode & INPUT_ALPHA) {
+                    inputMode = INPUT_DEFAULT;
+                } else {
+                    inputMode |= INPUT_ALPHA;
+                }
+            }
+
             asm_spi_BeginFrame();
             menu_TokensRedraw(menu, submenuData[submenu], submenu, start, selected);
+            ui_DrawInputModeGlyph(inputMode);
             asm_spi_EndFrame();
 
             util_WaitBeforeKeypress(&clockOffset, &keyPressed);
-        } else if (kb_IsDown(kb_Key2nd) || kb_IsDown(kb_KeyEnter)) {
-            // Return selected token
-            return NULL;
+        } else if (kb_IsDown(kb_KeyEnter)) {
+            return util_SeekTok(submenuData[submenu], selected);
+        } else if (kb_AnyKey()) {
+            uint8_t *t = util_GetTokFromKey(&inputMode);
+
+            if (!((*t >= OS_TOK_0 && *t <= OS_TOK_9) || (*t >= OS_TOK_A && *t <= OS_TOK_THETA))) {
+                continue;
+            }
+
+            if (total < 37) {
+                uint8_t index = *t - OS_TOK_0;
+
+                if (index > 9) {
+                    index -= OS_TOK_A - OS_TOK_9 - 1;
+                }
+
+                if (index < total) {
+                    return util_SeekTok(submenuData[submenu], index);
+                }
+            } else { // Catalog jumps alphabetically instead
+                if (*t <= OS_TOK_9) {
+                    continue;
+                }
+
+                uint8_t index = *t - OS_TOK_A;
+                selected = catalogOfs[index];
+                start = catalogOfs[index];
+            }
+
+            asm_spi_BeginFrame();
+            menu_TokensRedraw(menu, submenuData[submenu], submenu, start, selected);
+            ui_DrawInputModeGlyph(inputMode);
+            asm_spi_EndFrame();
+
+            while (kb_AnyKey());
         }
     }
 

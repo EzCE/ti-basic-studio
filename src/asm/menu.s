@@ -475,7 +475,7 @@ menuCatalog:
     .dw 389
     .string "CATALOG"
     ; CATALOG items
-    .db ti.tAbs
+    .db ti.tAbs ; 0 (A)
     .db ti.tAnd
     .db ti.t2ByteTok, ti.tAngle
     .db ti.t2ByteTok, ti.tANOVA
@@ -489,14 +489,14 @@ menuCatalog:
     .db ti.tGFormat, ti.tAxisOff
     .db ti.tGFormat, ti.tAxisOn
     .db ti.t2ByteTok, ti.tRectM
-    .db ti.tExtTok, ti.tBackgroundOff
+    .db ti.tExtTok, ti.tBackgroundOff ; 14 (B)
     .db ti.tExtTok, ti.tBackgroundOn
     .db ti.t2ByteTok, ti.tFinBAL
     .db ti.t2ByteTok, ti.tBINCDF
     .db ti.t2ByteTok, ti.tBINPDF
     .db ti.tExtTok, ti.tBorderColor
     .db ti.tBoxPlot
-    .db ti.tExtTok, ti.tCENTER
+    .db ti.tExtTok, ti.tCENTER ; 21 (C)
     .db ti.tExtTok, ti.tCheckTmr
     .db ti.t2ByteTok, ti.tChI ; X^2cdf(
     .db ti.t2ByteTok, ti.tChiPDF
@@ -521,7 +521,7 @@ menuCatalog:
     .db ti.tACosH
     .db ti.tCubicR
     .db ti.t2ByteTok, ti.tCumSum
-    .db ti.tExtTok, ti.tDayOfWk
+    .db ti.tExtTok, ti.tDayOfWk ; 46 (D)
     .db ti.t2ByteTok, ti.tFinDBD
     .db ti.tExtTok, ti.tDecAnswer
     .db ti.tToDEC
@@ -544,7 +544,7 @@ menuCatalog:
     .db ti.tDrawF
     .db ti.tDrInv
     .db ti.tDSL
-    .db ti.t2ByteTok, ti.tConste
+    .db ti.t2ByteTok, ti.tConste ; 69 (E)
     .db ti.tExp
     .db ti.tee
     .db ti.t2ByteTok, ti.tFinToEff
@@ -558,7 +558,7 @@ menuCatalog:
     .db ti.tLRExp
     .db ti.t2ByteTok, ti.tExprOff
     .db ti.t2ByteTok, ti.tExprOn
-    .db ti.t2ByteTok, ti.tDF
+    .db ti.t2ByteTok, ti.tDF ; 83 (F)
     .db ti.tExtTok, ti.tSwapFracDec
     .db ti.tConst ; Fill(
     .db ti.tFix
@@ -574,7 +574,7 @@ menuCatalog:
     .db ti.tToAbc
     .db ti.tFullScreen
     .db ti.tStndrd
-    .db ti.t2ByteTok, ti.tGarbagec
+    .db ti.t2ByteTok, ti.tGarbagec ; 99 (G)
     .db ti.t2ByteTok, ti.tGCD
     .db ti.t2ByteTok, ti.tGEOCDF
     .db ti.t2ByteTok, ti.tGEOPDF
@@ -594,10 +594,10 @@ menuCatalog:
     .db ti.tExtTok, 0x5A
     .db ti.tGFormat, ti.tGridOff
     .db ti.t2ByteTok, ti.tMGT
-    .db ti.tHist
+    .db ti.tHist ; 119 (H)
     .db ti.tSplitOn
     .db ti.tHorz
-    .db ti.tii
+    .db ti.tii ; 122 (I)
     .db ti.tIdent
     .db ti.tIf
     .db ti.t2ByteTok, ti.tImag
@@ -614,7 +614,7 @@ menuCatalog:
     .db ti.t2ByteTok, ti.tFinIRR
     .db ti.tExtTok, ti.tIsClockOn
     .db ti.tISG
-    .db ti.tListName
+    .db ti.tListName ; 139 (J, K, L)
     .db ti.tGFormat, ti.tLblOff
     .db ti.tGFormat, ti.tLblOn
     .db ti.tLbl
@@ -633,7 +633,7 @@ menuCatalog:
     .db ti.tLog
     .db ti.tExtTok, ti.tLogBase
     .db ti.t2ByteTok, ti.tLogistic
-    .db ti.tExtTok, ti.tManualFit
+    .db ti.tExtTok, ti.tManualFit ; 158 (M)
     .db ti.tExtTok, ti.tMathPrint
     .db ti.t2ByteTok, ti.tMatToLst
     .db ti.tMax
@@ -643,7 +643,7 @@ menuCatalog:
     .db ti.tMenu
     .db ti.tMin
     .db ti.t2ByteTok, ti.tModBox
-    .db ti.tVarOut, ti.tRecurn
+    .db ti.tVarOut, ti.tRecurn ; 168 (N)
     .db ti.tnCr
     .db ti.tExtTok, 0x39 ; n/d
     .db ti.tNDeriv
@@ -656,10 +656,10 @@ menuCatalog:
     .db ti.tNot
     .db ti.tnPr
     .db ti.t2ByteTok, ti.tFinNPV
-    .db ti.tExtTok, ti.tOpenLib
+    .db ti.tExtTok, ti.tOpenLib ; 181 (O)
     .db ti.tOr
     .db ti.tOutput
-    .db ti.tParam
+    .db ti.tParam ; 184 (P)
     .db ti.tPause
     .db ti.tExtTok, 0xA6 ; piecewise(
     .db ti.tPlot1
@@ -692,9 +692,9 @@ menuCatalog:
     .db ti.tPxTst
     .db ti.tPToRx
     .db ti.tPToRy
-    .db ti.tQuad
+    .db ti.tQuad ; 217 (Q)
     .db ti.tQuartR
-    .db ti.tRad
+    .db ti.tRad ; 219 (R)
     .db ti.tRand
     .db ti.t2ByteTok, ti.tRandBin
     .db ti.t2ByteTok, ti.tRandInt
@@ -721,7 +721,7 @@ menuCatalog:
     .db ti.t2ByteTok, ti.tRRef
     .db ti.tRToPr
     .db ti.tRToPo
-    .db ti.t2ByteTok, ti.t2SampFTest
+    .db ti.t2ByteTok, ti.t2SampFTest ; 246 (S)
     .db ti.t2ByteTok, ti.t2SampTInt
     .db ti.t2ByteTok, ti.t2SampTTest
     .db ti.t2ByteTok, ti.t2SampZInt
@@ -766,7 +766,7 @@ menuCatalog:
     .db ti.t2ByteTok, ti.tSubStrng
     .db ti.tSum
     .db ti.tExtTok, ti.tSummationSigma
-    .db ti.tTan
+    .db ti.tTan ; 291 (T)
     .db ti.tATan
     .db ti.tTanLn
     .db ti.tTanH
@@ -789,21 +789,21 @@ menuCatalog:
     .db ti.t2ByteTok, ti.tFinFN
     .db ti.t2ByteTok, ti.tFinFPMT
     .db ti.t2ByteTok, ti.tFinFPV
-    .db ti.t2ByteTok, ti.tUnarchive
+    .db ti.t2ByteTok, ti.tUnarchive ; 314 (U)
     .db ti.tExtTok, 0x3A ; Un/d
     .db ti.tGFormat, 0x10 ; uvAxes
     .db ti.tGFormat, 0x12 ; uwAxes
-    .db ti.tOneVar
+    .db ti.tOneVar ; 318 (V)
     .db ti.tTwoVar
     .db ti.t2ByteTok, ti.tVariance
     .db ti.tVert
     .db ti.tGFormat, 0x11 ; vwAxes
-    .db ti.tExtTok, ti.tWait
+    .db ti.tExtTok, ti.tWait ; 323 (W)
     .db ti.tGFormat, 0x0E ; Web
     .db ti.tWhile
-    .db ti.tXor
+    .db ti.tXor ; 326 (X)
     .db ti.txyLine
-    .db ti.tZoomBox
+    .db ti.tZoomBox ; 328 (Y, Z)
     .db ti.tZoomDec
     .db ti.tExtTok, ti.tZFracHalf
     .db ti.tExtTok, ti.tZFracThird
@@ -825,7 +825,7 @@ menuCatalog:
     .db ti.tZoomStd
     .db ti.t2ByteTok, ti.tZTest
     .db ti.tZoomtrg
-    .db ti.tFact
+    .db ti.tFact ; 350 (Theta)
     .db ti.tFromDeg
     .db ti.tFromRad
     .db ti.tTrnspos

@@ -170,7 +170,7 @@ static void edit_Delete(void) {
 }
 
 static bool edit_InsertTok(uint8_t *tok, uint8_t size) {
-    if (!size) {
+    if (!size || tok == NULL) {
         return false;
     }
 
@@ -243,10 +243,11 @@ void edit_OpenEditor(void) {
             if (studioContext.fileSize < MAX_FILE_SIZE && !redraw && input != NULL && *(unsigned int *)input) {
                 if (*(input + 2)) {
                     input = menu_TokensOpen(*(void **)input);
+                    edit_InsertTok(input, asm_misc_GetTokSize(input));
+                    while (kb_AnyKey());
+                    input = NULL;
                     redraw = true;
-                }
-
-                if (input != NULL){
+                } else if (input != NULL) {
                     redraw = edit_InsertTok(input, asm_misc_GetTokSize(input));
                 }
             } else if (kb_IsDown(kb_KeyClear)) {

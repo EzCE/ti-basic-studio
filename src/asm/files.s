@@ -233,6 +233,7 @@ _asm_files_LineStart:
     push hl
     pop bc
     add hl, de
+    jr z, _asm_files_LineStart.next ; hit start of file
     jr c, _asm_files_LineStart.fileStart
 
 _asm_files_LineStart.findStart:
