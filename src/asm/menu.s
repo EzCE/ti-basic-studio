@@ -13,12 +13,12 @@
 
     .include "src/asm/include/equates.inc"
 
-    .global _rodata_menuDataStart
-
     .global menuZoom
     .global menuMode
     .global menuStat
     .global menuMath
+    .global menuPrgm
+    .global menuVars
     .global menuStatPlot
     .global menuTableSetup
     .global menuFormat
@@ -31,8 +31,6 @@
     .global menuMem
     .global menuCatalog
 
-_rodata_menuDataStart:
-
 ; Default menus
 
 menuZoom:
@@ -42,6 +40,7 @@ menuZoom:
     .string "ZOOM"
     .string "MEMORY"
     ; ZOOM items
+    .db tokMenu
     .db ti.tZoomBox
     .db ti.tZoomIn
     .db ti.tZoomOut
@@ -60,6 +59,7 @@ menuZoom:
     .db ti.tExtTok, ti.tZFracEighth
     .db ti.tExtTok, ti.tZFracTenth
     ; MEMORY items
+    .db tokMenu
     .db ti.tZoomPrev
     .db ti.tZoomSto
     .db ti.tUsrZm ; ZRcl
@@ -68,6 +68,8 @@ menuMode:
     .db 1
     .dw 35
     .string "MODE"
+    ; MODE items
+    .db tokMenu
     .db ti.tExtTok, ti.tMathPrint
     .db ti.tExtTok, ti.tClassic
     .db ti.tNormF
@@ -119,11 +121,13 @@ menuStat:
     .string "CALC"
     .string "TESTS"
     ; EDIT items
+    .db tokMenu
     .db ti.tSortA
     .db ti.tSortD
     .db ti.tClrLst
     .db ti.t2ByteTok, ti.tSetupLst
     ; CALC items
+    .db tokMenu
     .db ti.tOneVar
     .db ti.tTwoVar
     .db ti.tMedMed
@@ -139,6 +143,7 @@ menuStat:
     .db ti.t2ByteTok, ti.tSinReg
     .db ti.tExtTok, ti.tManualFit
     ; TESTS items
+    .db tokMenu
     .db ti.t2ByteTok, ti.tZTest
     .db ti.t2ByteTok, ti.tTTest
     .db ti.t2ByteTok, ti.t2SampZTest
@@ -171,6 +176,7 @@ menuMath:
     .string "PROB"
     .string "FRAC"
     ; MATH items
+    .db tokMenu
     .db ti.tToAbc ; >Frac
     .db ti.tToDEC
     .db ti.tCube
@@ -185,6 +191,7 @@ menuMath:
     .db ti.tExtTok, 0xA6 ; piecewise(
     .db 0x22 ; solve(
     ; NUM items
+    .db tokMenu
     .db ti.tAbs
     .db ti.tRound
     .db ti.tIPart
@@ -200,6 +207,7 @@ menuMath:
     .db ti.tExtTok, 0x3A ; Un/d
     .db ti.tExtTok, 0x39 ; n/d
     ; CMPLX items
+    .db tokMenu
     .db ti.t2ByteTok, ti.tConj
     .db ti.t2ByteTok, ti.tReal
     .db ti.t2ByteTok, ti.tImag
@@ -208,6 +216,7 @@ menuMath:
     .db ti.t2ByteTok, ti.tToRect
     .db ti.t2ByteTok, ti.tToPolar
     ; PROB items
+    .db tokMenu
     .db ti.tRand
     .db ti.tnPr
     .db ti.tnCr
@@ -217,10 +226,441 @@ menuMath:
     .db ti.t2ByteTok, ti.tRandBin
     .db ti.tExtTok, ti.tRandIntNoRep
     ; FRAC items
+    .db tokMenu
     .db ti.tExtTok, 0x39 ; n/d
     .db ti.tExtTok, 0x3A ; Un/d
     .db ti.tExtTok, ti.tSwapFracDec
     .db ti.tExtTok, ti.tSwapImProper
+
+menuPrgm:
+    .db 4
+    .dw 22
+    .dw 16
+    .dw 15
+    .dw 0
+    .string "CTL"
+    .string "I/O"
+    .string "COLOR"
+    .string "EXEC"
+    ; CTL items
+    .db tokMenu
+    .db ti.tIf
+    .db ti.tThen
+    .db ti.tElse
+    .db ti.tFor
+    .db ti.tWhile
+    .db ti.tRepeat
+    .db ti.tEnd
+    .db ti.tPause
+    .db ti.tLbl
+    .db ti.tGoto
+    .db ti.tExtTok, ti.tWait
+    .db ti.tISG
+    .db ti.tDSL
+    .db ti.tMenu
+    .db ti.tProg
+    .db ti.tReturn
+    .db ti.tStop
+    .db ti.t2ByteTok, ti.tDelVar
+    .db ti.t2ByteTok, ti.tGraphStyle
+    .db ti.tExtTok, ti.tGraphColor
+    .db ti.tExtTok, ti.tOpenLib
+    .db ti.tExtTok, ti.tExecLib
+    ; I/O items
+    .db tokMenu
+    .db ti.tInput
+    .db ti.tPrompt
+    .db ti.tDisp
+    .db ti.tDispG
+    .db ti.tDispTab
+    .db ti.tOutput
+    .db ti.tGetKey
+    .db ti.tClLCD
+    .db ti.tClrTbl
+    .db ti.t2ByteTok, ti.tGetCalc
+    .db ti.tGetMBL
+    .db ti.tSendMBL
+    .db ti.tExtTok, ti.tEval
+    .db ti.t2ByteTok, ti.tExpr
+    .db ti.tExtTok, ti.tToString
+    .db ti.t2ByteTok, ti.tStrngToequ
+    ; COLOR items
+    .db tokMenu
+    .db ti.tExtTok, ti.tBlue
+    .db ti.tExtTok, ti.tRed
+    .db ti.tExtTok, ti.tBlack
+    .db ti.tExtTok, ti.tMagenta
+    .db ti.tExtTok, ti.tGreen
+    .db ti.tExtTok, ti.tOrange
+    .db ti.tExtTok, ti.tBrown
+    .db ti.tExtTok, ti.tNavy
+    .db ti.tExtTok, ti.tLtBlue
+    .db ti.tExtTok, ti.tYellow
+    .db ti.tExtTok, ti.tWhite
+    .db ti.tExtTok, ti.tLtGray
+    .db ti.tExtTok, ti.tMedGray
+    .db ti.tExtTok, ti.tGray
+    .db ti.tExtTok, ti.tDarkGray
+    ; EXEC items
+    .db prgmMenu
+
+menuVars:
+    .db 3
+    .dw 7
+    .dw 4
+    .dw 15
+    .string "VARS"
+    .string "Y-VARS"
+    .string "COLOR"
+    ; VARS item
+    .db submenuMenu
+    .d24 menuVarsWindowTitle
+    .d24 menuVarsZoomTitle
+    .d24 menuVarsGDBTitle
+    .d24 menuVarsPicTitle
+    .d24 menuVarsStatTitle
+    .d24 menuVarsTableTitle
+    .d24 menuVarsStringTitle
+    ; Y-VARS item
+    .db submenuMenu
+    .d24 menuVarsFunctionTitle
+    .d24 menuVarsParametricTitle
+    .d24 menuVarsPolarTitle
+    .d24 menuVarsOnOffTitle
+    ; COLOR item
+    .db tokMenu
+    .db ti.tExtTok, ti.tBlue
+    .db ti.tExtTok, ti.tRed
+    .db ti.tExtTok, ti.tBlack
+    .db ti.tExtTok, ti.tMagenta
+    .db ti.tExtTok, ti.tGreen
+    .db ti.tExtTok, ti.tOrange
+    .db ti.tExtTok, ti.tBrown
+    .db ti.tExtTok, ti.tNavy
+    .db ti.tExtTok, ti.tLtBlue
+    .db ti.tExtTok, ti.tYellow
+    .db ti.tExtTok, ti.tWhite
+    .db ti.tExtTok, ti.tLtGray
+    .db ti.tExtTok, ti.tMedGray
+    .db ti.tExtTok, ti.tGray
+    .db ti.tExtTok, ti.tDarkGray
+
+menuVarsWindowTitle:
+    .string "Window"
+
+menuVarsWindow:
+    .db 3
+    .dw 12
+    .dw 6
+    .dw 7
+    .string "X/Y"
+    .string "T/\x5B" ; \x5B = θ
+    .string "U/V/W"
+    ; X/Y items
+    .db tokMenu
+    .db ti.tVarSys, ti.tXmin
+    .db ti.tVarSys, ti.tXmax
+    .db ti.tVarSys, ti.tXscl
+    .db ti.tVarSys, ti.tYmin
+    .db ti.tVarSys, ti.tYmax
+    .db ti.tVarSys, ti.tYscl
+    .db ti.tVarSys, ti.tXres
+    .db ti.tVarSys, ti.tDeltaX
+    .db ti.tVarSys, ti.tDeltaY
+    .db ti.tVarSys, ti.tXFact
+    .db ti.tVarSys, ti.tYFact
+    .db ti.tVarSys, 0x38 ; TraceStep
+    ; T/θ items
+    .db tokMenu
+    .db ti.tVarSys, ti.tTmin
+    .db ti.tVarSys, ti.tTmax
+    .db ti.tVarSys, ti.tTStep
+    .db ti.tVarSys, ti.tThetaMin
+    .db ti.tVarSys, ti.tThetaMax
+    .db ti.tVarSys, ti.tThetaStep
+    ; U/V/W items
+    .db tokMenu
+    .db ti.tVarSys, ti.tRecuru0
+    .db ti.tVarSys, ti.tRecurv0
+    .db ti.tVarSys, ti.tRecurw0
+    .db ti.tVarSys, ti.tnMin
+    .db ti.tVarSys, ti.tnMax
+    .db ti.tVarSys, ti.tPlotStart
+    .db ti.tVarSys, ti.tPlotStep
+
+menuVarsZoomTitle:
+    .string "Zoom"
+
+menuVarsZoom:
+    .db 3
+    .dw 7
+    .dw 6
+    .dw 7
+    .string "ZX/ZY"
+    .string "ZT/Z\x5B" ; \x5B = θ
+    .string "ZU"
+    ; ZX/ZY items
+    .db tokMenu
+    .db ti.tVarSys, ti.tuXmin
+    .db ti.tVarSys, ti.tuXmax
+    .db ti.tVarSys, ti.tuXscl
+    .db ti.tVarSys, ti.tuYmin
+    .db ti.tVarSys, ti.tuYmax
+    .db ti.tVarSys, ti.tuYscl
+    .db ti.tVarSys, ti.tuXres
+    ; ZT/Zθ items
+    .db tokMenu
+    .db ti.tVarSys, ti.tuTmin
+    .db ti.tVarSys, ti.tuTmax
+    .db ti.tVarSys, ti.tuTStep
+    .db ti.tVarSys, ti.tuThetMin
+    .db ti.tVarSys, ti.tuThetMax
+    .db ti.tVarSys, ti.tuThetStep
+    ; ZU items
+    .db tokMenu
+    .db ti.tVarSys, ti.tuRecuru0
+    .db ti.tVarSys, ti.tuRecurv0
+    .db ti.tVarSys, ti.tuRecurw0
+    .db ti.tVarSys, ti.tunMin
+    .db ti.tVarSys, ti.tunMax
+    .db ti.tVarSys, ti.tuPlotStart
+    .db ti.tVarSys, ti.tuPlotStep
+
+menuVarsGDBTitle:
+    .string "GDB"
+
+menuVarsGDB:
+    .db 1
+    .dw 10
+    .string "GRAPH DATABASE"
+    ; GRAPH DATABASE items
+    .db tokMenu
+    .db ti.tVarGDB, ti.tGDB1
+    .db ti.tVarGDB, ti.tGDB2
+    .db ti.tVarGDB, ti.tGDB3
+    .db ti.tVarGDB, ti.tGDB4
+    .db ti.tVarGDB, ti.tGDB5
+    .db ti.tVarGDB, ti.tGDB6
+    .db ti.tVarGDB, ti.tGDB7
+    .db ti.tVarGDB, ti.tGDB8
+    .db ti.tVarGDB, ti.tGDB9
+    .db ti.tVarGDB, ti.tGDB0
+
+menuVarsPicTitle:
+    .string "Picture & Background"
+
+menuVarsPic:
+    .db 2
+    .dw 10
+    .dw 10
+    .string "PICTURE"
+    .string "BACKGROUND"
+    ; PICTURE items
+    .db tokMenu
+    .db ti.tVarPict, ti.tPic1
+    .db ti.tVarPict, ti.tPic2
+    .db ti.tVarPict, ti.tPic3
+    .db ti.tVarPict, ti.tPic4
+    .db ti.tVarPict, ti.tPic5
+    .db ti.tVarPict, ti.tPic6
+    .db ti.tVarPict, ti.tPic7
+    .db ti.tVarPict, ti.tPic8
+    .db ti.tVarPict, ti.tPic9
+    .db ti.tVarPict, ti.tPic0
+    ; BACKGROUND items
+    .db tokMenu
+    .db ti.tExtTok, 0x50 ; Image1
+    .db ti.tExtTok, 0x51 ; Image2
+    .db ti.tExtTok, 0x52 ; Image3
+    .db ti.tExtTok, 0x53 ; Image4
+    .db ti.tExtTok, 0x54 ; Image5
+    .db ti.tExtTok, 0x55 ; Image6
+    .db ti.tExtTok, 0x56 ; Image7
+    .db ti.tExtTok, 0x57 ; Image8
+    .db ti.tExtTok, 0x58 ; Image9
+    .db ti.tExtTok, 0x59 ; Image0
+
+menuVarsStatTitle:
+    .string "Statistics"
+
+menuVarsStat:
+    .db 5
+    .dw 11
+    .dw 5
+    .dw 9
+    .dw 19
+    .dw 9
+    .string "XY"
+    .string "\xC6" ; \xC6 = Σ
+    .string "EQ"
+    .string "TEST"
+    .string "PTS"
+    ; XY items
+    .db tokMenu
+    .db ti.tVarOut, ti.tStatN
+    .db ti.tVarOut, ti.tXMean
+    .db ti.tVarOut, ti.tStdX
+    .db ti.tVarOut, ti.tStdPX
+    .db ti.tVarOut, ti.tYmean
+    .db ti.tVarOut, ti.tStdY
+    .db ti.tVarOut, ti.tStdPY
+    .db ti.tVarOut, ti.tMinX
+    .db ti.tVarOut, ti.tMaxX
+    .db ti.tVarOut, ti.tMinY
+    .db ti.tVarOut, ti.tMaxY
+    ; Σ items
+    .db tokMenu
+    .db ti.tVarOut, ti.tSumX
+    .db ti.tVarOut, ti.tSumXSqr
+    .db ti.tVarOut, ti.tSumY
+    .db ti.tVarOut, ti.tSumYSqr
+    .db ti.tVarOut, ti.tSumXY
+    ; EQ items
+    .db tokMenu
+    .db ti.tVarOut, ti.tRegEq
+    .db ti.tVarOut, ti.tQuadA
+    .db ti.tVarOut, ti.tQuadB
+    .db ti.tVarOut, ti.tQuadC
+    .db ti.tVarOut, ti.tCubeD
+    .db ti.tVarOut, ti.tQuartE
+    .db ti.tVarOut, ti.tCorr
+    .db ti.tVarOut, ti.tLRSqr
+    .db ti.tVarOut, ti.tBRSqr
+    ; TEST items
+    .db tokMenu
+    .db ti.tVarOut, ti.tStatP
+    .db ti.tVarOut, ti.tStatZ
+    .db ti.tVarOut, ti.tStatT
+    .db ti.tVarOut, ti.tStatChi
+    .db ti.tVarOut, ti.tStatF
+    .db ti.tVarOut, ti.tStatDF
+    .db ti.tVarOut, ti.tStatPhat
+    .db ti.tVarOut, ti.tStatPhat1
+    .db ti.tVarOut, ti.tStatPhat2
+    .db ti.tVarOut, ti.tStat_s
+    .db ti.tVarOut, ti.tStatMeanX1
+    .db ti.tVarOut, ti.tStatMeanX2
+    .db ti.tVarOut, ti.tStatStdX1
+    .db ti.tVarOut, ti.tStatStdX2
+    .db ti.tVarOut, ti.tStatStdXP
+    .db ti.tVarOut, ti.tStatN1
+    .db ti.tVarOut, ti.tStatN2
+    .db ti.tVarOut, ti.tStatLower
+    .db ti.tVarOut, ti.tStatUpper
+    ; PTS items
+    .db tokMenu
+    .db ti.tVarOut, ti.tMedX1
+    .db ti.tVarOut, ti.tMedY1
+    .db ti.tVarOut, ti.tMedX2
+    .db ti.tVarOut, ti.tMedY2
+    .db ti.tVarOut, ti.tMedX3
+    .db ti.tVarOut, ti.tMedY3
+    .db ti.tVarOut, ti.tQ1
+    .db ti.tVarOut, ti.tMedX
+    .db ti.tVarOut, ti.tQ3
+
+menuVarsTableTitle:
+    .string "Table"
+
+menuVarsTable:
+    .db 1
+    .dw 3
+    .string "TABLE"
+    ; TABLE items
+    .db tokMenu
+    .db ti.tVarSys, ti.tTblMin
+    .db ti.tVarSys, ti.tTblStep
+    .db ti.tVarSys, ti.tTblInput
+
+menuVarsStringTitle:
+    .string "String"
+
+menuVarsString:
+    .db 1
+    .dw 10
+    .string "STRING"
+    ; STRING items
+    .db tokMenu
+    .db ti.tVarStrng, ti.tStr1
+    .db ti.tVarStrng, ti.tStr2
+    .db ti.tVarStrng, ti.tStr3
+    .db ti.tVarStrng, ti.tStr4
+    .db ti.tVarStrng, ti.tStr5
+    .db ti.tVarStrng, ti.tStr6
+    .db ti.tVarStrng, ti.tStr7
+    .db ti.tVarStrng, ti.tStr8
+    .db ti.tVarStrng, ti.tStr9
+    .db ti.tVarStrng, ti.tStr0
+
+menuVarsFunctionTitle:
+    .string "Function"
+
+menuVarsFunction:
+    .db 1
+    .dw 10
+    .string "FUNCTION"
+    ; FUNCTION items
+    .db tokMenu
+    .db ti.tVarequ, ti.tY1
+    .db ti.tVarequ, ti.tY2
+    .db ti.tVarequ, ti.tY3
+    .db ti.tVarequ, ti.tY4
+    .db ti.tVarequ, ti.tY5
+    .db ti.tVarequ, ti.tY6
+    .db ti.tVarequ, ti.tY7
+    .db ti.tVarequ, ti.tY8
+    .db ti.tVarequ, ti.tY9
+    .db ti.tVarequ, ti.tY0
+
+menuVarsParametricTitle:
+    .string "Parametric"
+
+menuVarsParametric:
+    .db 1
+    .dw 12
+    .string "PARAMETRIC"
+    ; PARAMETRIC items
+    .db tokMenu
+    .db ti.tVarequ, ti.tX1T
+    .db ti.tVarequ, ti.tY1T
+    .db ti.tVarequ, ti.tX2T
+    .db ti.tVarequ, ti.tY2T
+    .db ti.tVarequ, ti.tX3T
+    .db ti.tVarequ, ti.tY3T
+    .db ti.tVarequ, ti.tX4T
+    .db ti.tVarequ, ti.tY4T
+    .db ti.tVarequ, ti.tX5T
+    .db ti.tVarequ, ti.tY5T
+    .db ti.tVarequ, ti.tX6T
+    .db ti.tVarequ, ti.tY6T
+
+menuVarsPolarTitle:
+    .string "Polar"
+
+menuVarsPolar:
+    .db 1
+    .dw 6
+    .string "POLAR"
+    ; POLAR items
+    .db tokMenu
+    .db ti.tVarequ, ti.tR1
+    .db ti.tVarequ, ti.tR2
+    .db ti.tVarequ, ti.tR3
+    .db ti.tVarequ, ti.tR4
+    .db ti.tVarequ, ti.tR5
+    .db ti.tVarequ, ti.tR6
+
+menuVarsOnOffTitle:
+    .string "On/Off"
+
+menuVarsOnOff:
+    .db 1
+    .dw 2
+    .string "ON/OFF"
+    ; ON/OFF items
+    .db tokMenu
+    .db ti.tYOff
+    .db ti.tYOn
 
 ; 2nd menus
 
@@ -233,12 +673,14 @@ menuStatPlot:
     .string "TYPE"
     .string "MARK"
     ; PLOTS items
+    .db tokMenu
     .db ti.tPlot1
     .db ti.tPlot2
     .db ti.tPlot3
     .db ti.tPlotOff
     .db ti.tPlotOn
     ; TYPE items
+    .db tokMenu
     .db ti.tScatter
     .db ti.txyLine
     .db ti.tHist
@@ -246,6 +688,7 @@ menuStatPlot:
     .db ti.tBoxPlot
     .db ti.t2ByteTok, ti.tNormProb
     ; MARK items
+    .db tokMenu
     .db ti.tBoxIcon
     .db ti.tCrossIcon
     .db ti.tDotIcon
@@ -256,6 +699,7 @@ menuTableSetup:
     .dw 4
     .string "TABLE SETUP"
     ; TABLE SETUP items
+    .db tokMenu
     .db 0x7A ; IndpntAuto
     .db 0x7B ; IndpntAsk
     .db 0x7C ; DependAuto
@@ -266,6 +710,7 @@ menuFormat:
     .dw 18
     .string "FORMAT"
     ; FORMAT items
+    .db tokMenu
     .db ti.tGFormat, ti.tRectG
     .db ti.tGFormat, ti.tPolarG
     .db ti.tGFormat, ti.tCoordOn
@@ -287,20 +732,16 @@ menuFormat:
 
 menuList:
     .db 3
-    .dw 6
+    .dw 0
     .dw 12
     .dw 8
     .string "NAMES"
     .string "OPS"
     .string "MATH"
     ; NAMES items
-    .db ti.tVarLst, ti.tL1
-    .db ti.tVarLst, ti.tL2
-    .db ti.tVarLst, ti.tL3
-    .db ti.tVarLst, ti.tL4
-    .db ti.tVarLst, ti.tL5
-    .db ti.tVarLst, ti.tL6
+    .db listMenu
     ; OPS items
+    .db tokMenu
     .db ti.tSortA
     .db ti.tSortD
     .db ti.tDim
@@ -314,6 +755,7 @@ menuList:
     .db ti.t2ByteTok, ti.tMatToLst
     .db ti.tListName
     ; MATH items
+    .db tokMenu
     .db ti.tMin
     .db ti.tMax
     .db ti.tMean
@@ -330,6 +772,7 @@ menuTest:
     .string "TEST"
     .string "LOGIC"
     ; TEST items
+    .db tokMenu
     .db ti.tEQ
     .db ti.tNE
     .db ti.tGT
@@ -337,6 +780,7 @@ menuTest:
     .db ti.tLT
     .db ti.tLE
     ; LOGIC items
+    .db tokMenu
     .db ti.tAnd
     .db ti.tOr
     .db ti.tXor
@@ -347,6 +791,7 @@ menuAngle:
     .dw 8
     .string "ANGLE"
     ; ANGLE items
+    .db tokMenu
     .db ti.tFromDeg
     .db ti.tAPost
     .db ti.tFromRad
@@ -367,6 +812,7 @@ menuDraw:
     .string "STO"
     .string "BG"
     ; DRAW items
+    .db tokMenu
     .db ti.tClDrw
     .db ti.tLine
     .db ti.tHorz
@@ -379,6 +825,7 @@ menuDraw:
     .db ti.tText
     .db ti.tExtTok, ti.tTextColor
     ; POINTS items
+    .db tokMenu
     .db ti.tPtOn
     .db ti.tPtOff
     .db ti.tPtChg
@@ -387,11 +834,13 @@ menuDraw:
     .db ti.tPXChg
     .db ti.tPxTst
     ; STO items
+    .db tokMenu
     .db ti.tStPic
     .db ti.tRcPic
     .db ti.tStoDB
     .db ti.tRclDB
     ; BACKGROUND items
+    .db tokMenu
     .db ti.tExtTok, ti.tBackgroundOn
     .db ti.tExtTok, ti.tBackgroundOff
 
@@ -402,6 +851,7 @@ menuDistr:
     .string "DISTR"
     .string "DRAW"
     ; DISTR items
+    .db tokMenu
     .db ti.t2ByteTok, ti.tNormalPDF
     .db ti.t2ByteTok, ti.tDNormal ; normalcdf(
     .db ti.t2ByteTok, ti.tInvNorm
@@ -420,6 +870,7 @@ menuDistr:
     .db ti.t2ByteTok, ti.tGEOPDF
     .db ti.t2ByteTok, ti.tGEOCDF
     ; DRAW items
+    .db tokMenu
     .db ti.t2ByteTok, ti.tShadeNorm
     .db ti.t2ByteTok, ti.tShadeT
     .db ti.t2ByteTok, ti.tShadeChi
@@ -432,6 +883,7 @@ menuMatrix:
     .string "NAMES"
     .string "MATH"
     ; NAMES items
+    .db tokMenu
     .db ti.tVarMat, ti.tMatA
     .db ti.tVarMat, ti.tMatB
     .db ti.tVarMat, ti.tMatC
@@ -443,6 +895,7 @@ menuMatrix:
     .db ti.tVarMat, ti.tMatI
     .db ti.tVarMat, ti.tMatJ
     ; MATH items
+    .db tokMenu
     .db ti.tDet
     .db ti.tTrnspos
     .db ti.tDim
@@ -465,6 +918,7 @@ menuMem:
     .dw 4
     .string "MEMORY"
     ; MEMORY items
+    .db tokMenu
     .db ti.t2ByteTok, ti.tDelLast ; Clear Entries
     .db ti.t2ByteTok, ti.tClrAllLst
     .db ti.t2ByteTok, ti.tArchive
@@ -475,6 +929,7 @@ menuCatalog:
     .dw 389
     .string "CATALOG"
     ; CATALOG items
+    .db tokMenu
     .db ti.tAbs ; 0 (A)
     .db ti.tAnd
     .db ti.t2ByteTok, ti.tAngle

@@ -20,6 +20,8 @@
     .extern menuMode
     .extern menuStat
     .extern menuMath
+    .extern menuPrgm
+    .extern menuVars
     .extern menuStatPlot
     .extern menuTableSetup
     .extern menuFormat
@@ -49,7 +51,7 @@ _rodata_characters:
     .d24 ti.t9                      ; 9
     .d24 ti.tRParen                 ; )
     .d24 ti.tTan                    ; tan
-    .d24 0                          ; vars
+    .d24 menuVars                   ; vars
     .d24 0                          ; undef
 
     .d24 ti.tDecPt                  ; .
@@ -58,7 +60,7 @@ _rodata_characters:
     .d24 ti.t8                      ; 8
     .d24 ti.tLParen                 ; (
     .d24 ti.tCos                    ; cos
-    .d24 0                          ; prgm
+    .d24 menuPrgm                   ; prgm
     .d24 menuStat                   ; stat
 
     .d24 ti.t0                      ; 0

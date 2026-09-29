@@ -202,6 +202,7 @@ static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint16
     uint8_t submenus = *(uint8_t *)menu;
     uint16_t total = ((uint16_t *)(menu + 1))[submenu];
     uint8_t titleWidth = (width - 4) / submenus;
+    uint8_t menuType = *(uint8_t *)(menudat++);
 
     gfx_SetColor(OUTLINE);
     gfx_FillRectangle_NoClip(x, y, width, height);
@@ -217,7 +218,13 @@ static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint16
     ui_DrawScrollbar(x + width - 10, y + 20, 154, total, start, 9);
 
     uint8_t textY = y + 23;
-    menudat = util_SeekTok(menudat, start);
+
+    if (menuType == MENU_TYPE_TOK) {
+        menudat = util_SeekTok(menudat, start);
+    } else if (menuType == MENU_TYPE_SUBMENU) {
+        menudat += sizeof(uint8_t *) * start;
+    }
+
     char *title = (char *)(menu + 1 + (submenus * sizeof(uint16_t)));
 
     for (uint8_t i = 0; i < submenus; i++) {
@@ -241,9 +248,16 @@ static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint16
             fontlib_DrawString(": ");
         }
 
-        asm_misc_TokToString(menudat);
-        fontlib_DrawString((char *)os_OP3);
-        menudat += asm_misc_GetTokSize(menudat);
+        if (menuType == MENU_TYPE_TOK) {
+            asm_misc_TokToString(menudat);
+            fontlib_DrawString((char *)os_OP3);
+            menudat += asm_misc_GetTokSize(menudat);
+        } else if (menuType == MENU_TYPE_SUBMENU) {
+            fontlib_DrawString(*(char **)menudat);
+            fontlib_DrawGlyph('\xCE'); // ...
+            menudat += 3;
+        }
+
         textY += 17;
     }
 }
@@ -264,6 +278,7 @@ uint8_t *menu_TokensOpen(void *menu) {
     uint8_t inputMode = (total < 37) ? INPUT_DEFAULT : (INPUT_ALOCK | INPUT_ALPHA);
     uint8_t *submenuData[5];
     uint8_t *data = menu + 1 + (submenus * sizeof(uint16_t));
+
     static const uint16_t catalogOfs[27] = {
         0, 14, 21, 46, 69,
         83, 99, 119, 122, 139,
@@ -279,7 +294,17 @@ uint8_t *menu_TokensOpen(void *menu) {
 
     for (uint8_t i = 0; i < submenus; i++) {
         submenuData[i] = data;
-        data = util_SeekTok(data, ((uint16_t *)(menu + 1))[i]);
+
+        if (((uint16_t *)(menu + 1))[i] == 0) { // Should only be for lists / prgms
+            data++;
+            continue;
+        }
+
+        if (*(data++) == MENU_TYPE_TOK) {
+            data = util_SeekTok(data, ((uint16_t *)(menu + 1))[i]);
+        } else {
+            data += sizeof(uint8_t *) * ((uint16_t *)(menu + 1))[i];
+        }
     }
 
     asm_spi_BeginFrame();
@@ -299,9 +324,6 @@ uint8_t *menu_TokensOpen(void *menu) {
 
         if ((kb_Data[7] || kb_IsDown(kb_KeyAlpha)) && (!keyPressed || clock() - clockOffset > CLOCKS_PER_SEC / 16)) {
             if (kb_IsDown(kb_KeyLeft) || kb_IsDown(kb_KeyRight)) {
-                selected = 0;
-                start = 0;
-
                 if (kb_IsDown(kb_KeyLeft)) {
                     if (submenu == 0) {
                         submenu = submenus - 1;
@@ -315,6 +337,10 @@ uint8_t *menu_TokensOpen(void *menu) {
                         submenu += 1;
                     }
                 }
+
+                total = ((uint16_t *)(menu + 1))[submenu];
+                selected = 0;
+                start = 0;
             }
 
             if (kb_IsDown(kb_KeyUp)) {
@@ -362,7 +388,12 @@ uint8_t *menu_TokensOpen(void *menu) {
 
             util_WaitBeforeKeypress(&clockOffset, &keyPressed);
         } else if (kb_IsDown(kb_KeyEnter)) {
-            return util_SeekTok(submenuData[submenu], selected);
+            if (*(uint8_t *)submenuData[submenu] == MENU_TYPE_TOK) {
+                return util_SeekTok(submenuData[submenu] + 1, selected);
+            } else if (*(uint8_t *)submenuData[submenu] == MENU_TYPE_SUBMENU) {
+                return menu_TokensOpen(*(void **)(submenuData[submenu] + 1 + sizeof(uint8_t *) * selected) +
+                                       strlen(*(char **)(submenuData[submenu] + 1 + sizeof(uint8_t *) * selected)) + 1);
+            }
         } else if (kb_AnyKey()) {
             uint8_t *t = util_GetTokFromKey(&inputMode);
 
@@ -375,10 +406,21 @@ uint8_t *menu_TokensOpen(void *menu) {
 
                 if (index > 9) {
                     index -= OS_TOK_A - OS_TOK_9 - 1;
+                } else if (index) {
+                    index--; // 1 = 0th index, .. 9 = 8th index
+                } else {
+                    index = 9; // 0 = 9th index
                 }
 
                 if (index < total) {
-                    return util_SeekTok(submenuData[submenu], index);
+                    #include <debug.h>
+                    dbg_printf("index: %d\n", index);
+                    if (*(uint8_t *)submenuData[submenu] == MENU_TYPE_TOK) {
+                        return util_SeekTok(submenuData[submenu] + 1, index);
+                    } else if (*(uint8_t *)submenuData[submenu] == MENU_TYPE_SUBMENU) {
+                        return menu_TokensOpen(*(void **)(submenuData[submenu] + 1 + sizeof(uint8_t *) * index) +
+                                               strlen(*(char **)(submenuData[submenu] + 1 + sizeof(uint8_t *) * index)) + 1);
+                    }
                 }
             } else { // Catalog jumps alphabetically instead
                 if (*t <= OS_TOK_9) {

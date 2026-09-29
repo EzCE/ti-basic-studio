@@ -20,6 +20,13 @@
 
 .equ editBuffer, 0xD40000 + 320 * 240
 
+; Menus
+
+.equ tokMenu, 1     ; Menu with single token options
+.equ submenuMenu, 2 ; Menu with submenu options
+.equ prgmMenu, 3    ; Menu with programs
+.equ listMenu, 4    ; Menu with lists
+
 ; Assembler
 
 .equ symbolTableStart, editBuffer + 65500 + 128

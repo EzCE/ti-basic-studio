@@ -155,6 +155,14 @@ extern "C" {
 #define UPDATE_BOTTOM       2       /* Update only the bottom row of text on screen. */
 
 /**
+ * Submenu types.
+*/
+#define MENU_TYPE_TOK       1       /* Submenu of tokens. */
+#define MENU_TYPE_SUBMENU   2       /* Submenu of additional submenus. */
+#define MENU_TYPE_PRGM      3       /* Submenu of programs. */
+#define MENU_TYPE_LIST      4       /* Submenu of lists. */
+
+/**
  * Editor preferences struct, saved in the AppVar.
 */
 struct preferences_t {

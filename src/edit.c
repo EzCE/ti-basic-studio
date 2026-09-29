@@ -83,9 +83,12 @@ void edit_CursorLeft(void) {
     studioContext.column = 0;
     studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr, &studioContext.row);
 
-    if (row == studioContext.row && studioContext.cursorPtr != EDIT_BUFFER) {
+    if (row == studioContext.row && row) {
         studioContext.row -= 1;
-        studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr - 1, &studioContext.row);
+
+        if (studioContext.cursorPtr != EDIT_BUFFER) {
+            studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr - 1, &studioContext.row);
+        }
     }
 
     while (studioContext.cursorPtr != prevTok) {
