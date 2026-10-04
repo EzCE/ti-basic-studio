@@ -163,6 +163,13 @@ extern "C" {
 #define MENU_TYPE_LIST      4       /* Submenu of lists. */
 
 /**
+ * FindFiles types.
+*/
+#define FIND_TYPE_LISTS     0       /* Find all lists. */
+#define FIND_TYPE_BASIC     1       /* Find all TI-BASIC programs. */
+#define FIND_TYPE_PRGMS     2       /* Find all programs. */
+
+/**
  * Editor preferences struct, saved in the AppVar.
 */
 struct preferences_t {

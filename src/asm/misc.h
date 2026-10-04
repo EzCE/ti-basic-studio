@@ -74,11 +74,11 @@ uint8_t *asm_misc_GetTokFromKey(uint8_t inputMode);
 /**
  * @brief Copy backwards (lddr) from src -> dest, for a specified number of bytes.
  * 
- * @param src Pointer to first byte of data source.
  * @param dest Pointer to first byte of data destination.
+ * @param src Pointer to first byte of data source.
  * @param bytes Bytes to copy.
  */
-void asm_misc_ReverseCopy(void *src, void *dest, unsigned int bytes);
+void asm_misc_ReverseCopy(void *dest, void *src, unsigned int bytes);
 
 /**
  * @brief Retrieve a value for a specified symbol from the symbol table.

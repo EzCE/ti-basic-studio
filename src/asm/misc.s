@@ -182,9 +182,14 @@ _asm_misc_GetTokFromKey.skip:
 _asm_misc_ReverseCopy:
     ld iy, 0
     add iy, sp
-    ld hl, (iy + 3)
-    ld de, (iy + 6)
     ld bc, (iy + 9)
+    ld hl, (iy + 3)
+    add hl, bc
+    ex de, hl
+    ld hl, (iy + 6)
+    add hl, bc
+    dec hl
+    dec de
     lddr
     ret
 

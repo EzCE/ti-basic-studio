@@ -191,6 +191,24 @@ static bool edit_InsertTok(uint8_t *tok, uint8_t size) {
     return true;
 }
 
+static bool edit_InsertTokString(uint8_t *s) {
+    bool redraw = false;
+
+    while (*s != '\0') {
+        uint8_t size = asm_misc_GetTokSize(s);
+
+        if (edit_InsertTok(s, size)) {
+            redraw = true;
+        } else {
+            return redraw;
+        }
+
+        s += size;
+    }
+
+    return redraw;
+}
+
 void edit_RedrawEditor(void) {
     asm_spi_BeginFrame();
     gfx_ZeroScreen();
@@ -246,7 +264,7 @@ void edit_OpenEditor(void) {
             if (studioContext.fileSize < MAX_FILE_SIZE && !redraw && input != NULL && *(unsigned int *)input) {
                 if (*(input + 2)) {
                     input = menu_TokensOpen(*(void **)input);
-                    edit_InsertTok(input, asm_misc_GetTokSize(input));
+                    edit_InsertTokString(input);
                     while (kb_AnyKey());
                     input = NULL;
                     redraw = true;

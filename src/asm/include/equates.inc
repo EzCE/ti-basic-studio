@@ -44,6 +44,8 @@
 .equ oldLineStart, currentLineStart + 3
 .equ currentOfs, oldLineStart + 3
 
+.equ findType, currentOfs + 3
+
 ; VAT / Filesystem
 
 .equ sortFirstItemFoundPtr, 0xE30800

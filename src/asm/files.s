@@ -31,8 +31,8 @@
     .type   _asm_files_DeleteChar, @function
     .global _asm_files_CreateProg
     .type   _asm_files_CreateProg, @function
-    .global _asm_files_FindPrgms
-    .type   _asm_files_FindPrgms, @function
+    .global _asm_files_FindFiles
+    .type   _asm_files_FindFiles, @function
 
 ;--------------------------------------
 
@@ -477,48 +477,52 @@ _checkEOF: ; bc = current address being read; destroys hl and a
 
 ;--------------------------------------
 
-_asm_files_FindPrgms:
+_asm_files_FindFiles:
+    pop de
+    ex (sp), hl
+    push de
+    ld (findType), hl
     push ix
     ld ix, ti.pixelShadow
     ld iy, 0
     ld hl, (ti.progPtr)
 
-_asm_files_FindPrgms.searchLoop:
+_asm_files_FindFiles.searchLoop:
     ld de, (ti.pTemp)
     or a, a
     sbc hl, de
-    jr z, _asm_files_FindPrgms.exit
-    jr c, _asm_files_FindPrgms.exit
+    jr z, _asm_files_FindFiles.exit
+    jr c, _asm_files_FindFiles.exit
     add hl, de
     ld a, (hl)
     and a, $1F
-    cp a, ti.ProgObj
-    jr z, _asm_files_FindPrgms.isProgram
-    cp a, ti.ProtProgObj
-    jr nz, _asm_files_FindPrgms.skipEntry
+    call _asm_files_FindFiles.shouldStore
+    jr nz, _asm_files_FindFiles.skipEntry
 
-_asm_files_FindPrgms.isProgram:
-    call _checkIfBasic
-    jr z, _asm_files_FindPrgms.skipEntry
+_asm_files_FindFiles.isProgram:
+    ld a, (findType)
+    dec a ; z to check for TI-BASIC only
+    call z, _checkIfBasic
+    jr z, _asm_files_FindFiles.skipEntry
     ld de, -6
     add hl, de
     ld b, (hl)
     dec hl
     push ix
 
-_asm_files_FindPrgms.storeName:
+_asm_files_FindFiles.storeName:
     ld a, (hl)
     ld (ix), a
     dec hl
     inc ix
-    djnz _asm_files_FindPrgms.storeName
+    djnz _asm_files_FindFiles.storeName
     ld (ix), 0
     pop ix
     lea ix, ix + 9
     inc iy
-    jr _asm_files_FindPrgms.searchLoop
+    jr _asm_files_FindFiles.searchLoop
 
-_asm_files_FindPrgms.skipEntry:
+_asm_files_FindFiles.skipEntry:
     ld de, -6
     add hl, de
     ld a, (hl)
@@ -526,11 +530,31 @@ _asm_files_FindPrgms.skipEntry:
     neg
     ld e, a
     add hl, de
-    jr _asm_files_FindPrgms.searchLoop
+    jr _asm_files_FindFiles.searchLoop
 
-_asm_files_FindPrgms.exit:
+_asm_files_FindFiles.exit:
     pop ix
-    lea hl, iy - 2 ; remove ! and # programs
+    lea hl, iy + 0
+    ld a, (findType)
+    or a, a
+    ret z
+    dec hl
+    dec hl ; remove ! and # programs
+    ret
+
+_asm_files_FindFiles.shouldStore:
+    ld b, a
+    ld a, (findType)
+    or a, a ; z to check for lists, nz for programs
+    ld a, b
+    jr z, _asm_files_FindFiles.checkLists
+    cp a, ti.ProgObj
+    ret z
+    cp a, ti.ProtProgObj
+    ret
+
+_asm_files_FindFiles.checkLists:
+    cp a, ti.ListObj
     ret
 
 ;--------------------------------------

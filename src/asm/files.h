@@ -92,11 +92,12 @@ uint8_t asm_files_PreviousLine(uint8_t **currentLine);
 uint8_t asm_files_CreateProg(uint16_t size, char *name);
 
 /**
- *  @brief Finds all BASIC programs and stores them into os_PixelShadow.
+ *  @brief Finds files and stores them into os_PixelShadow.
  *
+ *  @param type 0 for lists, 1 for TI-BASIC, 2 for all programs.
  *  @return unsigned int File count.
  */
-unsigned int asm_files_FindPrgms(void);
+unsigned int asm_files_FindFiles(uint8_t type);
 
 #ifdef __cplusplus
 }

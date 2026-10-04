@@ -50,7 +50,7 @@ void util_WritePrefs(void) {
 
 void util_GetFiles(unsigned int *fileCount) {
     asm_misc_SortVAT();
-    *fileCount = asm_files_FindPrgms();
+    *fileCount = asm_files_FindFiles(FIND_TYPE_BASIC);
 }
 
 char *util_StringInputBox(unsigned int x, uint8_t y, uint8_t stringLength, uint8_t inputMode, kb_lkey_t exitKey) {
