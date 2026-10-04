@@ -231,37 +231,15 @@ void ui_DrawCursor(bool cursorActive, bool erase) {
     gfx_FillRectangle_NoClip(41 + studioContext.column * 7, 3 + studioContext.row * 16, 2, 10); // Cursor
 }
 
-void ui_UpdateText(uint8_t drawMode) {
+void ui_UpdateText(void) {
     gfx_SetColor(BACKGROUND);
-
-    switch (drawMode) {
-        case UPDATE_ALL:
-            gfx_FillRectangle_NoClip(0, 0, 310, 223);
-            break;
-        case UPDATE_TOP:
-            gfx_FillRectangle_NoClip(0, 1, 310, 14);
-            break;
-        case UPDATE_BOTTOM:
-            gfx_FillRectangle_NoClip(0, 209, 310, 14);
-            break;
-        default:
-            break;
-    }
+    gfx_FillRectangle_NoClip(0, 0, 310, 223);
 
     unsigned int currentLine = studioContext.newlineStart + 1;
     uint8_t *textStart = studioContext.pagePtr;
 
     for (uint8_t row = 0; row < 14; row++) {
-        if (row == 13 || drawMode != UPDATE_BOTTOM) {
-            textStart = ui_PrintLine(textStart, &row, currentLine);
-        } else {
-            // textStart = asm_files_NextLine(textStart);
-        }
-
-        if (drawMode == UPDATE_TOP) {
-            return;
-        }
-
+        textStart = ui_PrintLine(textStart, &row, currentLine);
         currentLine += (*(textStart - 1) == OS_TOK_NEWLINE);
 
         if (textStart > studioContext.eofPtr) {

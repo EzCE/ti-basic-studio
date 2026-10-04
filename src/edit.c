@@ -26,24 +26,6 @@
 #include <time.h>
 #include <ti/tokens.h>
 
-/*
-
-static void edit_Scroll(uint8_t direction) {
-    gfx_SetClipRegion(0, 0, 310, 223);
-
-    if (direction == UPDATE_TOP) {
-        gfx_ShiftDown(16);
-    } else {
-        gfx_ShiftUp(16);
-    }
-
-    ui_UpdateText(direction);
-    gfx_SetClipRegion(0, 0, 320, 240);
-    ui_DrawScrollbar(312, 14, 209, studioContext.totalLines, studioContext.lineStart, 14);
-}
-
-*/
-
 void edit_CursorRight(void) {
     if (studioContext.cursorPtr == studioContext.eofPtr) {
         return;
@@ -126,6 +108,22 @@ void edit_CursorDown(void) {
     return;
 }
 
+static void edit_ToggleAlpha(void) {
+    if (studioContext.inputMode & INPUT_2ND) {
+        studioContext.inputMode |= INPUT_ALOCK;
+        studioContext.inputMode |= INPUT_ALPHA;
+        studioContext.inputMode &= ~INPUT_2ND;
+    } else if (studioContext.inputMode & INPUT_ALPHA) {
+        if (studioContext.inputMode & INPUT_LOWER) {
+            studioContext.inputMode = INPUT_DEFAULT;
+        } else {
+            studioContext.inputMode |= INPUT_LOWER;
+        }
+    } else {
+        studioContext.inputMode |= INPUT_ALPHA;
+    }
+}
+
 static void edit_FixPageScroll(void) {
     bool needRedraw = false;
 
@@ -156,7 +154,7 @@ static void edit_FixPageScroll(void) {
     if (needRedraw) {
         // Placeholder? Maybe fix this / optimize
         ui_DrawScrollbar(312, 14, 209, studioContext.totalLines, studioContext.lineStart, 14);
-        ui_UpdateText(UPDATE_ALL);
+        ui_UpdateText();
     }
 }
 
@@ -191,22 +189,39 @@ static bool edit_InsertTok(uint8_t *tok, uint8_t size) {
     return true;
 }
 
-static bool edit_InsertTokString(uint8_t *s) {
+static bool edit_InsertTokString(uint8_t *str) {
     bool redraw = false;
 
-    while (*s != '\0') {
-        uint8_t size = asm_misc_GetTokSize(s);
+    while (*str != '\0') {
+        uint8_t size = asm_misc_GetTokSize(str);
 
-        if (edit_InsertTok(s, size)) {
+        if (edit_InsertTok(str, size)) {
             redraw = true;
         } else {
             return redraw;
         }
 
-        s += size;
+        str += size;
     }
 
     return redraw;
+}
+
+static bool edit_ExitEditor(void) {
+    if (!studioContext.fileIsSaved) {
+        if (menu_Warning(WARNING_UNSAVED)) {
+            studioContext.fileIsOpen = false;
+            studioContext.fileIsSaved = true;
+        } else {
+            return true;
+            edit_RedrawEditor();
+            while (kb_AnyKey());
+        }
+    } else {
+        studioContext.fileIsOpen = false;
+    }
+
+    return false;
 }
 
 void edit_RedrawEditor(void) {
@@ -215,7 +230,7 @@ void edit_RedrawEditor(void) {
 
     if (studioContext.fileIsOpen) {
         ui_DrawUIMain(0);
-        ui_UpdateText(UPDATE_ALL);
+        ui_UpdateText();
         ui_DrawCursor(true, false);
         ui_DrawInputModeGlyph(studioContext.inputMode);
         gfx_SetColor(OUTLINE);
@@ -272,18 +287,7 @@ void edit_OpenEditor(void) {
                     redraw = edit_InsertTok(input, asm_misc_GetTokSize(input));
                 }
             } else if (kb_IsDown(kb_KeyClear)) {
-                if (!studioContext.fileIsSaved) {
-                    if (menu_Warning(WARNING_UNSAVED)) {
-                        studioContext.fileIsOpen = false;
-                        studioContext.fileIsSaved = true;
-                    } else {
-                        redraw = true;
-                        edit_RedrawEditor();
-                        while (kb_AnyKey());
-                    }
-                } else {
-                    studioContext.fileIsOpen = false;
-                }
+                redraw = edit_ExitEditor();
             } else if (kb_IsDown(kb_KeyYequ)) {
                 file_Open();
                 edit_RedrawEditor();
@@ -332,29 +336,12 @@ void edit_OpenEditor(void) {
                 ui_DrawInputModeGlyph(studioContext.inputMode);
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyAlpha)) {
-                if (studioContext.inputMode & INPUT_2ND) {
-                    studioContext.inputMode |= INPUT_ALOCK;
-                    studioContext.inputMode |= INPUT_ALPHA;
-                    studioContext.inputMode &= ~INPUT_2ND;
-                } else if (studioContext.inputMode & INPUT_ALPHA) {
-                    if (studioContext.inputMode & INPUT_LOWER) {
-                        studioContext.inputMode = INPUT_DEFAULT;
-                    } else {
-                        studioContext.inputMode |= INPUT_LOWER;
-                    }
-                } else {
-                    studioContext.inputMode |= INPUT_ALPHA;
-                }
-
+                edit_ToggleAlpha();
                 ui_DrawInputModeGlyph(studioContext.inputMode);
                 while (kb_AnyKey());
             }
 
             edit_FixPageScroll();
-
-            /* if (studioContext.column > studioContext.rowLength) {
-                studioContext.column = studioContext.rowLength;
-            } */
 
             if (!redraw) {
                 ui_DrawCursor(cursorActive, false);

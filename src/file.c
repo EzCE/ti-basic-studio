@@ -235,7 +235,7 @@ static void file_OpenFile(unsigned int fileCount) {
         ui_DrawUIMain(0);
 
         if (studioContext.fileIsOpen) {
-            ui_UpdateText(UPDATE_ALL);
+            ui_UpdateText();
             ui_DrawCursor(true, false);
         } else {
             ui_NoFile();

@@ -40,45 +40,30 @@ extern "C" {
 
 /**
  * Palette entries (Also used for token types when highlighting because why not, they're already here).
-*/
-#define BACKGROUND          0       /* Background color. */
-#define OUTLINE             1       /* Outlines of dialog boxes, buttons, etc. */
-#define CURSOR              2       /* Cursor color, also used for pressed buttons. */
-#define TEXT_DEFAULT        3       /* Default text color. */
-#define TEXT_LABEL          4       /* Text color for labels, prgmNAME, catalog functions. */
-#define TEXT_CONTROL        5       /* Text color for control, some operators. */
-#define TEXT_CONSTANT       6       /* Text color for constants. */
-#define TEXT_NUMBER         7       /* Text color for numbers. */
-#define TEXT_PARENTHESIS    8       /* Text color for parenthesis. */
-#define TEXT_STRING         9       /* Text color for strings. */
-#define TEXT_VARIABLE       10      /* Text color for variables. */
-
-/**
- * Number types, used by the highlighting code.
-*/
-#define NUMBER_HEX      16          /* Hexadecimal number. */
-#define NUMBER_DEC      10          /* Decimal number. */
-#define NUMBER_OCT      8           /* Octal number. */
-#define NUMBER_BIN      2           /* Binary number. */
-
-/**
- * Suffix types.
-*/
-#define NO_SUFFIX       0           /* No suffix for the instruction. */
-#define SUFFIX_SIS      1           /* Instruction has the SIS suffix. */
-#define SUFFIX_SIL      2           /* Instruction has the SIL suffix. */
-#define SUFFIX_LIS      3           /* Instruction has the LIS suffix. */
-#define SUFFIX_LIL      4           /* Instruction has the LIL suffix. */
+ */
+enum {
+    BACKGROUND,         /* Background color. */
+    OUTLINE,            /* Outlines of dialog boxes, buttons, etc. */
+    CURSOR,             /* Cursor color, also used for pressed buttons. */
+    TEXT_DEFAULT,       /* Default text color. */
+    TEXT_LABEL,         /* Text color for labels, prgmNAME, catalog functions. */
+    TEXT_CONTROL,       /* Text color for control, some operators. */
+    TEXT_CONSTANT,      /* Text color for constants. */
+    TEXT_NUMBER,        /* Text color for numbers. */
+    TEXT_PARENTHESIS,   /* Text color for parenthesis. */
+    TEXT_STRING,        /* Text color for strings. */
+    TEXT_VARIABLE,      /* Text color for variables. */
+};
 
 /**
  * GUI color themes.
-*/
+ */
 #define LIGHT_THEME         true    /* Light GUI color theme. */
 #define DARK_THEME          false   /* Dark GUI color theme. */
 
 /**
  * Text input modes.
-*/
+ */
 #define INPUT_DEFAULT   0           /* No keypad modifiers. */
 #define INPUT_2ND       (1 << 0)    /* Keypad 2nd mode enabled. */
 #define INPUT_ALPHA     (1 << 1)    /* Keypad alpha mode enabled. */
@@ -87,33 +72,37 @@ extern "C" {
 
 /**
  * Keypad maps.
-*/
-#define KEYPAD_DEFAULT  0           /* Default keypad map. */
-#define KEYPAD_2ND      1           /* 2nd keypad map. */
-#define KEYPAD_UPPER    2           /* Uppercase alpha keypad map. */
-#define KEYPAD_LOWER    3           /* Lowercase alpha keypad map. */
+ */
+enum {
+    KEYPAD_DEFAULT,     /* Default keypad map. */
+    KEYPAD_2ND,         /* 2nd keypad map. */
+    KEYPAD_UPPER,       /* Uppercase alpha keypad map. */
+    KEYPAD_LOWER,       /* Lowercase alpha keypad map. */
+};
 
 /**
  * Maximum file size. 65500 bytes to be safe.
-*/
+ */
 #define MAX_FILE_SIZE       65500
 
 /**
  * Maximum symbol table size.
-*/
+ */
 #define MAX_SYMBOL_TABLE    11000
 
 /**
  * Error codes used in the editor and assembler.
-*/
-#define ERROR_SUCCESS       0       /* The action was completed succesfully. */
-#define ERROR_UNKNOWN       1       /* The action failed for an unknown reason. (Not sure if this will be used?) */
-#define ERROR_NO_MEM        2       /* There is not enough memory to perform the requested action. */
-#define ERROR_INVAL_NAME    3       /* The file name provided was invalid. */
+ */
+enum {
+    ERROR_SUCCESS,      /* The action was completed succesfully. */
+    ERROR_UNKNOWN,      /* The action failed for an unknown reason. (Not sure if this will be used?) */
+    ERROR_NO_MEM,       /* There is not enough memory to perform the requested action. */
+    ERROR_INVAL_NAME,   /* The file name provided was invalid. */
+};
 
 /**
  * Warning codes used in the editor and assembler.
-*/
+ */
 #define WARNING_UNSAVED     0       /* The file contains unsaved changes. */
 #define WARNING_EXISTS      1       /* A file with the same name already exists. */
 
@@ -124,39 +113,39 @@ extern "C" {
 
 /**
  * Pointer to the start of the symbol table.
-*/
+ */
 #define SYMBOL_TABLE        EDIT_BUFFER + MAX_FILE_SIZE + 128
 
 /**
  * Pointer to the start of where the assembler puts its output. (Start of VRAM)
-*/
+ */
 #define OUTPUT              (uint8_t *)0xD40000
 
 /**
  * Maximum number of bytes for a token. (Highlighting)
-*/
+ */
 #define MAX_TOK_LENGTH_HL   6
 
 /**
  * Maximum number of bytes for a line. (Assembling)
-*/
+ */
 #define MAX_LINE_LENGTH_ASM 255
 
 /**
  * Maximum length of input string for the util_StringInputBox function.
-*/
+ */
 #define MAX_INPUT_LENGTH    9
 
 /**
  * Different modes for the ui_UpdateText function.
-*/
+ */
 #define UPDATE_ALL          0       /* Update all text currently on screen. */
 #define UPDATE_TOP          1       /* Update only the top row of text on screen. */
 #define UPDATE_BOTTOM       2       /* Update only the bottom row of text on screen. */
 
 /**
  * Submenu types.
-*/
+ */
 #define MENU_TYPE_TOK       1       /* Submenu of tokens. */
 #define MENU_TYPE_SUBMENU   2       /* Submenu of additional submenus. */
 #define MENU_TYPE_PRGM      3       /* Submenu of programs. */
@@ -164,14 +153,14 @@ extern "C" {
 
 /**
  * FindFiles types.
-*/
+ */
 #define FIND_TYPE_LISTS     0       /* Find all lists. */
 #define FIND_TYPE_BASIC     1       /* Find all TI-BASIC programs. */
 #define FIND_TYPE_PRGMS     2       /* Find all programs. */
 
 /**
  * Editor preferences struct, saved in the AppVar.
-*/
+ */
 struct preferences_t {
     bool theme;                     /* Color theme used by the editor. */
     bool highlighting;              /* Whether syntax highlighting is enabled. */
@@ -179,7 +168,7 @@ struct preferences_t {
 
 /**
  * Editor context struct.
-*/
+ */
 struct context_t {
     bool fileIsSaved;               /* Whether the currently open file has been modified since it was last saved. */
     uint8_t inputMode;              /* Current text input mode (A, a, 1). */
@@ -213,7 +202,7 @@ struct menu_t {
 
 /**
  * Opcode struct which holds the size and bytes associated with an opcode.
-*/
+ */
 struct opcode_t {
     uint8_t size;
     void *data;

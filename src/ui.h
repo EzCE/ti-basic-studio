@@ -74,9 +74,8 @@ void ui_DrawCursor(bool cursorActive, bool erase);
 /**
  * @brief Updates text currently on screen.
  * 
- * @param drawMode 0 - update all text, 1 - update only top row, 2 - update only bottom row.
  */
-void ui_UpdateText(uint8_t drawMode);
+void ui_UpdateText(void);
 
 #ifdef __cplusplus
 }

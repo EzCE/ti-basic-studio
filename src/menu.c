@@ -237,13 +237,15 @@ static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint16
     for (uint16_t i = start; i < start + 9 && i < total; i++) {
         fontlib_SetCursorPosition(x + 6, textY);
 
-        if (total < 37) {
+        if (total < 37 || menuType != MENU_TYPE_TOK) {
             if (i < 9) {
                 fontlib_DrawGlyph('1' + i);
             } else if (i == 9) {
                 fontlib_DrawGlyph('0');
-            } else {
+            } else if ('A' + (i - 10) <= OS_TOK_THETA) {
                 fontlib_DrawGlyph('A' + (i - 10));
+            } else {
+                fontlib_DrawGlyph(' ');
             }
 
             fontlib_DrawString(": ");
@@ -275,31 +277,34 @@ static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint16
     }
 }
 
-uint8_t *menu_TokensOpen(void *menu) {
-    if (menu == NULL) {
-        return NULL;
+static uint8_t menu_TokensDefaultInputMode(uint16_t total, uint8_t menuType) {
+    uint8_t inputMode = INPUT_DEFAULT;
+
+    if (total > 36 && menuType == MENU_TYPE_TOK) { // Catalog menu
+        inputMode = (INPUT_ALOCK | INPUT_ALPHA);
     }
 
-    bool keyPressed = false;
-    clock_t clockOffset = clock();
+    return inputMode;
+}
 
-    uint8_t submenu = 0;
-    uint16_t start = 0;
-    uint16_t selected = 0;
-    uint8_t submenus = *(uint8_t *)menu;
-    uint8_t *submenuData[5];
+static uint8_t menu_TokensMenuIndexFromTok(uint8_t *tok) {
+    uint8_t index = *tok - OS_TOK_0;
+
+    if (index > 9) {
+        index -= OS_TOK_A - OS_TOK_9 - 1;
+    } else if (index) {
+        index--; // 1 = 0th index, .. 9 = 8th index
+    } else {
+        index = 9; // 0 = 9th index
+    }
+
+    return index;
+}
+
+static void menu_TokensLoadMenuData(void *menu, uint8_t **submenuData, uint8_t submenus) {
     uint8_t *data = menu + 1 + (submenus * sizeof(uint16_t));
 
-    static const uint16_t catalogOfs[27] = {
-        0, 14, 21, 46, 69,
-        83, 99, 119, 122, 139,
-        139, 139, 158, 168, 181,
-        184, 217, 219, 246, 291,
-        314, 318, 323, 326, 328,
-        328, 350,
-    };
-
-    for (uint8_t i = 0; i < submenus; i++) {
+    for (uint8_t i = 0; i < submenus; i++) { // Skip submenu titles
         data += strlen((char *)data) + 1;
     }
 
@@ -307,7 +312,7 @@ uint8_t *menu_TokensOpen(void *menu) {
         submenuData[i] = data;
 
         if (*(uint8_t *)data >= MENU_TYPE_PRGM) {
-            memset(os_PixelShadow, 0, sizeof(uint8_t) * 8400);
+            memset(os_PixelShadow, 0, 8400);
             asm_misc_SortVAT();
 
             if (*(data++) == MENU_TYPE_PRGM) {
@@ -323,9 +328,60 @@ uint8_t *menu_TokensOpen(void *menu) {
             data += sizeof(uint8_t *) * ((uint16_t *)(menu + 1))[i];
         }
     }
+}
+
+static void menu_TokensLoadReturnData(uint8_t *menudat, uint16_t selected) {
+    uint8_t *tok;
+
+    if (*menudat == MENU_TYPE_TOK) {
+        tok = util_SeekTok(menudat + 1, selected);
+        memcpy(os_PixelShadow, tok, asm_misc_GetTokSize(tok));
+        *(os_PixelShadow + asm_misc_GetTokSize(tok)) = '\0'; // REMEMBER to always count the first token in case it's 00
+    } else if (*menudat == MENU_TYPE_SUBMENU) {
+        tok = menu_TokensOpen(*(void **)(menudat + 1 + sizeof(uint8_t *) * selected) +
+                               strlen(*(char **)(menudat + 1 + sizeof(uint8_t *) * selected)) + 1);
+        memcpy(os_PixelShadow, tok, asm_misc_GetTokSize(tok));
+        *(os_PixelShadow + asm_misc_GetTokSize(tok)) = '\0';
+    } else if (*menudat == MENU_TYPE_PRGM) {
+        asm_misc_ReverseCopy(os_PixelShadow + 1, os_PixelShadow + selected * 9, 9);
+        *os_PixelShadow = OS_TOK_PRGM;
+    } else if (*menudat == MENU_TYPE_LIST) {
+        if (*(os_PixelShadow + selected * 9 + 1) <= OS_TOK_LIST_L6) {
+            asm_misc_ReverseCopy(os_PixelShadow, os_PixelShadow + selected * 9, 9);
+        } else {
+            *os_PixelShadow = OS_TOK_LIST_L;
+            asm_misc_ReverseCopy(os_PixelShadow + 1, os_PixelShadow + selected * 9 + 1, 8);
+        }
+    }
+}
+
+uint8_t *menu_TokensOpen(void *menu) {
+    if (menu == NULL) {
+        return NULL;
+    }
+
+    bool keyPressed = false;
+    clock_t clockOffset = clock();
+
+    uint8_t submenu = 0;
+    uint16_t start = 0;
+    uint16_t selected = 0;
+    uint8_t submenus = *(uint8_t *)menu;
+    uint8_t *submenuData[5];
+
+    static const uint16_t catalogOfs[27] = {
+        0, 14, 21, 46, 69,
+        83, 99, 119, 122, 139,
+        139, 139, 158, 168, 181,
+        184, 217, 219, 246, 291,
+        314, 318, 323, 326, 328,
+        328, 350,
+    };
+
+    menu_TokensLoadMenuData(menu, submenuData, submenus);
 
     uint16_t total = ((uint16_t *)(menu + 1))[submenu];
-    uint8_t inputMode = (total < 37) ? INPUT_DEFAULT : (INPUT_ALOCK | INPUT_ALPHA); // TODO fix this for programs / lists
+    uint8_t inputMode = menu_TokensDefaultInputMode(total, *submenuData[submenu]);
 
     asm_spi_BeginFrame();
     ui_DrawUIMain(0);
@@ -408,80 +464,28 @@ uint8_t *menu_TokensOpen(void *menu) {
 
             util_WaitBeforeKeypress(&clockOffset, &keyPressed);
         } else if (kb_IsDown(kb_KeyEnter)) {
-            uint8_t *tok;
-
-            if (*(uint8_t *)submenuData[submenu] == MENU_TYPE_TOK) {
-                tok = util_SeekTok(submenuData[submenu] + 1, selected);
-                memcpy(os_PixelShadow, tok, asm_misc_GetTokSize(tok));
-                *(os_PixelShadow + asm_misc_GetTokSize(tok)) = '\0'; // REMEMBER to always count the first token in case it's 00
-            } else if (*(uint8_t *)submenuData[submenu] == MENU_TYPE_SUBMENU) {
-                tok = menu_TokensOpen(*(void **)(submenuData[submenu] + 1 + sizeof(uint8_t *) * selected) +
-                                       strlen(*(char **)(submenuData[submenu] + 1 + sizeof(uint8_t *) * selected)) + 1);
-                memcpy(os_PixelShadow, tok, asm_misc_GetTokSize(tok));
-                *(os_PixelShadow + asm_misc_GetTokSize(tok)) = '\0';
-            } else if (*(uint8_t *)submenuData[submenu] == MENU_TYPE_PRGM) {
-                asm_misc_ReverseCopy(os_PixelShadow + 1, os_PixelShadow + sizeof(uint8_t) * selected * 9, sizeof(uint8_t) * 9);
-                *(uint8_t *)os_PixelShadow = OS_TOK_PRGM;
-            } else if (*(uint8_t *)submenuData[submenu] == MENU_TYPE_LIST) {
-                if (*(uint8_t *)(os_PixelShadow + sizeof(uint8_t) * selected * 9 + 1) <= OS_TOK_LIST_L6) {
-                    asm_misc_ReverseCopy(os_PixelShadow, os_PixelShadow + sizeof(uint8_t) * selected * 9, sizeof(uint8_t) * 9);
-                } else {
-                    *(uint8_t *)os_PixelShadow = OS_TOK_LIST_L;
-                    asm_misc_ReverseCopy(os_PixelShadow + 1, os_PixelShadow + sizeof(uint8_t) * selected * 9 + 1, sizeof(uint8_t) * 8);
-                }
-            }
-
+            menu_TokensLoadReturnData(submenuData[submenu], selected);
             return os_PixelShadow;
         } else if (kb_AnyKey()) {
-            uint8_t *t = util_GetTokFromKey(&inputMode);
+            uint8_t *tok = util_GetTokFromKey(&inputMode);
 
-            if (!((*t >= OS_TOK_0 && *t <= OS_TOK_9) || (*t >= OS_TOK_A && *t <= OS_TOK_THETA))) {
+            if (!((*tok >= OS_TOK_0 && *tok <= OS_TOK_9) || (*tok >= OS_TOK_A && *tok <= OS_TOK_THETA))) {
                 continue;
             }
 
-            if (total < 37) {
-                uint8_t index = *t - OS_TOK_0;
-
-                if (index > 9) {
-                    index -= OS_TOK_A - OS_TOK_9 - 1;
-                } else if (index) {
-                    index--; // 1 = 0th index, .. 9 = 8th index
-                } else {
-                    index = 9; // 0 = 9th index
-                }
+            if (total < 37 || *submenuData[submenu] != MENU_TYPE_TOK) {
+                uint8_t index = menu_TokensMenuIndexFromTok(tok);
 
                 if (index < total) {
-                    uint8_t *tok;
-
-                    if (*(uint8_t *)submenuData[submenu] == MENU_TYPE_TOK) {
-                        tok = util_SeekTok(submenuData[submenu] + 1, index);
-                        memcpy(os_PixelShadow, tok, asm_misc_GetTokSize(tok));
-                        *(os_PixelShadow + asm_misc_GetTokSize(tok)) = '\0';
-                    } else if (*(uint8_t *)submenuData[submenu] == MENU_TYPE_SUBMENU) {
-                        tok = menu_TokensOpen(*(void **)(submenuData[submenu] + 1 + sizeof(uint8_t *) * index) +
-                                               strlen(*(char **)(submenuData[submenu] + 1 + sizeof(uint8_t *) * index)) + 1);
-                        memcpy(os_PixelShadow, tok, asm_misc_GetTokSize(tok));
-                        *(os_PixelShadow + asm_misc_GetTokSize(tok)) = '\0';
-                    } else if (*(uint8_t *)submenuData[submenu] == MENU_TYPE_PRGM) {
-                        asm_misc_ReverseCopy(os_PixelShadow + 1, os_PixelShadow + sizeof(uint8_t) * index * 9, sizeof(uint8_t) * 9);
-                        *(uint8_t *)os_PixelShadow = OS_TOK_PRGM;
-                    } else if (*(uint8_t *)submenuData[submenu] == MENU_TYPE_LIST) {
-                        if (*(uint8_t *)(os_PixelShadow + sizeof(uint8_t) * index * 9 + 1) <= OS_TOK_LIST_L6) {
-                            asm_misc_ReverseCopy(os_PixelShadow, os_PixelShadow + sizeof(uint8_t) * index * 9, sizeof(uint8_t) * 9);
-                        } else {
-                            *(uint8_t *)os_PixelShadow = OS_TOK_LIST_L;
-                            asm_misc_ReverseCopy(os_PixelShadow + 1, os_PixelShadow + sizeof(uint8_t) * index * 9 + 1, sizeof(uint8_t) * 8);
-                        }
-                    }
-
+                    menu_TokensLoadReturnData(submenuData[submenu], index);
                     return os_PixelShadow;
                 }
             } else { // Catalog jumps alphabetically instead
-                if (*t <= OS_TOK_9) {
+                if (*tok <= OS_TOK_9) {
                     continue;
                 }
 
-                uint8_t index = *t - OS_TOK_A;
+                uint8_t index = *tok - OS_TOK_A;
                 selected = catalogOfs[index];
                 start = catalogOfs[index];
             }
