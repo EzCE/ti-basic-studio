@@ -199,6 +199,7 @@ static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
 
                 fontlib_SetCursorPosition(42, 2 + *row * 16);
             }
+
             fontlib_DrawGlyph(TOKEN_STRING[i]);
         }
 
@@ -240,6 +241,11 @@ void ui_UpdateText(void) {
 
     for (uint8_t row = 0; row < 14; row++) {
         textStart = ui_PrintLine(textStart, &row, currentLine);
+
+        if (textStart == NULL) {
+            break;
+        }
+
         currentLine += (*(textStart - 1) == OS_TOK_NEWLINE);
 
         if (textStart > studioContext.eofPtr) {
