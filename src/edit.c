@@ -65,7 +65,7 @@ void edit_CursorLeft(void) {
     studioContext.column = 0;
     studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr, &studioContext.row);
 
-    if (row == studioContext.row && row) {
+    if (row == studioContext.row) {
         studioContext.row -= 1;
 
         if (studioContext.cursorPtr != EDIT_BUFFER) {

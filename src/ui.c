@@ -23,6 +23,10 @@
 
 // Draw scrollbar
 void ui_DrawScrollbar(unsigned int x, uint8_t y, uint8_t boxHeight, unsigned int totalLines, unsigned int startLine, uint8_t linesPerPage) {
+    if (startLine > totalLines - linesPerPage && linesPerPage <= totalLines) {
+        startLine = totalLines - linesPerPage;
+    }
+
     unsigned int scrollBarLength = (float)boxHeight / ((float)totalLines / (float)linesPerPage) + 1;
     uint8_t scrollOffset = (float)boxHeight / (float)totalLines * (float)startLine;
 

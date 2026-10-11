@@ -235,6 +235,7 @@ _asm_files_LineStart:
     add hl, de
     jr z, _asm_files_LineStart.next ; hit start of file
     jr c, _asm_files_LineStart.fileStart
+    inc bc
 
 _asm_files_LineStart.findStart:
     ld a, ti.tEnter
@@ -359,7 +360,9 @@ _asm_files_PreviousLine:
     push hl
     pop bc
     add hl, de
+    jr z, _asm_files_PreviousLine.next ; hit start of file
     jr c, _asm_files_PreviousLine.fileStart
+    inc bc
 
 _asm_files_PreviousLine.findStart:
     ld a, ti.tEnter
