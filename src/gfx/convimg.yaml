@@ -12,6 +12,10 @@ palettes:
       - color: {index: 8, r: 108, g: 113, b: 196}  # Parenthesis
       - color: {index: 9, r: 255, g: 124, b: 89}   # Strings
       - color: {index: 10, r: 101, g: 123, b: 131} # Comments
+      - color: {index: 11, r: 57, g: 111, b: 226}  # Brace color 1
+      - color: {index: 12, r: 165, g: 170, b: 66}  # Brace color 2
+      - color: {index: 13, r: 123, g: 65, b: 0}    # Brace color 3
+      - color: {index: 14, r: 255, g: 89, b: 82}   # Errors
   - name: darkPalette
     fixed-entries:
       - color: {index: 0, r: 38, g: 50, b: 56}     # Background
@@ -25,6 +29,10 @@ palettes:
       - color: {index: 8, r: 255, g: 203, b: 107}  # Parenthesis
       - color: {index: 9, r: 255, g: 124, b: 89}   # Strings
       - color: {index: 10, r: 132, g: 164, b: 228} # Variables
+      - color: {index: 11, r: 250, g: 237, b: 112} # Brace color 1
+      - color: {index: 12, r: 199, g: 146, b: 234} # Brace color 2
+      - color: {index: 13, r: 57, g: 111, b: 226}  # Brace color 3
+      - color: {index: 14, r: 181, g: 28, b: 33}   # Errors
 
 
 outputs:

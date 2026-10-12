@@ -270,16 +270,12 @@ uint8_t util_GetTokColor(uint8_t *tok) {
         *tok == OS_TOK_ANS ||
         (*tok >= OS_TOK_MATRIX && *tok <= OS_TOK_EQU) ||
         (*tok == OS_TOK_PIC && *tok <= OS_TOK_SYS) ||
-        *tok == OS_TOK_STR) {
+        *tok == OS_TOK_STR || *tok == OS_TOK_SYS) {
 
         return TEXT_VARIABLE;
     }
 
-    if ((*tok == OS_TOK_PI) ||
-        (*tok >= OS_TOK_RADIAN && *tok <= OS_TOK_FLOAT) ||
-        (*tok >= OS_TOK_FUNC && *tok <= OS_TOK_SEQM) ||
-        (*tok >= OS_TOK_HISTOGRAM && *tok <= OS_TOK_HISTOGRAM)) {
-
+    if (*tok == OS_TOK_PI || *tok == OS_TOK_IMAGINARY) {
         return TEXT_CONSTANT;
     }
 
@@ -288,6 +284,7 @@ uint8_t util_GetTokColor(uint8_t *tok) {
         (*tok >= OS_TOK_ROUND && *tok <= OS_TOK_FMAX) ||
         (*tok == OS_TOK_CUBIC_REG) ||
         (*tok == OS_TOK_QUART_REG) ||
+        (*tok >= OS_TOK_FIX && *tok <= OS_TOK_DEPEND_ASK) ||
         (*tok >= OS_TOK_TRACE && *tok <= OS_TOK_GETKEY) ||
         (*tok >= OS_TOK_INT && *tok <= OS_TOK_INV_TANH && *tok != OS_TOK_2BYTE) ||
         (*tok >= OS_TOK_INPUT && *tok <= OS_TOK_PLOTS_OFF) ||
@@ -308,7 +305,8 @@ uint8_t util_GetTokColor(uint8_t *tok) {
             return TEXT_CONTROL;
         }
 
-        if (*tok >= OS_TOK_LEFT && *tok <= OS_TOK_RIGHT) {
+        if ((*tok >= OS_TOK_LEFT && *tok <= OS_TOK_RIGHT) ||
+            (*tok == OS_TOK_CONST_E)) {
             return TEXT_CONSTANT;
         }
 

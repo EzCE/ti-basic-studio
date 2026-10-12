@@ -53,6 +53,19 @@ enum {
     TEXT_PARENTHESIS,   /* Text color for parenthesis. */
     TEXT_STRING,        /* Text color for strings. */
     TEXT_VARIABLE,      /* Text color for variables. */
+    TEXT_BRACE_1,       /* First text color for braces. */
+    TEXT_BRACE_2,       /* Second text color for braces. */
+    TEXT_BRACE_3,       /* Third text color for braces. */
+    TEXT_ERROR,         /* Text color for errors. */
+};
+
+/**
+ * Types of braces for highlighting.
+ */
+enum {
+    BRACE_PAREN,        /* Parentheses. */
+    BRACE_CURLY,        /* Curly braces. */
+    BRACE_SQUARE,       /* Square bracket. */
 };
 
 /**
@@ -137,26 +150,23 @@ enum {
 #define MAX_INPUT_LENGTH    9
 
 /**
- * Different modes for the ui_UpdateText function.
- */
-#define UPDATE_ALL          0       /* Update all text currently on screen. */
-#define UPDATE_TOP          1       /* Update only the top row of text on screen. */
-#define UPDATE_BOTTOM       2       /* Update only the bottom row of text on screen. */
-
-/**
  * Submenu types.
  */
-#define MENU_TYPE_TOK       1       /* Submenu of tokens. */
-#define MENU_TYPE_SUBMENU   2       /* Submenu of additional submenus. */
-#define MENU_TYPE_PRGM      3       /* Submenu of programs. */
-#define MENU_TYPE_LIST      4       /* Submenu of lists. */
+enum {
+    MENU_TYPE_TOK = 1,  /* Submenu of tokens. */
+    MENU_TYPE_SUBMENU,  /* Submenu of additional submenus. */
+    MENU_TYPE_PRGM,     /* Submenu of programs. */
+    MENU_TYPE_LIST,     /* Submenu of lists. */
+};
 
 /**
  * FindFiles types.
  */
-#define FIND_TYPE_LISTS     0       /* Find all lists. */
-#define FIND_TYPE_BASIC     1       /* Find all TI-BASIC programs. */
-#define FIND_TYPE_PRGMS     2       /* Find all programs. */
+enum {
+    FIND_TYPE_LISTS,    /* Find all lists. */
+    FIND_TYPE_BASIC,    /* Find all TI-BASIC programs. */
+    FIND_TYPE_PRGMS,    /* Find all programs. */
+};
 
 /**
  * Editor preferences struct, saved in the AppVar.

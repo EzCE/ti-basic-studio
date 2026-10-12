@@ -18,6 +18,7 @@
 #include <fontlibc.h>
 #include <graphx.h>
 #include <stdint.h>
+#include <string.h>
 #include <ti/real.h>
 #include <ti/tokens.h>
 
@@ -164,9 +165,50 @@ static bool ui_CheckIsString(uint8_t *dataStart) {
     return isString;
 }
 
+static void ui_HighlightBrace(char c, int8_t *openBraces) {
+    uint8_t type = 0;
+    bool rightBrace = false;
+
+    switch (c) {
+        case ')':
+            rightBrace = true;
+        case '(':
+            type = BRACE_PAREN;
+            break;
+        case '}':
+            rightBrace = true;
+        case '{':
+            type = BRACE_CURLY;
+            break;
+        case ']':
+            rightBrace = true;
+        case '\xC1': // [
+            type = BRACE_SQUARE;
+            break;
+        case ':':
+        case '\x1C': // ->
+            memset(openBraces, 0, 3);
+        default:
+            return;
+    }
+
+    if (rightBrace) {
+        if (--openBraces[type] < 0) {
+            openBraces[type] = 0;
+            fontlib_SetForegroundColor(TEXT_ERROR);
+        } else {
+            fontlib_SetForegroundColor(TEXT_BRACE_1 + (openBraces[type] % 3));
+        }
+    } else {
+        fontlib_SetForegroundColor(TEXT_BRACE_1 + (openBraces[type]++ % 3));
+    }
+}
+
 // Print a line
 static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
     bool isString = ui_CheckIsString(data); // TODO handle custom lists, program names similarly
+    int8_t openBraces[3] = {0, 0, 0};
+
     fontlib_SetCursorPosition(0, 2 + *row * 16);
     fontlib_SetForegroundColor(TEXT_DEFAULT);
 
@@ -202,6 +244,10 @@ static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
                 }
 
                 fontlib_SetCursorPosition(42, 2 + *row * 16);
+            }
+
+            if (!isString) {
+                ui_HighlightBrace(TOKEN_STRING[i], openBraces);
             }
 
             fontlib_DrawGlyph(TOKEN_STRING[i]);
