@@ -246,8 +246,10 @@ static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
                 fontlib_SetCursorPosition(42, 2 + *row * 16);
             }
 
-            if (!isString) {
-                ui_HighlightBrace(TOKEN_STRING[i], openBraces);
+            if (!isString && *data != OS_TOK_MATRIX) { // Don't highlight braces in strings or matrix names
+                if (i == tokLength - 1 && !(tokLength > 1 && TOKEN_STRING[i] == ')')) {
+                    ui_HighlightBrace(TOKEN_STRING[i], openBraces);
+                }
             }
 
             fontlib_DrawGlyph(TOKEN_STRING[i]);

@@ -269,13 +269,15 @@ uint8_t util_GetTokColor(uint8_t *tok) {
     if ((*tok >= OS_TOK_A && *tok <= OS_TOK_THETA) ||
         *tok == OS_TOK_ANS ||
         (*tok >= OS_TOK_MATRIX && *tok <= OS_TOK_EQU) ||
-        (*tok == OS_TOK_PIC && *tok <= OS_TOK_SYS) ||
-        *tok == OS_TOK_STR || *tok == OS_TOK_SYS) {
+        (*tok >= OS_TOK_PIC && *tok <= OS_TOK_SYS) ||
+        *tok == OS_TOK_STR) {
 
         return TEXT_VARIABLE;
     }
 
-    if (*tok == OS_TOK_PI || *tok == OS_TOK_IMAGINARY) {
+    if (*tok == OS_TOK_PI || *tok == OS_TOK_IMAGINARY || *tok == OS_TOK_BOXPLOT ||
+        (*tok >= OS_TOK_HISTOGRAM && *tok <= OS_TOK_SCATTER)) {
+
         return TEXT_CONSTANT;
     }
 
@@ -284,6 +286,7 @@ uint8_t util_GetTokColor(uint8_t *tok) {
         (*tok >= OS_TOK_ROUND && *tok <= OS_TOK_FMAX) ||
         (*tok == OS_TOK_CUBIC_REG) ||
         (*tok == OS_TOK_QUART_REG) ||
+        (*tok >= OS_TOK_RADIAN && *tok <= OS_TOK_FLOAT) ||
         (*tok >= OS_TOK_FIX && *tok <= OS_TOK_DEPEND_ASK) ||
         (*tok >= OS_TOK_TRACE && *tok <= OS_TOK_GETKEY) ||
         (*tok >= OS_TOK_INT && *tok <= OS_TOK_INV_TANH && *tok != OS_TOK_2BYTE) ||
@@ -299,15 +302,17 @@ uint8_t util_GetTokColor(uint8_t *tok) {
         tok++;
 
         if (*tok == OS_TOK_GRAPH_STYLE ||
-            *tok == OS_TOK_DELVAR ||
-            *tok == OS_TOK_WAIT) {
+            *tok == OS_TOK_DELVAR) {
 
             return TEXT_CONTROL;
         }
 
-        if ((*tok >= OS_TOK_LEFT && *tok <= OS_TOK_RIGHT) ||
-            (*tok == OS_TOK_CONST_E)) {
+        if (*tok == OS_TOK_CONST_E || *tok == OS_TOK_MODBOXPLOT || *tok == OS_TOK_NORMPROBPLOT) {
             return TEXT_CONSTANT;
+        }
+
+        if (*tok >= OS_TOK_A_ACUTE && *tok != OS_TOK_GARBAGE_COLLECT) {
+            return TEXT_DEFAULT;
         }
 
         return TEXT_LABEL;
@@ -318,13 +323,26 @@ uint8_t util_GetTokColor(uint8_t *tok) {
 
         if (*tok == OS_TOK_OPEN_LIB ||
             *tok == OS_TOK_EXEC_LIB ||
-            *tok == OS_TOK_GRAPH_COLOR) {
+            *tok == OS_TOK_GRAPH_COLOR ||
+            *tok == OS_TOK_WAIT) {
 
             return TEXT_CONTROL;
         }
 
-        if (*tok >= OS_TOK_MATHPRINT && *tok <= OS_TOK_DARKGREY) {
+        if (*tok >= OS_TOK_IMAGE_1 && *tok <= OS_TOK_IMAGE_0) {
+            return TEXT_VARIABLE;
+        }
+
+        if ((*tok >= OS_TOK_BLUE && *tok <= OS_TOK_DARKGREY) ||
+            (*tok >= OS_TOK_LEFT && *tok <= OS_TOK_RIGHT)) {
+
             return TEXT_CONSTANT;
+        }
+
+        if ((*tok >= OS_TOK_MATHPRINTBOX && *tok < OS_TOK_SWAP_IMPROPER) ||
+            (*tok >= OS_TOK_QUARTILES_SETTING && *tok <= OS_TOK_W_N_ADD_1) ||
+            (*tok >= OS_TOK_EXECUTE_PROGRAM && *tok <= OS_TOK_QUIT_EDITOR)) {
+            return TEXT_DEFAULT;
         }
 
         return TEXT_LABEL;
