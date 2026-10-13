@@ -165,6 +165,66 @@ static bool ui_CheckIsString(uint8_t *dataStart) {
     return isString;
 }
 
+static bool ui_CheckIsList(uint8_t *dataStart) {
+    bool isList = true;
+
+    for (unsigned int i = 0; i < 5; i++) {
+        if (*dataStart == OS_TOK_LIST_L) {
+            isList = true;
+            break;
+        }
+
+        if (!((*dataStart >= OS_TOK_A && *dataStart <= OS_TOK_THETA) ||
+            (*dataStart >= OS_TOK_0 && *dataStart <= OS_TOK_9))) {
+
+            isList = false;
+            break;
+        }
+
+        dataStart -= asm_misc_GetPrevTokSize(dataStart);
+    }
+
+    if (*dataStart != OS_TOK_LIST_L) {
+        isList = false;
+    }
+
+    if ((*(dataStart + 1) >= OS_TOK_0 && *(dataStart + 1) <= OS_TOK_9)) {
+        isList = false;
+    }
+
+    return isList;
+}
+
+static bool ui_CheckIsPrgm(uint8_t *dataStart) {
+    bool isList = true;
+
+    for (unsigned int i = 0; i < 8; i++) {
+        if (*dataStart == OS_TOK_PRGM) {
+            isList = true;
+            break;
+        }
+
+        if (!((*dataStart >= OS_TOK_A && *dataStart <= OS_TOK_THETA) ||
+            (*dataStart >= OS_TOK_0 && *dataStart <= OS_TOK_9))) {
+
+            isList = false;
+            break;
+        }
+
+        dataStart -= asm_misc_GetPrevTokSize(dataStart);
+    }
+
+    if (*dataStart != OS_TOK_PRGM) {
+        isList = false;
+    }
+
+    if ((*(dataStart + 1) >= OS_TOK_0 && *(dataStart + 1) <= OS_TOK_9)) {
+        isList = false;
+    }
+
+    return isList;
+}
+
 static void ui_HighlightBrace(char c, int8_t *openBraces) {
     uint8_t type = 0;
     bool rightBrace = false;
@@ -249,6 +309,12 @@ static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
             if (!isString && *data != OS_TOK_MATRIX) { // Don't highlight braces in strings or matrix names
                 if (i == tokLength - 1 && !(tokLength > 1 && TOKEN_STRING[i] == ')')) {
                     ui_HighlightBrace(TOKEN_STRING[i], openBraces);
+                }
+
+                if (ui_CheckIsList(data)) {
+                    fontlib_SetForegroundColor(TEXT_VARIABLE);
+                } else if (ui_CheckIsPrgm(data)) {
+                    fontlib_SetForegroundColor(TEXT_LABEL);
                 }
             }
 
