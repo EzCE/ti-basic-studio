@@ -343,16 +343,18 @@ static void menu_TokensLoadReturnData(uint8_t *menudat, uint16_t selected) {
         memcpy(os_PixelShadow, tok, asm_misc_GetTokSize(tok));
         *(os_PixelShadow + asm_misc_GetTokSize(tok)) = '\0';
     } else if (*menudat == MENU_TYPE_PRGM) {
-        asm_misc_ReverseCopy(os_PixelShadow + 1, os_PixelShadow + selected * 9, 9);
+        asm_misc_ReverseCopy(os_PixelShadow + 1, os_PixelShadow + selected * 9, 8);
         *os_PixelShadow = OS_TOK_PRGM;
     } else if (*menudat == MENU_TYPE_LIST) {
         if (*(os_PixelShadow + selected * 9 + 1) <= OS_TOK_LIST_L6) {
-            asm_misc_ReverseCopy(os_PixelShadow, os_PixelShadow + selected * 9, 9);
+            asm_misc_ReverseCopy(os_PixelShadow, os_PixelShadow + selected * 9, 8);
         } else {
             *os_PixelShadow = OS_TOK_LIST_L;
             asm_misc_ReverseCopy(os_PixelShadow + 1, os_PixelShadow + selected * 9 + 1, 8);
         }
     }
+
+    *(os_PixelShadow + 1 + 8) = '\0';
 }
 
 uint8_t *menu_TokensOpen(void *menu) {
