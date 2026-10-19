@@ -33,17 +33,21 @@ void edit_CursorRight(void) {
 
     studioContext.column += asm_misc_TokToString(studioContext.cursorPtr);
 
-    if (studioContext.column >= 38 || *studioContext.cursorPtr == OS_TOK_NEWLINE) {
-        if (studioContext.column >= 38) {
-            studioContext.column -= 38;
-        } else {
-            studioContext.column = 0;
-        }
-
+    if (*studioContext.cursorPtr == OS_TOK_NEWLINE) {
+        studioContext.column = 0;
         studioContext.row += 1;
+        studioContext.cursorPtr += 1;
+        return;
     }
 
     studioContext.cursorPtr += asm_misc_GetTokSize(studioContext.cursorPtr);
+
+    if (studioContext.column >= 38) {
+        if (!(studioContext.column == 38 && *studioContext.cursorPtr == OS_TOK_NEWLINE)) {
+            studioContext.column -= 38;
+            studioContext.row += 1;
+        }
+    }
 
     return;
 }
@@ -61,16 +65,15 @@ void edit_CursorLeft(void) {
         return;
     }
 
-    int8_t row = studioContext.row;
     studioContext.column = 0;
-    studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr, &studioContext.row);
 
-    if (row == studioContext.row) {
+    // Maybe check if cursorPtr == EDIT_BUFFER here? I don't think it's needed though
+
+    if (*prevTok == OS_TOK_NEWLINE) {
         studioContext.row -= 1;
-
-        if (studioContext.cursorPtr != EDIT_BUFFER) {
-            studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr - 1, &studioContext.row);
-        }
+        studioContext.cursorPtr = asm_files_LineStart(prevTok, &studioContext.row);
+    } else {
+        studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr, &studioContext.row);
     }
 
     while (studioContext.cursorPtr != prevTok) {

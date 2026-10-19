@@ -240,7 +240,7 @@ _asm_files_LineStart:
 _asm_files_LineStart.findStart:
     ld a, ti.tEnter
     cpdr
-    jr nz, _asm_files_LineStart.next ; hit start of file
+    jr nz, _asm_files_LineStart.fileStart ; hit start of file
     call ti.Isa2ByteTok
     jr z, _asm_files_LineStart.findStart
     inc hl
@@ -271,9 +271,17 @@ _asm_files_LineStart.loop:
     pop bc
     add a, b
     sub a, 38
+    jr z, _asm_files_LineStart.checkNewline
     jr nc, _asm_files_LineStart.line
     add a, 38
     jr _asm_files_LineStart.loop
+
+_asm_files_LineStart.checkNewline:
+    ld b, a
+    ld a, (hl)
+    cp a, ti.tEnter
+    ld a, b
+    jr z, _asm_files_LineStart.loop
 
 _asm_files_LineStart.line:
     push hl
@@ -311,6 +319,7 @@ _asm_files_NextLine.loop:
     pop bc
     add a, b
     sub a, 38
+    jr z, _asm_files_NextLine.checkNewline
     jr nc, _asm_files_NextLine.return
     add a, 38
     push af
@@ -319,9 +328,16 @@ _asm_files_NextLine.loop:
     pop af
     jr _asm_files_NextLine.loop
 
+_asm_files_NextLine.checkNewline:
+    call _GetTokSize
+    call ti.AddHLAndA
+    ld a, (hl)
+    cp a, ti.tEnter
+    jr nz, $ + 3
+
 _asm_files_NextLine.hitNewline:
-    xor a, a
     inc hl
+    xor a, a
 
 _asm_files_NextLine.return:
     pop iy
@@ -367,7 +383,7 @@ _asm_files_PreviousLine:
 _asm_files_PreviousLine.findStart:
     ld a, ti.tEnter
     cpdr
-    jr nz, _asm_files_PreviousLine.next ; hit start of file
+    jr nz, _asm_files_PreviousLine.fileStart ; hit start of file
     call ti.Isa2ByteTok
     jr z, _asm_files_PreviousLine.findStart
     inc hl
