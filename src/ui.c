@@ -196,18 +196,18 @@ static bool ui_CheckIsList(uint8_t *dataStart) {
 }
 
 static bool ui_CheckIsPrgm(uint8_t *dataStart) {
-    bool isList = true;
+    bool isPrgm = true;
 
     for (unsigned int i = 0; i < 8; i++) {
         if (*dataStart == OS_TOK_PRGM) {
-            isList = true;
+            isPrgm = true;
             break;
         }
 
         if (!((*dataStart >= OS_TOK_A && *dataStart <= OS_TOK_THETA) ||
             (*dataStart >= OS_TOK_0 && *dataStart <= OS_TOK_9))) {
 
-            isList = false;
+            isPrgm = false;
             break;
         }
 
@@ -215,14 +215,40 @@ static bool ui_CheckIsPrgm(uint8_t *dataStart) {
     }
 
     if (*dataStart != OS_TOK_PRGM) {
-        isList = false;
+        isPrgm = false;
     }
 
     if ((*(dataStart + 1) >= OS_TOK_0 && *(dataStart + 1) <= OS_TOK_9)) {
-        isList = false;
+        isPrgm = false;
     }
 
-    return isList;
+    return isPrgm;
+}
+
+static bool ui_CheckIsLabel(uint8_t *dataStart) {
+    bool isLabel = true;
+
+    for (unsigned int i = 0; i < 2; i++) {
+        if (i && (*dataStart == OS_TOK_LBL || *dataStart == OS_TOK_GOTO)) {
+            isLabel = true;
+            break;
+        }
+
+        if (!((*dataStart >= OS_TOK_A && *dataStart <= OS_TOK_THETA) ||
+            (*dataStart >= OS_TOK_0 && *dataStart <= OS_TOK_9))) {
+
+            isLabel = false;
+            break;
+        }
+
+        dataStart -= asm_misc_GetPrevTokSize(dataStart);
+    }
+
+    if (*dataStart != OS_TOK_LBL && *dataStart != OS_TOK_GOTO) {
+        isLabel = false;
+    }
+
+    return isLabel;
 }
 
 static void ui_HighlightBrace(char c, int8_t *openBraces) {
@@ -313,7 +339,7 @@ static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
 
                 if (ui_CheckIsList(data)) {
                     fontlib_SetForegroundColor(TEXT_VARIABLE);
-                } else if (ui_CheckIsPrgm(data)) {
+                } else if (ui_CheckIsPrgm(data) || ui_CheckIsLabel(data)) {
                     fontlib_SetForegroundColor(TEXT_LABEL);
                 }
             }
