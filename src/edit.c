@@ -26,6 +26,77 @@
 #include <time.h>
 #include <ti/tokens.h>
 
+uint8_t *edit_LineStart(uint8_t *cursorPtr, int8_t *row) {
+    if (cursorPtr == EDIT_BUFFER) {
+        return cursorPtr;
+    }
+
+    int charCount = 0;
+    uint8_t *newCursorPtr = cursorPtr;
+
+    do {
+        if (*newCursorPtr != OS_TOK_NEWLINE) {
+            charCount += asm_misc_TokToString(newCursorPtr);
+        }
+
+        if (newCursorPtr != EDIT_BUFFER) {
+            newCursorPtr -= asm_misc_GetPrevTokSize(newCursorPtr);
+        } else {
+            newCursorPtr--; // Exit this way so we can return newCursorPtr + 1
+        }
+    } while (newCursorPtr >= EDIT_BUFFER && *newCursorPtr != OS_TOK_NEWLINE);
+
+    *row -= (charCount - 1) / 38;
+
+    return newCursorPtr + 1;
+}
+
+uint8_t edit_NextLine(uint8_t **currentLine, uint8_t charOfs) {
+    int8_t newCharOfs = -charOfs;
+    uint8_t *currentTok = *currentLine;
+    uint8_t currentTokWidth = asm_misc_TokToString(currentTok);
+
+    while (newCharOfs + currentTokWidth <= 38 && *currentTok != OS_TOK_NEWLINE) {
+        newCharOfs += currentTokWidth;
+        currentTok += asm_misc_GetTokSize(currentTok);
+        currentTokWidth = asm_misc_TokToString(currentTok);
+    }
+
+    if (*currentTok == OS_TOK_NEWLINE) {
+        *currentLine = currentTok + 1;
+        return 0;
+    }
+
+    *currentLine = currentTok;
+
+    return 38 - newCharOfs;
+}
+
+uint8_t edit_PreviousLine(uint8_t **currentLine) {
+    if (*currentLine == EDIT_BUFFER) {
+        return 0;
+    }
+
+    int8_t newRow = 0;
+
+    if (*(*currentLine - asm_misc_GetPrevTokSize(*currentLine)) == OS_TOK_NEWLINE) {
+        *currentLine -= 1;
+        newRow -= 1;
+    }
+
+    uint8_t *previousLine = edit_LineStart(*currentLine, &newRow);
+    uint8_t charOfs = 0;
+
+    while (newRow < -1) {
+        charOfs = edit_NextLine(&previousLine, charOfs);
+        newRow++;
+    }
+
+    *currentLine = previousLine;
+
+    return charOfs;
+}
+
 void edit_CursorRight(void) {
     if (studioContext.cursorPtr == studioContext.eofPtr) {
         return;
@@ -67,13 +138,11 @@ void edit_CursorLeft(void) {
 
     studioContext.column = 0;
 
-    // Maybe check if cursorPtr == EDIT_BUFFER here? I don't think it's needed though
-
     if (*prevTok == OS_TOK_NEWLINE) {
         studioContext.row -= 1;
-        studioContext.cursorPtr = asm_files_LineStart(prevTok, &studioContext.row);
+        studioContext.cursorPtr = edit_LineStart(prevTok, &studioContext.row);
     } else {
-        studioContext.cursorPtr = asm_files_LineStart(studioContext.cursorPtr, &studioContext.row);
+        studioContext.cursorPtr = edit_LineStart(studioContext.cursorPtr, &studioContext.row);
     }
 
     while (studioContext.cursorPtr != prevTok) {
@@ -137,7 +206,7 @@ static void edit_FixPageScroll(void) {
             studioContext.newlineStart -= 1;
         }
 
-        studioContext.charOfs = asm_files_PreviousLine(&(studioContext.pagePtr));
+        studioContext.charOfs = edit_PreviousLine(&(studioContext.pagePtr));
         studioContext.row += 1;
         studioContext.lineStart -= 1;
     }
@@ -145,7 +214,7 @@ static void edit_FixPageScroll(void) {
     while (studioContext.row > 13) {
         needRedraw = true;
 
-        studioContext.charOfs = asm_files_NextLine(&(studioContext.pagePtr), studioContext.charOfs);
+        studioContext.charOfs = edit_NextLine(&(studioContext.pagePtr), studioContext.charOfs);
         studioContext.row -= 1;
         studioContext.lineStart += 1;
 

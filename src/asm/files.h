@@ -57,32 +57,6 @@ bool asm_files_CheckFileExists(char *name, uint8_t type);
 void asm_files_CountLines(unsigned int *newlineCount, unsigned int *lineCount, uint8_t *eofPtr);
 
 /**
- * @brief Returns a pointer to the start of the line and decrements the row value accordingly.
- * 
- * @param cursorPtr Pointer to the current cursor location.
- * @param row Pointer to the cursor row value.
- * @return char* Pointer to the start of the line the cursor is in.
- */
-uint8_t *asm_files_LineStart(uint8_t *cursorPtr, int8_t *row);
-
-/**
- * @brief Gets a pointer to the beginning of the next word-wrapped line.
- *
- * @param currentLine Address of pointer to the beginning byte of the current line.
- * @param charOfs Character offset into token for the current line.
- * @return uint8_t Character offset into token for the next line.
- */
-uint8_t asm_files_NextLine(uint8_t **currentLine, uint8_t charOfs);
-
-/**
- * @brief Gets a pointer to the beginning of the previous word-wrapped line.
- *
- * @param currentLine Address of pointer to the beginning byte of the current line.
- * @return uint8_t Character offset into token for the previous line.
- */
-uint8_t asm_files_PreviousLine(uint8_t **currentLine);
-
-/**
  * @brief Creates a protected program containing the data at ti.vRam.
  *
  * @param size Size of the program / data.

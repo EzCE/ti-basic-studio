@@ -141,12 +141,12 @@ char *util_StringInputBox(unsigned int x, uint8_t y, uint8_t stringLength, uint8
                     asm_misc_TokToString(util_GetTokFromKey(&inputMode));
                 }
 
-                if ((os_OP3[1] == '\0') && ((os_OP3[0] >= 'A' && os_OP3[0] <= 'Z') || (os_OP3[0] >= '0' && os_OP3[0] <= '9') || os_OP3[0] == '\x5B')) {
+                if ((TOKEN_STRING[1] == '\0') && ((TOKEN_STRING[0] >= 'A' && TOKEN_STRING[0] <= 'Z') || (TOKEN_STRING[0] >= '0' && TOKEN_STRING[0] <= '9') || TOKEN_STRING[0] == '\x5B')) {
                     for (uint8_t i = stringLength - 1; i != currentOffset; i--) {
                         input[i] = input[i - 1];
                     }
 
-                    input[currentOffset] = os_OP3[0];
+                    input[currentOffset] = TOKEN_STRING[0];
                     charCount++;
                     currentOffset++;
                 }

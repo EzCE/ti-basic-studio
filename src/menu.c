@@ -253,7 +253,7 @@ static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint16
 
         if (menuType == MENU_TYPE_TOK) {
             asm_misc_TokToString(menudat);
-            fontlib_DrawString((char *)os_OP3);
+            fontlib_DrawString(TOKEN_STRING);
             menudat += asm_misc_GetTokSize(menudat);
         } else if (menuType == MENU_TYPE_SUBMENU) {
             fontlib_DrawString(*(char **)menudat);
@@ -267,7 +267,7 @@ static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint16
 
             if (*(name + 1) <= OS_TOK_LIST_L6) {
                 asm_misc_TokToString((uint8_t *)name);
-                fontlib_DrawString((char *)os_OP3);
+                fontlib_DrawString(TOKEN_STRING);
             } else {
                 fontlib_DrawString(name + 1);
             }

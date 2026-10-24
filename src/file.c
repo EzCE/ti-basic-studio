@@ -15,7 +15,6 @@
 #include "ui.h"
 #include "asm/files.h"
 #include "asm/spi.h"
-#include "gfx/gfx.h"
 
 #include <fileioc.h>
 #include <fontlibc.h>

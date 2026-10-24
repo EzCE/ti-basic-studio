@@ -5,7 +5,7 @@
  * By RoccoLox Programs and TIny_Hacker
  * Copyright 2022 - 2026
  * License: GPL-3.0
- * Last Build: October 18, 2026
+ * Last Build: October 24, 2026
  * Version: 0.0.0
  * 
  * --------------------------------------
@@ -18,7 +18,6 @@
 #include "menu.h"
 #include "ui.h"
 #include "utility.h"
-#include "asm/files.h"
 #include "asm/spi.h"
 
 #include <fileioc.h>
