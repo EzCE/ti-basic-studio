@@ -56,7 +56,7 @@ uint8_t edit_NextLine(uint8_t **currentLine, uint8_t charOfs) {
     uint8_t *currentTok = *currentLine;
     uint8_t currentTokWidth = asm_misc_TokToString(currentTok);
 
-    while (newCharOfs + currentTokWidth <= 38 && *currentTok != OS_TOK_NEWLINE) {
+    while (newCharOfs + currentTokWidth <= 38 && *currentTok != OS_TOK_NEWLINE && currentTok < studioContext.eofPtr) {
         newCharOfs += currentTokWidth;
         currentTok += asm_misc_GetTokSize(currentTok);
         currentTokWidth = asm_misc_TokToString(currentTok);
@@ -114,7 +114,7 @@ void edit_CursorRight(void) {
     studioContext.cursorPtr += asm_misc_GetTokSize(studioContext.cursorPtr);
 
     if (studioContext.column >= 38) {
-        if (!(studioContext.column == 38 && *studioContext.cursorPtr == OS_TOK_NEWLINE)) {
+        if (!(studioContext.column == 38 && (*studioContext.cursorPtr == OS_TOK_NEWLINE || studioContext.cursorPtr == studioContext.eofPtr))) {
             studioContext.column -= 38;
             studioContext.row += 1;
         }
@@ -230,16 +230,43 @@ static void edit_FixPageScroll(void) {
     }
 }
 
+static uint8_t edit_CharsLeftInLine(uint8_t *cursorPtr) {
+    unsigned int chars = 0;
+
+    while (*cursorPtr != OS_TOK_NEWLINE && cursorPtr < studioContext.eofPtr) {
+        chars += asm_misc_TokToString(cursorPtr);
+        cursorPtr += asm_misc_GetTokSize(cursorPtr);
+    }
+
+    return chars;
+}
+
 static void edit_Delete(void) {
     if (studioContext.fileIsSaved) {
         studioContext.fileIsSaved = false;
+    }
+
+    if (*studioContext.cursorPtr == OS_TOK_NEWLINE) {
+        studioContext.newlineCount -= 1;
+        studioContext.totalLines -= 1;
+    } else {
+        int currentCharsLeft = studioContext.column + edit_CharsLeftInLine(studioContext.cursorPtr);
+        int newCharsLeft = currentCharsLeft - asm_misc_TokToString(studioContext.cursorPtr);
+        studioContext.totalLines += ((newCharsLeft - 1) / 38) - ((currentCharsLeft - 1) / 38);
     }
 
     uint8_t size = asm_misc_GetTokSize(studioContext.cursorPtr);
     asm_misc_CopyForward(studioContext.cursorPtr, studioContext.cursorPtr + size, studioContext.eofPtr - (studioContext.cursorPtr + size));
     studioContext.eofPtr -= size;
     studioContext.fileSize -= size;
-    asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.eofPtr);
+
+    if (studioContext.column == 0 && (*studioContext.cursorPtr == OS_TOK_NEWLINE || studioContext.cursorPtr == studioContext.eofPtr)) {
+        if (studioContext.cursorPtr > EDIT_BUFFER && *(studioContext.cursorPtr - asm_misc_GetPrevTokSize(studioContext.cursorPtr)) != OS_TOK_NEWLINE) {
+            studioContext.row -= 1;
+            studioContext.column = 38;
+            studioContext.totalLines -= 1;
+        }
+    }
 }
 
 static bool edit_InsertTok(uint8_t *tok, uint8_t size) {
@@ -251,11 +278,22 @@ static bool edit_InsertTok(uint8_t *tok, uint8_t size) {
         studioContext.fileIsSaved = false;
     }
 
+    // Number of characters from the start of the current line to the next newline
+    int currentCharsLeft = studioContext.column + edit_CharsLeftInLine(studioContext.cursorPtr);
+
     asm_misc_CopyBackward(studioContext.eofPtr + size - 1, studioContext.eofPtr - 1, studioContext.eofPtr - studioContext.cursorPtr);
     studioContext.fileSize += size;
     studioContext.eofPtr += size;
     memcpy(studioContext.cursorPtr, tok, size);
-    asm_files_CountLines(&(studioContext.newlineCount), &(studioContext.totalLines), studioContext.eofPtr);
+
+    if (*studioContext.cursorPtr == OS_TOK_NEWLINE) {
+        studioContext.newlineCount += 1;
+        studioContext.totalLines += 1;
+    } else {
+        int newCharsLeft = currentCharsLeft + asm_misc_TokToString(studioContext.cursorPtr);
+        studioContext.totalLines += ((newCharsLeft - 1) / 38) - ((currentCharsLeft - 1) / 38);
+    }
+
     edit_CursorRight();
 
     return true;
