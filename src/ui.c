@@ -292,7 +292,10 @@ static void ui_HighlightBrace(char c, int8_t *openBraces) {
 
 // Print a line
 static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
-    bool isString = ui_CheckIsString(data); // TODO handle custom lists, program names similarly
+    bool isString = ui_CheckIsString(data);
+    bool isPrgm = isString ? false : ui_CheckIsPrgm(data);
+    bool isLabel = isString ? false : ui_CheckIsLabel(data);
+    bool isList = isString ? false : ui_CheckIsList(data);
     int8_t openBraces[3] = {0, 0, 0};
 
     fontlib_SetCursorPosition(0, 2 + *row * 16);
@@ -318,6 +321,26 @@ static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
                 fontlib_SetForegroundColor(TEXT_STRING);
             } else {
                 fontlib_SetForegroundColor(util_GetTokColor(data));
+
+                if (isPrgm) {
+                    if (ui_CheckIsPrgm(data)) {
+                        fontlib_SetForegroundColor(TEXT_LABEL);
+                    } else {
+                        isPrgm = false;
+                    }
+                } else if (isLabel) {
+                    if (ui_CheckIsLabel(data)) {
+                        fontlib_SetForegroundColor(TEXT_LABEL);
+                    } else {
+                        isLabel = false;
+                    }
+                } else if (isList) {
+                    if (ui_CheckIsList(data)) {
+                        fontlib_SetForegroundColor(TEXT_VARIABLE);
+                    } else {
+                        isList = true;
+                    }
+                }
             }
         }
 
@@ -332,15 +355,9 @@ static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
                 fontlib_SetCursorPosition(42, 2 + *row * 16);
             }
 
-            if (!isString && *data != OS_TOK_MATRIX) { // Don't highlight braces in strings or matrix names
+            if (!isString && *data != OS_TOK_MATRIX && studioPreferences.highlighting) { // Don't highlight braces in strings or matrix names
                 if (i == tokLength - 1 && !(tokLength > 1 && TOKEN_STRING[i] == ')')) {
                     ui_HighlightBrace(TOKEN_STRING[i], openBraces);
-                }
-
-                if (ui_CheckIsList(data)) {
-                    fontlib_SetForegroundColor(TEXT_VARIABLE);
-                } else if (ui_CheckIsPrgm(data) || ui_CheckIsLabel(data)) {
-                    fontlib_SetForegroundColor(TEXT_LABEL);
                 }
             }
 
@@ -351,6 +368,12 @@ static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
 
         if (*data == OS_TOK_DOUBLE_QUOTE) {
             isString = !isString;
+        } else if (*data == OS_TOK_PRGM) {
+            isPrgm = true;
+        } else if (*data == OS_TOK_LBL || *data == OS_TOK_GOTO) {
+            isLabel = true;
+        } else if (*data == OS_TOK_LIST_L) {
+            isList = true;
         }
     }
 
