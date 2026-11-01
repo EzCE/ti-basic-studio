@@ -99,11 +99,6 @@ enum {
 #define MAX_FILE_SIZE       65500
 
 /**
- * Maximum symbol table size.
- */
-#define MAX_SYMBOL_TABLE    11000
-
-/**
  * Error codes used in the editor and assembler.
  */
 enum {
@@ -124,25 +119,7 @@ enum {
 */
 #define EDIT_BUFFER         (uint8_t *)0xD52C00
 
-/**
- * Pointer to the start of the symbol table.
- */
-#define SYMBOL_TABLE        EDIT_BUFFER + MAX_FILE_SIZE + 128
-
-/**
- * Pointer to the start of where the assembler puts its output. (Start of VRAM)
- */
-#define OUTPUT              (uint8_t *)0xD40000
-
-/**
- * Maximum number of bytes for a token. (Highlighting)
- */
-#define MAX_TOK_LENGTH_HL   6
-
-/**
- * Maximum number of bytes for a line. (Assembling)
- */
-#define MAX_LINE_LENGTH_ASM 255
+#define MAX_ROW             13
 
 /**
  * Maximum length of input string for the util_StringInputBox function.
@@ -196,7 +173,7 @@ struct context_t {
     uint8_t charOfs;                /* Number of characters to skip when drawing the first token. */
     unsigned int newlineStart;      /* First line of the page, before word-wrap (using newline characters). */
     unsigned int lineStart;         /* First line of the page, after calculating word-wrap. */
-    int8_t row;                     /* Current row of the editor selected by the cursor (0 - 13). */
+    int8_t row;                     /* Current row of the editor selected by the cursor (0 - 12). */
     uint8_t column;                 /* Current column of the editor selected by the cursor. */
 };
 

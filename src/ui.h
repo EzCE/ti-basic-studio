@@ -72,6 +72,12 @@ void ui_NoFile(void);
 void ui_DrawCursor(bool cursorActive, bool erase);
 
 /**
+ * @brief Draw the status bar, including the byte offset, file name, and save status.
+ * 
+ */
+void ui_DrawStatusBar(void);
+
+/**
  * @brief Updates text currently on screen.
  * 
  */

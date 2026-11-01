@@ -211,7 +211,7 @@ static void edit_FixPageScroll(void) {
         studioContext.lineStart -= 1;
     }
 
-    while (studioContext.row > 13) {
+    while (studioContext.row >= MAX_ROW) {
         needRedraw = true;
 
         studioContext.charOfs = edit_NextLine(&(studioContext.pagePtr), studioContext.charOfs);
@@ -225,7 +225,7 @@ static void edit_FixPageScroll(void) {
 
     if (needRedraw) {
         // Placeholder? Maybe fix this / optimize
-        ui_DrawScrollbar(312, 14, 209, studioContext.totalLines, studioContext.lineStart, 14);
+        ui_DrawScrollbar(312, 15, 208, studioContext.totalLines, studioContext.lineStart, MAX_ROW);
         ui_UpdateText();
     }
 }
@@ -342,9 +342,7 @@ void edit_RedrawEditor(void) {
         ui_DrawUIMain(0);
         ui_UpdateText();
         ui_DrawCursor(true, false);
-        ui_DrawInputModeGlyph(studioContext.inputMode);
-        gfx_SetColor(OUTLINE);
-        gfx_Rectangle_NoClip(312, 12, 8, 2);
+        ui_DrawStatusBar();
     } else {
         ui_NoFile();
     }
@@ -455,6 +453,7 @@ void edit_OpenEditor(void) {
 
             if (!redraw) {
                 ui_DrawCursor(cursorActive, false);
+                ui_DrawStatusBar();
                 asm_spi_EndFrame();
             } else {
                 redraw = false;

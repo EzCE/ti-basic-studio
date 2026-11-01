@@ -22,36 +22,41 @@
 #include <ti/tokens.h>
 
 void menu_Error(uint8_t err) {
+    const unsigned int x = 86;
+    const uint8_t y = 94;
+    const unsigned int width = 148;
+    const uint8_t height = 34;
+
     asm_spi_BeginFrame();
     gfx_SetColor(OUTLINE);
-    gfx_FillRectangle_NoClip(81, 94, 148, 34);
+    gfx_FillRectangle_NoClip(x, y, width, height);
     gfx_SetColor(BACKGROUND);
-    gfx_FillRectangle_NoClip(83, 110, 144, 16);
+    gfx_FillRectangle_NoClip(x + 2, y + 16, width - 4, height - 18);
     fontlib_SetForegroundColor(TEXT_DEFAULT);
 
     if (err) {
-        fontlib_SetCursorPosition(137, 96);
+        fontlib_SetCursorPosition(x + 56, y + 2);
         fontlib_DrawString("Error");
     } else {
-        fontlib_SetCursorPosition(130, 96);
+        fontlib_SetCursorPosition(x + 49, y + 2);
         fontlib_DrawString("Success");
     }
 
     switch (err) {
         case ERROR_SUCCESS:
-            fontlib_SetCursorPosition(90, 112);
+            fontlib_SetCursorPosition(x + 9, y + 18);
             fontlib_DrawString("Operation complete.");
             break;
         case ERROR_UNKNOWN:
-            fontlib_SetCursorPosition(128, 112);
+            fontlib_SetCursorPosition(x + 47, y + 18);
             fontlib_DrawString("Unknown.");
             break;
         case ERROR_NO_MEM:
-            fontlib_SetCursorPosition(93, 112);
+            fontlib_SetCursorPosition(x + 12, y + 18);
             fontlib_DrawString("Not enough memory.");
             break;
         case ERROR_INVAL_NAME:
-            fontlib_SetCursorPosition(111, 112);
+            fontlib_SetCursorPosition(x + 30, y + 18);
             fontlib_DrawString("Invalid name.");
             break;
         default:
@@ -67,41 +72,46 @@ void menu_Error(uint8_t err) {
 }
 
 bool menu_Warning(uint8_t warning) {
+    const unsigned int x = 85;
+    const uint8_t y = 68;
+    const unsigned int width = 150;
+    const uint8_t height = 87;
+
     asm_spi_BeginFrame();
     gfx_SetColor(OUTLINE);
-    gfx_FillRectangle_NoClip(80, 68, 150, 87);
+    gfx_FillRectangle_NoClip(x, y, width, height);
     gfx_SetColor(BACKGROUND);
-    gfx_FillRectangle_NoClip(82, 84, 146, 69);
+    gfx_FillRectangle_NoClip(x + 2, y + 16, width - 4, height - 18);
     fontlib_SetForegroundColor(TEXT_DEFAULT);
-    fontlib_SetCursorPosition(130, 70);
+    fontlib_SetCursorPosition(x + 50, y + 2);
     fontlib_DrawString("Warning");
 
     switch (warning) {
         case WARNING_UNSAVED:
-            fontlib_SetCursorPosition(85, 85);
+            fontlib_SetCursorPosition(x + 5, y + 17);
             fontlib_DrawString("The currently opened");
-            fontlib_SetCursorPosition(85, 96);
+            fontlib_SetCursorPosition(x + 5, y + 30);
             fontlib_DrawString("file has unsaved");
-            fontlib_SetCursorPosition(85, 108);
+            fontlib_SetCursorPosition(x + 5, y + 43);
             fontlib_DrawString("changes. Do you wish");
-            fontlib_SetCursorPosition(85, 121);
+            fontlib_SetCursorPosition(x + 5, y + 56);
             fontlib_DrawString("to discard them?");
             break;
         case WARNING_EXISTS:
-            fontlib_SetCursorPosition(85, 85);
+            fontlib_SetCursorPosition(x + 5, y + 17);
             fontlib_DrawString("A program with this");
-            fontlib_SetCursorPosition(85, 96);
+            fontlib_SetCursorPosition(x + 5, y + 30);
             fontlib_DrawString("name already exists.");
-            fontlib_SetCursorPosition(85, 108);
+            fontlib_SetCursorPosition(x + 5, y + 43);
             fontlib_DrawString("Do you wish to");
-            fontlib_SetCursorPosition(85, 121);
+            fontlib_SetCursorPosition(x + 5, y + 56);
             fontlib_DrawString("overwrite it?");
             break;
     }
 
     asm_spi_EndFrame();
 
-    return menu_YesNo(83, 136, 71);
+    return menu_YesNo(x + 3, y + 68, 71);
 }
 
 static void menu_YesNoRedraw(bool returnVal, unsigned int x, uint8_t y, uint8_t buttonWidth) {
@@ -196,10 +206,11 @@ void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *men
 }
 
 static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint16_t start, uint8_t selected) {
-    unsigned int x = 38;
-    uint8_t y = 24;
-    unsigned int width = 244;
-    uint8_t height = 176;
+    const unsigned int x = 43;
+    const uint8_t y = 24;
+    const unsigned int width = 244;
+    const uint8_t height = 176;
+
     uint8_t submenus = *(uint8_t *)menu;
     uint16_t total = ((uint16_t *)(menu + 1))[submenu];
     uint8_t titleWidth = (width - 4) / submenus;

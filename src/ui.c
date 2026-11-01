@@ -45,10 +45,10 @@ void ui_DrawScrollbar(unsigned int x, uint8_t y, uint8_t boxHeight, unsigned int
 void ui_DrawInputModeGlyph(uint8_t inputMode) {
     gfx_SetColor(BACKGROUND);
     fontlib_SetForegroundColor(TEXT_DEFAULT);
-    gfx_FillRectangle_NoClip(313, 2, 5, 8);
+    gfx_FillRectangle_NoClip(312, 2, 5, 8);
 
     if (inputMode) {
-        fontlib_SetCursorPosition(312, 0);
+        fontlib_SetCursorPosition(311, 0);
 
         if (inputMode & INPUT_2ND) {
             fontlib_DrawGlyph('\x1E'); // 2nd arrow
@@ -76,11 +76,15 @@ void ui_DrawUIMain(uint8_t button) {
     // Draw the borders around the buttons and scrollbar
     gfx_SetColor(OUTLINE);
     gfx_Rectangle_NoClip(0, 223, 320, 2);
-    gfx_Rectangle_NoClip(310, 0, 2, 223);
     gfx_Rectangle_NoClip(63, 225, 2, 15);
     gfx_Rectangle_NoClip(127, 225, 2, 15);
     gfx_Rectangle_NoClip(191, 225, 2, 15);
     gfx_Rectangle_NoClip(255, 225, 2, 15);
+
+    if (studioContext.fileIsOpen) {
+        gfx_Rectangle_NoClip(310, 13, 2, 210);
+        gfx_Rectangle_NoClip(0, 13, 320, 2);
+    }
 
     // Button text
     fontlib_SetForegroundColor(TEXT_DEFAULT);
@@ -96,7 +100,7 @@ void ui_DrawUIMain(uint8_t button) {
     fontlib_DrawString("Settings");
 
     if (studioContext.fileIsOpen) {
-        ui_DrawScrollbar(312, 14, 209, studioContext.totalLines, studioContext.lineStart, 14);
+        ui_DrawScrollbar(312, 15, 208, studioContext.totalLines, studioContext.lineStart, MAX_ROW);
     }
 }
 
@@ -139,9 +143,9 @@ void ui_DrawMenuBox(unsigned int x, uint8_t y, uint8_t width, struct menu_t *men
 void ui_NoFile(void) {
     gfx_ZeroScreen();
     ui_DrawUIMain(0);
-    fontlib_SetCursorPosition(81, 98);
+    fontlib_SetCursorPosition(87, 98);
     fontlib_DrawString("Open or create a file");
-    fontlib_SetCursorPosition(103, 110);
+    fontlib_SetCursorPosition(109, 110);
     fontlib_DrawString("to get started.");
 }
 
@@ -298,7 +302,7 @@ static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
     bool isList = isString ? false : ui_CheckIsList(data);
     int8_t openBraces[3] = {0, 0, 0};
 
-    fontlib_SetCursorPosition(0, 2 + *row * 16);
+    fontlib_SetCursorPosition(0, 17 + *row * 16);
     fontlib_SetForegroundColor(TEXT_DEFAULT);
 
     if ((*(data - 1) == OS_TOK_NEWLINE) || (!(studioContext.lineStart) && *row == 0)) {
@@ -348,11 +352,11 @@ static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
             if (fontlib_GetCursorX() > 302) {
                 *row += 1;
 
-                if (*row == 14) {
+                if (*row == MAX_ROW) {
                     return NULL;
                 }
 
-                fontlib_SetCursorPosition(42, 2 + *row * 16);
+                fontlib_SetCursorPosition(42, 17 + *row * 16);
             }
 
             if (!isString && *data != OS_TOK_MATRIX && studioPreferences.highlighting) { // Don't highlight braces in strings or matrix names
@@ -389,24 +393,47 @@ void ui_DrawCursor(bool cursorActive, bool erase) {
         gfx_SetColor(CURSOR);
     }
 
-    gfx_FillRectangle_NoClip(0, 1 + studioContext.row * 16, 310, 1); // Highlight currently selected row
-    gfx_FillRectangle_NoClip(0, 14 + studioContext.row * 16, 310, 1);
+    gfx_FillRectangle_NoClip(0, 16 + studioContext.row * 16, 310, 1); // Highlight currently selected row
+    gfx_FillRectangle_NoClip(0, 29 + studioContext.row * 16, 310, 1);
 
     if (!cursorActive) {
         gfx_SetColor(BACKGROUND);
     }
 
-    gfx_FillRectangle_NoClip(41 + studioContext.column * 7, 3 + studioContext.row * 16, 2, 10); // Cursor
+    gfx_FillRectangle_NoClip(41 + studioContext.column * 7, 18 + studioContext.row * 16, 2, 10); // Cursor
+}
+
+void ui_DrawStatusBar(void) {
+    gfx_SetColor(BACKGROUND);
+    gfx_FillRectangle_NoClip(0, 0, 320, 13);
+    fontlib_SetForegroundColor(TEXT_DEFAULT);
+    fontlib_SetCursorPosition(2, 0);
+    fontlib_DrawUInt(studioContext.cursorPtr - EDIT_BUFFER, 1);
+    fontlib_DrawGlyph('/');
+    fontlib_DrawUInt(studioContext.eofPtr - EDIT_BUFFER, 1);
+    fontlib_DrawGlyph('B');
+    fontlib_SetCursorPosition(160 - (((strlen(studioContext.fileName) + (studioContext.fileIsSaved ? 0 : 1)) * 7) / 2), 0);
+    fontlib_DrawString(studioContext.fileName);
+
+    if (!studioContext.fileIsSaved) {
+        unsigned int x = fontlib_GetCursorX();
+
+        gfx_SetColor(TEXT_DEFAULT);
+        gfx_FillRectangle_NoClip(x + 3, 5, 4, 2);
+        gfx_FillRectangle_NoClip(x + 4, 4, 2, 4);
+    }
+
+    ui_DrawInputModeGlyph(studioContext.inputMode);
 }
 
 void ui_UpdateText(void) {
     gfx_SetColor(BACKGROUND);
-    gfx_FillRectangle_NoClip(0, 0, 310, 223);
+    gfx_FillRectangle_NoClip(0, 15, 310, 208);
 
     unsigned int currentLine = studioContext.newlineStart + 1;
     uint8_t *textStart = studioContext.pagePtr;
 
-    for (uint8_t row = 0; row < 14; row++) {
+    for (uint8_t row = 0; row < MAX_ROW; row++) {
         textStart = ui_PrintLine(textStart, &row, currentLine);
 
         if (textStart == NULL) {

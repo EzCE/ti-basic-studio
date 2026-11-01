@@ -22,19 +22,24 @@
 #include <time.h>
 
 static void file_NewFile(void) {
+    const unsigned int x = 128;
+    const uint8_t y = 95;
+    const unsigned int width = 64;
+    const uint8_t height = 32;
+
     while (kb_AnyKey());
     asm_spi_BeginFrame();
     gfx_SetColor(OUTLINE);
-    gfx_FillRectangle_NoClip(123, 95, 64, 32);
+    gfx_FillRectangle_NoClip(x, y, width, height);
     gfx_SetColor(BACKGROUND);
-    gfx_FillRectangle_NoClip(125, 111, 60, 14);
+    gfx_FillRectangle_NoClip(x + 2, y + 16, width - 4, height - 18);
 
     fontlib_SetForegroundColor(TEXT_DEFAULT);
-    fontlib_SetCursorPosition(127, 97);
+    fontlib_SetCursorPosition(x + 4, y + 2);
     fontlib_DrawString("New file");
     asm_spi_EndFrame();
 
-    char *newFile = util_StringInputBox(126, 112, 9, INPUT_ALPHA | INPUT_ALOCK, kb_KeyClear);
+    char *newFile = util_StringInputBox(x + 3, y + 17, 9, INPUT_ALPHA | INPUT_ALOCK, kb_KeyClear);
 
     if (newFile != NULL) {
         if (*newFile >= '0' && *newFile <= '9') {
@@ -43,21 +48,7 @@ static void file_NewFile(void) {
         }
 
         if (asm_files_CheckFileExists(newFile, OS_TYPE_PRGM)) {
-            asm_spi_BeginFrame();
-            gfx_SetColor(OUTLINE);
-            gfx_FillRectangle_NoClip(82, 82, 146, 60);
-            gfx_SetColor(BACKGROUND);
-            gfx_FillRectangle_NoClip(84, 122, 142, 18);
-            fontlib_SetForegroundColor(TEXT_DEFAULT);
-            fontlib_SetCursorPosition(85, 84);
-            fontlib_DrawString("A file aready exists");
-            fontlib_SetCursorPosition(104, 96);
-            fontlib_DrawString("with that name.");
-            fontlib_SetCursorPosition(110, 108);
-            fontlib_DrawString("Overwrite it?");
-            asm_spi_EndFrame();
-
-            if(!menu_YesNo(85, 123, 69)) {
+            if (!menu_Warning(WARNING_EXISTS)) {
                 return; // Don't make the file
             }
 
@@ -74,47 +65,55 @@ static void file_NewFile(void) {
 }
 
 static void file_OpenFileRedraw(unsigned int totalLines, unsigned int fileCount, unsigned int fileStartLoc, uint8_t fileSelected, uint8_t rowsPerScreen, uint8_t boxY, uint8_t boxHeight) {
+    const unsigned int x = 89;
+    const unsigned int width = 142;
     char *fileNames = (char *)os_PixelShadow;
 
     if (!fileCount) {
-        gfx_SetColor(BACKGROUND);
-        gfx_FillRectangle_NoClip(86, 117, 138, 18);
+        const uint8_t y = 115;
+        const uint8_t height = 22;
 
         gfx_SetColor(OUTLINE);
-        gfx_Rectangle_NoClip(84, 115, 142, 22);
-        gfx_Rectangle_NoClip(85, 116, 140, 20);
+        gfx_FillRectangle_NoClip(x, y, width, height);
+        gfx_SetColor(BACKGROUND);
+        gfx_FillRectangle_NoClip(x + 2, y + 2, width - 4, height - 4);
 
         fontlib_SetForegroundColor(TEXT_DEFAULT);
-        fontlib_SetCursorPosition(106, 120);
+        fontlib_SetCursorPosition(x + 22, y + 5);
         fontlib_DrawString("No files found");
-    } else {
-        gfx_SetColor(BACKGROUND);
-        gfx_FillRectangle_NoClip(86, boxY + 16, 128, boxHeight - 18);
 
-        gfx_SetColor(OUTLINE);
-        gfx_FillRectangle_NoClip(87 + fileSelected % 2 * 64, boxY + 17 + fileSelected / 2 * 17, 62, 16); // Cursor over selected item in menu
+        return;
+    }
 
-        unsigned int fileNameDrawing = fileStartLoc * 9; 
+    gfx_SetColor(BACKGROUND);
+    gfx_FillRectangle_NoClip(x + 2, boxY + 16, width - 14, boxHeight - 18);
 
-        for (uint8_t drawRow = 0; drawRow < rowsPerScreen; drawRow++) {
-            fontlib_SetCursorPosition(90, boxY + 19 + drawRow * 17);
-            fontlib_DrawString(&fileNames[fileNameDrawing]);
-            fileNameDrawing += 9;
+    gfx_SetColor(OUTLINE);
+    gfx_FillRectangle_NoClip(x + 3 + fileSelected % 2 * 64, boxY + 17 + fileSelected / 2 * 17, 62, 16); // Cursor over selected item in menu
 
-            if (fileNameDrawing == fileCount * 9) {
-                break;
-            }
+    unsigned int fileNameDrawing = fileStartLoc * 9; 
 
-            fontlib_SetCursorPosition(154, boxY + 19 + drawRow * 17);
-            fontlib_DrawString(&fileNames[fileNameDrawing]);
-            fileNameDrawing += 9;
+    for (uint8_t drawRow = 0; drawRow < rowsPerScreen; drawRow++) {
+        fontlib_SetCursorPosition(x + 4, boxY + 19 + drawRow * 17);
+        fontlib_DrawString(&fileNames[fileNameDrawing]);
+        fileNameDrawing += 9;
+
+        if (fileNameDrawing == fileCount * 9) {
+            break;
         }
 
-        ui_DrawScrollbar(216, boxY + 16, boxHeight - 18, totalLines, fileStartLoc / 2, rowsPerScreen);
+        fontlib_SetCursorPosition(x + 70, boxY + 19 + drawRow * 17);
+        fontlib_DrawString(&fileNames[fileNameDrawing]);
+        fileNameDrawing += 9;
     }
+
+    ui_DrawScrollbar(x + 132, boxY + 16, boxHeight - 18, totalLines, fileStartLoc / 2, rowsPerScreen);
 }
 
 static void file_OpenFile(unsigned int fileCount) {
+    const unsigned int x = 89;
+    const unsigned int width = 142;
+
     char *fileNames = (char *)os_PixelShadow;
     while (kb_AnyKey());
 
@@ -132,11 +131,11 @@ static void file_OpenFile(unsigned int fileCount) {
 
     asm_spi_BeginFrame();
     gfx_SetColor(OUTLINE);
-    gfx_Rectangle_NoClip(84, boxY, 142, boxHeight);
-    gfx_Rectangle_NoClip(85, boxY + 1, 140, boxHeight - 2);
-    gfx_Rectangle_NoClip(214, boxY + 16, 2, boxHeight - 18);
-    gfx_FillRectangle_NoClip(86, boxY + 2, 138, 14);
-    fontlib_SetCursorPosition(122, boxY + 2);
+    gfx_Rectangle_NoClip(x, boxY, width, boxHeight);
+    gfx_Rectangle_NoClip(x + 1, boxY + 1, width - 2, boxHeight - 2);
+    gfx_Rectangle_NoClip(x + 130, boxY + 16, 2, boxHeight - 18);
+    gfx_FillRectangle_NoClip(x + 2, boxY + 2, width - 4, 14);
+    fontlib_SetCursorPosition(x + 38, boxY + 2);
     fontlib_DrawString("Open file");
 
     file_OpenFileRedraw((fileCount + 1) / 2, fileCount, 0, 0, rowsPerScreen, boxY, boxHeight);
