@@ -21,6 +21,15 @@ extern "C" {
 #endif
 
 /**
+ * @brief Move the cursor to the first token in the next line.
+ * 
+ * @param currentLine Pointer to the pointer to the first byte of data on the current line.
+ * @param charOfs Character offset into first token.
+ * @return uint8_t New character offset value.
+ */
+uint8_t edit_NextLine(uint8_t **currentLine, uint8_t charOfs);
+
+/**
  * @brief Move the editor cursor one token to the right.
  * 
  */

@@ -305,7 +305,7 @@ static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
     fontlib_SetCursorPosition(0, 17 + *row * 16);
     fontlib_SetForegroundColor(TEXT_DEFAULT);
 
-    if ((*(data - 1) == OS_TOK_NEWLINE) || (!(studioContext.lineStart) && *row == 0)) {
+    if ((*(data - 1) == OS_TOK_NEWLINE) || data == EDIT_BUFFER) {
         fontlib_DrawInt(line, 4);
         fontlib_DrawString(": ");
     } else {
