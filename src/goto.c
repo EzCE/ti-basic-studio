@@ -66,7 +66,12 @@ void goto_Open(void) {
                 }
             } while (studioContext.pagePtr >= EDIT_BUFFER && *studioContext.pagePtr != OS_TOK_NEWLINE);
 
-            if (charCount) studioContext.lineStart -= ceil((charCount - 1) / 38.0);
+            if (charCount) {
+                studioContext.lineStart -= ceil(charCount / 38.0);
+            } else {
+                studioContext.lineStart -= 1;
+            }
+
             if (studioContext.pagePtr == EDIT_BUFFER) break;
             studioContext.newlineStart -= 1;
         }
@@ -79,6 +84,8 @@ void goto_Open(void) {
                 studioContext.newlineStart += 1;
             }
         }
+
+        if (studioContext.newlineStart == 0) studioContext.lineStart = 0;
 
         studioContext.cursorPtr = studioContext.pagePtr;
         studioContext.column = 0;
