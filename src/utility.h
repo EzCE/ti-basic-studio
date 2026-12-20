@@ -94,6 +94,14 @@ uint8_t util_GetTokColor(uint8_t *tok);
  */
 uint8_t *util_SeekTok(uint8_t *t, uint16_t seek);
 
+/**
+ * @brief Get the length of a token string in bytes.
+ * 
+ * @param str Pointer to start of string.
+ * @return unsigned int Size.
+ */
+unsigned int util_GetTokStringLength(uint8_t *str);
+
 #ifdef __cplusplus
 }
 #endif

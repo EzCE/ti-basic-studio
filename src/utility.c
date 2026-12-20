@@ -358,3 +358,15 @@ uint8_t *util_SeekTok(uint8_t *t, uint16_t seek) {
 
     return t;
 }
+
+unsigned int util_GetTokStringLength(uint8_t *str) {
+    unsigned int size = 0;
+
+    while (*str != '\0') {
+        uint8_t tokSize = asm_misc_GetTokSize(str);
+        str += tokSize;
+        size += tokSize;
+    }
+
+    return size;
+}

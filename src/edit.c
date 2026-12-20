@@ -299,19 +299,55 @@ static bool edit_InsertTok(uint8_t *tok, uint8_t size) {
     return true;
 }
 
-static bool edit_InsertTokString(uint8_t *str) {
+static bool edit_InsertTokString(uint8_t *str, unsigned int size) {
+    if (!size || str == NULL) {
+        return false;
+    }
+
+    if (studioContext.fileIsSaved) {
+        studioContext.fileIsSaved = false;
+    }
+
     bool redraw = false;
 
-    while (*str != '\0') {
-        uint8_t size = asm_misc_GetTokSize(str);
+    asm_misc_CopyBackward(studioContext.eofPtr + size - 1, studioContext.eofPtr - 1, studioContext.eofPtr - studioContext.cursorPtr);
+    memcpy(studioContext.cursorPtr, str, size);
 
-        if (edit_InsertTok(str, size)) {
-            redraw = true;
+    uint8_t *targetCursor = studioContext.cursorPtr + size;
+
+    while (studioContext.cursorPtr < targetCursor) {
+        if (*studioContext.cursorPtr == OS_TOK_NEWLINE) {
+            studioContext.column = 0;
+            studioContext.row += 1;
+            studioContext.newlineCount += 1;
         } else {
-            return redraw;
+            studioContext.column += asm_misc_TokToString(studioContext.cursorPtr);
         }
 
-        str += size;
+        if (studioContext.column >= 38) {
+            if (!(studioContext.column == 38 && (*studioContext.cursorPtr == OS_TOK_NEWLINE || studioContext.cursorPtr == studioContext.eofPtr))) {
+                studioContext.column -= 38;
+                studioContext.row += 1;
+            }
+        }
+
+        if (studioContext.row >= MAX_ROW) {
+            redraw = true;
+
+            studioContext.charOfs = edit_NextLine(&(studioContext.pagePtr), studioContext.charOfs);
+            studioContext.row -= 1;
+            studioContext.lineStart += 1;
+            studioContext.totalLines += 1;
+
+            if (*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE) {
+                studioContext.newlineStart += 1;
+            }
+        }
+
+        uint8_t tokSize = asm_misc_GetTokSize(studioContext.cursorPtr);
+        studioContext.fileSize += tokSize;
+        studioContext.eofPtr += tokSize;
+        studioContext.cursorPtr += tokSize;
     }
 
     return redraw;
@@ -387,7 +423,7 @@ void edit_OpenEditor(void) {
             if (studioContext.fileSize < MAX_FILE_SIZE && !redraw && input != NULL && *(unsigned int *)input) {
                 if (*(input + 2)) {
                     input = menu_TokensOpen(*(void **)input);
-                    edit_InsertTokString(input);
+                    edit_InsertTokString(input, util_GetTokStringLength(input));
                     while (kb_AnyKey());
                     input = NULL;
                     redraw = true;
