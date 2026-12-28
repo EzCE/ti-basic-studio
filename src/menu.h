@@ -56,7 +56,7 @@ bool menu_YesNo(unsigned int x, uint8_t y, uint8_t buttonWidth);
  * @param menu Menu context struct.
  * @param exitKey Alternate exit key.
  */
-void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *menu, kb_lkey_t exitKey);
+void menu_Open(int x, uint8_t y, unsigned int width, struct menu_t *menu, kb_lkey_t exitKey);
 
 /**
  * @brief Opens the file options menu.
@@ -84,6 +84,13 @@ void settings_Open(void);
  * @return Pointer to token selected, or NULL if no token was chosen.
  */
 uint8_t *menu_TokensOpen(void *menu);
+
+/**
+ * @brief Recall variable input prompt.
+ * 
+ * @return uint8_t* String of tokens from user input.
+ */
+uint8_t *menu_Recall(void);
 
 #ifdef __cplusplus
 }

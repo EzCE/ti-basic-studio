@@ -54,6 +54,10 @@ void util_GetFiles(unsigned int *fileCount) {
 }
 
 char *util_StringInputBox(unsigned int x, uint8_t y, uint8_t stringLength, uint8_t inputMode, kb_lkey_t exitKey) {
+    if (stringLength > MAX_INPUT_LENGTH) {
+        return NULL;
+    }
+
     bool keyPressed = false;
     bool cursorActive = true;
     uint8_t currentOffset = 0;
@@ -61,14 +65,12 @@ char *util_StringInputBox(unsigned int x, uint8_t y, uint8_t stringLength, uint8
 
     clock_t clockOffset = clock();
 
-    static char input[MAX_INPUT_LENGTH];
-
-    for (uint8_t i = 0; i <= stringLength; i++) {
-        input[i] = '\0';
-    }
+    static char input[MAX_INPUT_LENGTH + 1];
+    memset(input, 0, MAX_INPUT_LENGTH + 1);
 
     ui_DrawInputModeGlyph(inputMode);
-    fontlib_SetForegroundColor(TEXT_DEFAULT);
+
+    while (kb_AnyKey());
 
     while (!kb_IsDown(kb_KeyClear) && !kb_IsDown(exitKey)) {
         kb_Scan();

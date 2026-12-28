@@ -269,7 +269,7 @@ static void edit_Delete(void) {
     }
 }
 
-static bool edit_InsertTok(uint8_t *tok, uint8_t size) {
+static bool edit_InsertTok(const uint8_t *tok, uint8_t size) {
     if (!size || tok == NULL) {
         return false;
     }
@@ -320,34 +320,35 @@ static bool edit_InsertTokString(uint8_t *str, unsigned int size) {
             studioContext.column = 0;
             studioContext.row += 1;
             studioContext.newlineCount += 1;
+            studioContext.totalLines += 1;
         } else {
             studioContext.column += asm_misc_TokToString(studioContext.cursorPtr);
-        }
-
-        if (studioContext.column >= 38) {
-            if (!(studioContext.column == 38 && (*studioContext.cursorPtr == OS_TOK_NEWLINE || studioContext.cursorPtr == studioContext.eofPtr))) {
-                studioContext.column -= 38;
-                studioContext.row += 1;
-            }
-        }
-
-        if (studioContext.row >= MAX_ROW) {
-            redraw = true;
-
-            studioContext.charOfs = edit_NextLine(&(studioContext.pagePtr), studioContext.charOfs);
-            studioContext.row -= 1;
-            studioContext.lineStart += 1;
-            studioContext.totalLines += 1;
-
-            if (*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE) {
-                studioContext.newlineStart += 1;
-            }
         }
 
         uint8_t tokSize = asm_misc_GetTokSize(studioContext.cursorPtr);
         studioContext.fileSize += tokSize;
         studioContext.eofPtr += tokSize;
         studioContext.cursorPtr += tokSize;
+
+        if (studioContext.column >= 38) {
+            if (!(studioContext.column == 38 && (*studioContext.cursorPtr == OS_TOK_NEWLINE || studioContext.cursorPtr == studioContext.eofPtr))) {
+                studioContext.column -= 38;
+                studioContext.row += 1;
+                studioContext.totalLines += 1;
+            }
+        }
+
+        while (studioContext.row >= MAX_ROW) {
+            redraw = true;
+
+            studioContext.charOfs = edit_NextLine(&(studioContext.pagePtr), studioContext.charOfs);
+            studioContext.row -= 1;
+            studioContext.lineStart += 1;
+
+            if (*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE) {
+                studioContext.newlineStart += 1;
+            }
+        }
     }
 
     return redraw;
@@ -452,6 +453,29 @@ void edit_OpenEditor(void) {
                 settings_Open();
                 edit_RedrawEditor();
                 while (kb_AnyKey());
+            } else if (kb_IsDown(kb_KeySto) && (studioContext.inputMode & INPUT_2ND)) {
+                uint8_t *rclName = menu_Recall();
+
+                if (rclName != NULL) {
+                    unsigned int rclSize = asm_misc_RclVar(rclName, &input);
+                    const uint8_t quoteTok = OS_TOK_DOUBLE_QUOTE;
+
+                    if (rclSize && *rclName == OS_TOK_STR) {
+                        edit_InsertTok(&quoteTok, 1);
+                    }
+
+                    edit_InsertTokString(input, rclSize);
+
+                    if (rclSize && *rclName == OS_TOK_STR) {
+                        edit_InsertTok(&quoteTok, 1);
+                    }
+
+                    asm_misc_RclVarCleanup();
+                    input = NULL;
+                }
+
+                redraw = true;
+                studioContext.inputMode &= ~INPUT_2ND;
             } else if (kb_IsDown(kb_KeyMode)) {
                 if (studioContext.cursorPtr != EDIT_BUFFER) {
                     redraw = true;

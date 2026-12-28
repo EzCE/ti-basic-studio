@@ -300,7 +300,7 @@ void file_Open(void) {
     asm_spi_BeginFrame();
     ui_DrawUIMain(1);
     asm_spi_EndFrame();
-    menu_Open(0, 168, 73, &menu, kb_KeyYequ);
+    menu_Open(-2, 168, 75, &menu, kb_KeyYequ);
 
     if (kb_IsDown(kb_KeyYequ)) {
         asm_spi_BeginFrame();

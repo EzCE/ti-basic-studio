@@ -9,6 +9,7 @@
  * --------------------------------------
 **/
 
+#include "edit.h"
 #include "menu.h"
 #include "utility.h"
 #include "ui.h"
@@ -153,7 +154,7 @@ bool menu_YesNo(unsigned int x, uint8_t y, uint8_t buttonWidth) {
     return returnVal;
 }
 
-void menu_Open(unsigned int x, uint8_t y, unsigned int width, struct menu_t *menu, kb_lkey_t exitKey) {
+void menu_Open(int x, uint8_t y, unsigned int width, struct menu_t *menu, kb_lkey_t exitKey) {
     bool keyPressed = false;
     clock_t clockOffset = clock();
 
@@ -513,6 +514,208 @@ uint8_t *menu_TokensOpen(void *menu) {
     }
 
     while (kb_AnyKey());
+
+    return NULL;
+}
+
+static void menu_RecallRedraw(bool full, unsigned int cursorX, uint8_t *input, uint8_t length) {
+    if (full) {
+        gfx_SetColor(OUTLINE);
+        gfx_FillRectangle_NoClip(103, 95, 113, 32);
+        fontlib_SetCursorPosition(107, 97);
+        fontlib_DrawString("Recall variable");
+    }
+
+    gfx_SetColor(BACKGROUND);
+    gfx_FillRectangle_NoClip(105, 111, 109, 14);
+    fontlib_SetCursorPosition(107, 112);
+
+    uint8_t *drawTok = input;
+
+    while (drawTok < input + length) {
+        asm_misc_TokToString(drawTok);
+        fontlib_DrawString(TOKEN_STRING);
+        drawTok += asm_misc_GetTokSize(drawTok);
+    }
+
+    gfx_SetColor(CURSOR);
+    gfx_FillRectangle_NoClip(cursorX, 112, 2, 12);
+}
+
+static unsigned int menu_RecallInsert(uint8_t *cursorPtr, uint8_t *endPointer, uint8_t *str, unsigned int size) {
+    if (!size || str == NULL) {
+        return false;
+    }
+
+    unsigned int length = 0;
+
+    asm_misc_CopyBackward(endPointer + size - 1, endPointer - 1, endPointer - cursorPtr);
+    memcpy(cursorPtr, str, size);
+
+    uint8_t *targetCursor = cursorPtr + size;
+
+    while (cursorPtr < targetCursor) {
+        length += asm_misc_TokToString(cursorPtr);
+        cursorPtr += asm_misc_GetTokSize(cursorPtr);
+    }
+
+    return length;
+}
+
+uint8_t *menu_Recall(void) {
+    bool redraw = false;
+    bool keyPressed = false;
+    bool cursorActive = true;
+    unsigned int cursorX = 106;
+    uint8_t inputMode = INPUT_DEFAULT;
+    uint8_t length = 0;
+    uint8_t *inputTok = NULL;
+
+    clock_t clockOffset = clock();
+
+    static uint8_t input[MAX_INPUT_LENGTH * 4];
+    uint8_t *cursorPtr = input;
+    memset(input, 0, MAX_INPUT_LENGTH * 4);
+
+    ui_DrawInputModeGlyph(inputMode);
+    menu_RecallRedraw(true, cursorX, input, length);
+
+    while (kb_AnyKey());
+
+    while (!kb_IsDown(kb_KeyClear)) {
+        kb_Scan();
+
+        if (!kb_AnyKey() && keyPressed) {
+            keyPressed = false;
+            clockOffset = clock();
+        }
+
+        if (kb_AnyKey() && (!keyPressed || clock() - clockOffset > CLOCKS_PER_SEC / 16)) {
+            clockOffset = clock();
+            cursorActive = true;
+
+            if (!keyPressed) {
+                inputTok = util_GetTokFromKey(&inputMode);
+            }
+
+            if (kb_IsDown(kb_KeyClear)) {
+                break;
+            } else if ((kb_IsDown(kb_KeyEnter)) && length != 0) {
+                break;
+            } else if (kb_IsDown(kb_KeyLeft)) {
+                if (cursorPtr > input) {
+                    cursorPtr -= asm_misc_GetPrevTokSize(cursorPtr);
+                    cursorX -= asm_misc_TokToString(cursorPtr) * 7;
+                }
+            } else if (kb_IsDown(kb_KeyRight)) {
+                if (cursorPtr < input + length) {
+                    cursorX += asm_misc_TokToString(cursorPtr) * 7;
+                    cursorPtr += asm_misc_GetTokSize(cursorPtr);
+                }
+            } else if (kb_IsDown(kb_KeyMode)) { // Backspace
+                if (cursorPtr > input) {
+                    uint8_t diff = asm_misc_GetPrevTokSize(cursorPtr);
+                    cursorX -= asm_misc_TokToString(cursorPtr - diff) * 7;
+
+                    for (uint8_t i = (uint8_t)(cursorPtr - input); input[i - diff] != '\0'; i++) {
+                        input[i - diff] = input[i];
+                    }
+
+                    length -= diff;
+                    cursorPtr -= diff;
+                }
+            } else if (kb_IsDown(kb_KeyDel)) {
+                if (cursorPtr < input + length) {
+                    uint8_t diff = asm_misc_GetTokSize(cursorPtr);
+                    cursorX -= asm_misc_TokToString(cursorPtr) * 7;
+
+                    for (uint8_t i = (uint8_t)(cursorPtr - input); input[i] != '\0'; i++) {
+                        input[i] = input[i + diff];
+                    }
+
+                    length -= diff;
+                }
+            } else if (kb_IsDown(kb_Key2nd)) {
+                inputMode ^= INPUT_2ND;
+                while (kb_AnyKey());
+            } else if (kb_IsDown(kb_KeyAlpha)) {
+                if (inputMode & INPUT_2ND) {
+                    inputMode |= INPUT_ALOCK;
+                    inputMode |= INPUT_ALPHA;
+                    inputMode &= ~INPUT_2ND;
+                } else if (inputMode & INPUT_ALPHA) {
+                    if (inputMode & INPUT_LOWER) {
+                        inputMode = INPUT_DEFAULT;
+                    } else {
+                        inputMode |= INPUT_LOWER;
+                    }
+                } else {
+                    inputMode |= INPUT_ALPHA;
+                }
+                while (kb_AnyKey());
+            } else if (length < MAX_INPUT_LENGTH) {
+                if (*(inputTok + 2)) {
+                    inputTok = menu_TokensOpen(*(void **)inputTok);
+
+                    if (inputTok != NULL) {
+                        unsigned int inputLength = util_GetTokStringLength(inputTok);
+                        cursorX += menu_RecallInsert(cursorPtr, cursorPtr + length, inputTok, inputLength) * 7;
+                        cursorPtr += inputLength;
+                        length += inputLength;
+                    }
+
+                    while (kb_AnyKey());
+                    inputTok = NULL;
+                    redraw = true;
+                } else if (inputTok != NULL) {
+                    unsigned int inputLength = asm_misc_GetTokSize(inputTok);
+                    cursorX += menu_RecallInsert(cursorPtr, cursorPtr + length, inputTok, inputLength) * 7;
+                    cursorPtr += inputLength;
+                    length += inputLength;
+                }
+            }
+
+            asm_spi_BeginFrame();
+
+            if (redraw) {
+                edit_RedrawEditor();
+                menu_RecallRedraw(true, cursorX, input, length);
+                redraw = false;
+            } else {
+                menu_RecallRedraw(false, cursorX, input, length);
+            }
+
+            ui_DrawInputModeGlyph(inputMode);
+            asm_spi_EndFrame();
+
+            util_WaitBeforeKeypress(&clockOffset, &keyPressed);
+        }
+
+        if (!keyPressed && clock() - clockOffset > CLOCKS_PER_SEC / 3) {
+            if (cursorActive) {
+                gfx_SetColor(CURSOR);
+            } else {
+                gfx_SetColor(BACKGROUND);
+            }
+
+            gfx_FillRectangle_NoClip(cursorX, 112, 2, 12);
+
+            cursorActive = !cursorActive;
+            clockOffset = clock();
+
+            asm_spi_EndFrame();
+        }
+    }
+
+    if (kb_IsDown(kb_KeyEnter)) {
+        *(input + length) = '\0';
+        *(input + length + 1) = '\0'; // Double 0 terminate for FindSym, etc
+        return input;
+    }
+
+    if (kb_IsDown(kb_KeyClear)) {
+        while (kb_AnyKey());
+    }
 
     return NULL;
 }

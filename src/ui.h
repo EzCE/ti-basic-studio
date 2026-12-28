@@ -55,7 +55,7 @@ void ui_DrawUIMain(uint8_t button);
  * @param menu Menu context struct.
  * @param ... Option names, in order from top to bottom.
  */
-void ui_DrawMenuBox(unsigned int x, uint8_t y, uint8_t width, struct menu_t *menu);
+void ui_DrawMenuBox(int x, uint8_t y, uint8_t width, struct menu_t *menu);
 
 /**
  * @brief Main screen when no file is currently opened.

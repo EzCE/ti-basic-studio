@@ -106,6 +106,21 @@ void asm_misc_CopyForward(void *dst, void *src, uint16_t bytes);
  */
 void asm_misc_CopyBackward(void *dst, void *src, uint16_t bytes);
 
+/**
+ * @brief Recall the data from a variable as tokens to a temp string.
+ * 
+ * @param name Name of the variable to recall.
+ * @param output Pointer to token output.
+ * @return unsigned int Size of token output in bytes.
+ */
+unsigned int asm_misc_RclVar(uint8_t *name, uint8_t **output);
+
+/**
+ * @brief Clean up after recalling data from a variable by deleting temp string.
+ * 
+ */
+void asm_misc_RclVarCleanup(void);
+
 #ifdef __cplusplus
 }
 #endif

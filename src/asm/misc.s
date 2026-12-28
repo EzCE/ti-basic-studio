@@ -33,6 +33,10 @@
     .type   _asm_misc_CopyForward, @function
     .global _asm_misc_CopyBackward
     .type   _asm_misc_CopyBackward, @function
+    .global _asm_misc_RclVar
+    .type   _asm_misc_RclVar, @function
+    .global _asm_misc_RclVarCleanup
+    .type   _asm_misc_RclVarCleanup, @function
 
 ;--------------------------------------
 
@@ -278,6 +282,183 @@ _asm_misc_CopyBackward:
     ret
 
 ;--------------------------------------
+
+_asm_misc_RclVar:
+    ld iy, ti.flags
+    or a, a
+    sbc hl, hl
+    call ti.CreateTStrng
+    push de
+    call ti.PushRealO4
+    pop de
+    push de
+    call ti.SetEmptyEditPtr
+    ld iy, 0
+    add iy, sp
+    ld hl, (iy + 6)
+    push iy
+    push hl
+    ld iy, ti.flags
+    ld de, ti.OP1 + 1
+    ld bc, 8
+    ldir
+    xor a, a
+    ld (de), a
+    pop hl
+    ld a, (hl)
+    cp a, ti.tProg
+    inc hl
+    jr nz, _asm_misc_RclVar.checkNamedList
+    ld a, (hl)
+    or a, a
+    jr z, _asm_misc_RclVar.error ; program name invalid (just prgm)
+    dec hl
+    call ti.Mov9ToOP1
+    call ti.FindProgSym
+    jr c, _asm_misc_RclVar.error
+    ld a, (hl)
+    cp a, ti.ProtProgObj
+    jr z, _asm_misc_RclVar.error ; protected program
+    call ti.ChkInRam
+    jr z, _asm_misc_RclVar.inRamProg
+    ld hl, 10
+    add hl, de
+    ld a, c
+    ld bc, 0
+    ld c, a
+    add hl, bc
+    ex de, hl
+
+_asm_misc_RclVar.inRamProg:
+    pop iy
+    pop hl
+    ex de, hl
+    ld de, 0
+    ld e, (hl)
+    inc hl
+    ld d, (hl)
+    inc hl
+    push de
+    jp _asm_misc_RclVar.recalledData
+
+_asm_misc_RclVar.checkNamedList:
+    cp a, ti.tListName
+    jr nz, _asm_misc_RclVar.checkOtherVar
+    ld a, (hl)
+    or a, a
+    jr z, _asm_misc_RclVar.error ; list name invalid (just |L)
+    ld a, ti.tVarLst
+    ld (ti.OP1 + 1), a
+
+_asm_misc_RclVar.checkOtherVar:
+    cp a, ti.tAns
+    jr z, _asm_misc_RclVar.findVar
+    cp a, ti.tVarStrng
+    jr z, _asm_misc_RclVar.findVar
+    cp a, ti.tVarOut
+    jr nc, _asm_misc_RclVar.findSysVar
+
+_asm_misc_RclVar.findVar:
+    call ti.FindSym
+    jr c, _asm_misc_RclVar.error
+    call ti.ChkInRam
+    ld a, (hl)
+    jr z, _asm_misc_RclVar.inRamVar
+    cp a, ti.ListObj
+    jr z, _asm_misc_RclVar.fixOfsList
+    cp a, ti.CListObj
+    jr z, _asm_misc_RclVar.fixOfsList
+    ld hl, 12
+    add hl, de
+    ex de, hl
+    jr _asm_misc_RclVar.inRamVar
+
+_asm_misc_RclVar.fixOfsList:
+    ex af, af'
+    ld hl, 10
+    add hl, de
+    ld a, c
+    ld bc, 0
+    ld c, a
+    add hl, bc
+    ex de, hl
+    ex af, af'
+    jr _asm_misc_RclVar.inRamVar
+
+_asm_misc_RclVar.error:
+    call ti.CloseEditEqu
+    pop iy
+    pop hl
+    call ti.PopRealO4
+    or a, a
+    sbc hl, hl
+    ret
+
+_asm_misc_RclVar.findSysVar:
+    ld a, (hl)
+    jr nz, _asm_misc_RclVar.findSysVarNext
+    cp a, ti.tRecurn
+    jr z, _asm_misc_RclVar.findVar
+    ld hl, _asm_misc_RclVar.error
+    call ti.PushErrorHandler
+    call ti.GetStatPtr
+    call ti.PopErrorHandler
+    jr _asm_misc_RclVar.sysVarFound
+
+_asm_misc_RclVar.findSysVarNext:
+    call ti.VarSysAdr
+    dec a
+    jr z, _asm_misc_RclVar.pointerFound
+    ld a, (hl)
+    cp a, $0E
+    jr z, _asm_misc_RclVar.error
+
+_asm_misc_RclVar.sysVarFound:
+    xor a, a
+    jr _asm_misc_RclVar.pointerFound
+
+_asm_misc_RclVar.inRamVar:
+    call $022034
+    ex de, hl
+    jr z, _asm_misc_RclVar.pointerFound
+    cp a, ti.ProgObj
+    jr c, _asm_misc_RclVar.pointerFound
+    cp a, ti.NewEquObj
+    jr c, _asm_misc_RclVar.error ; don't recall these
+    cp a, ti.UndefObj
+    jr c, _asm_misc_RclVar.pointerFound
+    cp a, ti.CFracObj
+    jr c, _asm_misc_RclVar.error
+
+_asm_misc_RclVar.pointerFound:
+    call ti.RclEntryToEditA ; hl is data pointer
+    call ti.CloseEditEqu
+    pop iy
+    ld de, (ti.editTop)
+    ld hl, (ti.editCursor)
+    or a, a
+    sbc hl, de
+    ex de, hl
+    pop hl ; data pointer to temp string
+    inc hl
+    inc hl
+    push de
+
+_asm_misc_RclVar.recalledData:
+    ex de, hl
+    ld hl, (iy + 9)
+    ld (hl), de
+    call ti.PopRealO4
+    pop hl
+    ret
+
+;--------------------------------------
+
+_asm_misc_RclVarCleanup:
+    call ti.OP4ToOP1
+    call ti.ChkFindSym
+    call nc, ti.DelVarArc
+    ret
 
 .extern _rodata_characters
 .extern _rodata_sizeOfCharsLUT

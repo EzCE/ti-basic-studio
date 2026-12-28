@@ -93,7 +93,7 @@ static bool settings_Callback(struct menu_t *menu) {
                 .callback = settings_ThemeCallback,
             };
 
-            menu_Open(158, 151, 47, &theme, kb_KeyClear);
+            menu_Open(168, 151, 47, &theme, kb_KeyClear);
 
             if (studioPreferences.theme) {
                 gfx_SetPalette(darkPalette, sizeof_darkPalette, 0);
@@ -113,7 +113,7 @@ static bool settings_Callback(struct menu_t *menu) {
                 .callback = settings_HighlightCallback,
             };
 
-            menu_Open(172, 168, 33, &theme, kb_KeyClear);
+            menu_Open(182, 168, 33, &theme, kb_KeyClear);
             break;
         }
         case 2: // About
@@ -144,7 +144,7 @@ void settings_Open(void) {
     asm_spi_BeginFrame();
     ui_DrawUIMain(5);
     asm_spi_EndFrame();
-    menu_Open(203, 168, 107, &menu, kb_KeyGraph);
+    menu_Open(213, 168, 109, &menu, kb_KeyGraph);
 
     if (kb_IsDown(kb_KeyGraph)) { // Ensure the menu doesn't get opened again immediately
         asm_spi_BeginFrame();

@@ -65,7 +65,10 @@ void ui_DrawUIMain(uint8_t button) {
     // Clear area behind buttons and scrollbar
     gfx_SetColor(BACKGROUND);
     gfx_FillRectangle_NoClip(0, 225, 320, 15);
-    gfx_FillRectangle_NoClip(312, 14, 8, 209);
+
+    if (studioContext.fileIsOpen) {
+        gfx_FillRectangle_NoClip(312, 14, 8, 209);
+    }
 
     // If a menu button is pressed, highlight it
     if (button) {
@@ -105,14 +108,14 @@ void ui_DrawUIMain(uint8_t button) {
 }
 
 // Draw a box with the menu items/cursor
-void ui_DrawMenuBox(unsigned int x, uint8_t y, uint8_t width, struct menu_t *menu) {
+void ui_DrawMenuBox(int x, uint8_t y, uint8_t width, struct menu_t *menu) {
     uint8_t height = menu->totalOptions * 17 + 6; // 17 px per option + 6 px border
 
     gfx_SetColor(BACKGROUND);
     gfx_FillRectangle_NoClip(x, y + 2, width - 2, height - 4);
 
     gfx_SetColor(OUTLINE);
-    gfx_FillRectangle_NoClip(x + 1 + (2 * (x > 0)), y + 3 + (menu->option * 17), width - 4 - (2 * ((x > 0) && (x + width < 310))), 17);
+    gfx_FillRectangle_NoClip(x + 3, y + 3 + (menu->option * 17), width - 6, 17);
 
     // Menu outline
     gfx_FillRectangle_NoClip(x, y, width, 2);
@@ -121,7 +124,7 @@ void ui_DrawMenuBox(unsigned int x, uint8_t y, uint8_t width, struct menu_t *men
         gfx_FillRectangle_NoClip(x, y + 2, 2, height - 2);
     }
 
-    if (x + width < 310) {
+    if (x + width < 320) {
         gfx_FillRectangle_NoClip(x + width - 2, y + 2, 2, height - 2);
     }
 
@@ -134,7 +137,7 @@ void ui_DrawMenuBox(unsigned int x, uint8_t y, uint8_t width, struct menu_t *men
     y += 6;
 
     for (uint8_t i = 0; i < menu->totalOptions; i++) {
-        fontlib_SetCursorPosition(x + 4 + (2 * (x > 0)), y + i * 17);
+        fontlib_SetCursorPosition(x + 6, y + i * 17);
         fontlib_DrawString(menu->options[i]);
     }
 }
