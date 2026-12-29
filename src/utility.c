@@ -21,6 +21,7 @@
 #include <fontlibc.h>
 #include <graphx.h>
 #include <lcddrvce.h>
+#include <math.h>
 #include <string.h>
 #include <ti/tokens.h>
 
@@ -247,14 +248,20 @@ uint8_t *util_GetTokFromKey(uint8_t *inputMode) {
     uint8_t *input = asm_misc_GetTokFromKey(keyMap);
 
     if (input != NULL && *(unsigned int *)input) {
-        if (*inputMode & INPUT_2ND) {
-            *inputMode &= ~INPUT_2ND;
-        } else if ((*inputMode & INPUT_ALPHA) && !(*inputMode & INPUT_ALOCK)) {
-            *inputMode &= ~(INPUT_ALPHA | INPUT_LOWER);
-        }
+        *inputMode = util_GetNextInputMode(*inputMode);
     }
 
     return input;
+}
+
+uint8_t util_GetNextInputMode(uint8_t inputMode) {
+    if (inputMode & INPUT_2ND) {
+        inputMode &= ~INPUT_2ND;
+    } else if ((inputMode & INPUT_ALPHA) && !(inputMode & INPUT_ALOCK)) {
+        inputMode &= ~(INPUT_ALPHA | INPUT_LOWER);
+    }
+
+    return inputMode;
 }
 
 uint8_t util_GetTokColor(uint8_t *tok) {
@@ -371,4 +378,53 @@ unsigned int util_GetTokStringLength(uint8_t *str) {
     }
 
     return size;
+}
+
+void util_GotoLine(int targetLine) {
+    if (targetLine < 0) {
+        targetLine = 0;
+    } else if ((unsigned int)targetLine >= studioContext.newlineCount) {
+        targetLine = studioContext.newlineCount - 1;
+    }
+
+    while ((int)studioContext.newlineStart > targetLine - 1) {
+        int charCount = 0;
+
+        do {
+            if (*studioContext.pagePtr != OS_TOK_NEWLINE) {
+                charCount += asm_misc_TokToString(studioContext.pagePtr);
+            }
+
+            if (studioContext.pagePtr != EDIT_BUFFER) {
+                studioContext.pagePtr -= asm_misc_GetPrevTokSize(studioContext.pagePtr);
+            } else {
+                break;
+            }
+        } while (studioContext.pagePtr >= EDIT_BUFFER && *studioContext.pagePtr != OS_TOK_NEWLINE);
+
+        if (charCount) {
+            studioContext.lineStart -= ceil(charCount / 38.0);
+        } else {
+            studioContext.lineStart -= 1;
+        }
+
+        if (studioContext.pagePtr == EDIT_BUFFER) break;
+        studioContext.newlineStart -= 1;
+    }
+
+    while (studioContext.newlineStart < (unsigned int)targetLine) {
+        studioContext.charOfs = edit_NextLine(&(studioContext.pagePtr), studioContext.charOfs);
+        studioContext.lineStart += 1;
+
+        if (*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE) {
+            studioContext.newlineStart += 1;
+        }
+    }
+
+    if (studioContext.newlineStart == 0) studioContext.lineStart = 0;
+
+    studioContext.cursorPtr = studioContext.pagePtr;
+    studioContext.column = 0;
+    studioContext.row = 0;
+    studioContext.charOfs = 0;
 }

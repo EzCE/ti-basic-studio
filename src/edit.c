@@ -474,8 +474,8 @@ void edit_OpenEditor(void) {
                     input = NULL;
                 }
 
+                studioContext.inputMode = util_GetNextInputMode(studioContext.inputMode);
                 redraw = true;
-                studioContext.inputMode &= ~INPUT_2ND;
             } else if (kb_IsDown(kb_KeyMode)) {
                 if (studioContext.cursorPtr != EDIT_BUFFER) {
                     redraw = true;
@@ -483,17 +483,48 @@ void edit_OpenEditor(void) {
                     edit_Delete();
                 }
             } else if (kb_IsDown(kb_KeyUp)) {
-                ui_DrawCursor(cursorActive, true); // Erase old cursor
-                edit_CursorUp();
+                if (studioContext.inputMode & INPUT_ALPHA) {
+                    util_GotoLine(studioContext.newlineStart - 10);
+                    studioContext.inputMode = util_GetNextInputMode(studioContext.inputMode);
+                    redraw = true;
+                } else {
+                    ui_DrawCursor(cursorActive, true); // Erase old cursor
+                    edit_CursorUp();
+                }
             } else if (kb_IsDown(kb_KeyDown)) {
-                ui_DrawCursor(cursorActive, true);
-                edit_CursorDown();
+                if (studioContext.inputMode & INPUT_ALPHA) {
+                    util_GotoLine(studioContext.newlineStart + 10);
+                    studioContext.inputMode = util_GetNextInputMode(studioContext.inputMode);
+                    redraw = true;
+                } else {
+                    ui_DrawCursor(cursorActive, true);
+                    edit_CursorDown();
+                }
             } else if (kb_IsDown(kb_KeyLeft)) {
-                ui_DrawCursor(cursorActive, true);
-                edit_CursorLeft();
+                if (studioContext.inputMode & INPUT_2ND) {
+                    if (studioContext.cursorPtr > EDIT_BUFFER && *(studioContext.cursorPtr - 1) != OS_TOK_NEWLINE) {
+                        studioContext.column = 0;
+                        studioContext.cursorPtr = edit_LineStart(studioContext.cursorPtr, &studioContext.row);
+                    }
+
+                    studioContext.inputMode = util_GetNextInputMode(studioContext.inputMode);
+                    redraw = true;
+                } else {
+                    ui_DrawCursor(cursorActive, true);
+                    edit_CursorLeft();
+                }
             } else if (kb_IsDown(kb_KeyRight)) {
-                ui_DrawCursor(cursorActive, true);
-                edit_CursorRight();
+                if (studioContext.inputMode & INPUT_2ND) {
+                    while (studioContext.cursorPtr < studioContext.eofPtr && *studioContext.cursorPtr != OS_TOK_NEWLINE) {
+                        edit_CursorRight();
+                    }
+
+                    studioContext.inputMode = util_GetNextInputMode(studioContext.inputMode);
+                    redraw = true;
+                } else {
+                    ui_DrawCursor(cursorActive, true);
+                    edit_CursorRight();
+                }
             } else if (kb_IsDown(kb_KeyDel)) {
                 if (studioContext.cursorPtr != studioContext.eofPtr) {
                     redraw = true;

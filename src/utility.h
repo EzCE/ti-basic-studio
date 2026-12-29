@@ -78,6 +78,14 @@ bool util_OpenFile(char *fileName);
 uint8_t *util_GetTokFromKey(uint8_t *inputMode);
 
 /**
+ * @brief Get the next input mode after pressing a key.
+ * 
+ * @param inputMode Current input mode.
+ * @return uint8_t New input mode.
+ */
+uint8_t util_GetNextInputMode(uint8_t inputMode);
+
+/**
  * @brief Get the appropriate highlighting color for a token.
  * 
  * @param tok Pointer to first byte of token.
@@ -101,6 +109,13 @@ uint8_t *util_SeekTok(uint8_t *t, uint16_t seek);
  * @return unsigned int Size.
  */
 unsigned int util_GetTokStringLength(uint8_t *str);
+
+/**
+ * @brief Jump to a specific line in the currently opened file.
+ * 
+ * @param targetLine Line to jump to.
+ */
+void util_GotoLine(int targetLine);
 
 #ifdef __cplusplus
 }

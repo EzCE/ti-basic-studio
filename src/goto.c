@@ -19,7 +19,6 @@
 
 #include <fontlibc.h>
 #include <graphx.h>
-#include <math.h>
 #include <ti/tokens.h>
 
 void goto_Open(void) {
@@ -49,51 +48,9 @@ void goto_Open(void) {
     if (input != NULL) {
         int targetLine = asm_misc_StringToInt(input) - 1;
 
-        if (targetLine < 0 || (unsigned int)targetLine >= studioContext.newlineCount) goto exit;
-
-        while ((int)studioContext.newlineStart > targetLine - 1) {
-            int charCount = 0;
-
-            do {
-                if (*studioContext.pagePtr != OS_TOK_NEWLINE) {
-                    charCount += asm_misc_TokToString(studioContext.pagePtr);
-                }
-
-                if (studioContext.pagePtr != EDIT_BUFFER) {
-                    studioContext.pagePtr -= asm_misc_GetPrevTokSize(studioContext.pagePtr);
-                } else {
-                    break;
-                }
-            } while (studioContext.pagePtr >= EDIT_BUFFER && *studioContext.pagePtr != OS_TOK_NEWLINE);
-
-            if (charCount) {
-                studioContext.lineStart -= ceil(charCount / 38.0);
-            } else {
-                studioContext.lineStart -= 1;
-            }
-
-            if (studioContext.pagePtr == EDIT_BUFFER) break;
-            studioContext.newlineStart -= 1;
-        }
-
-        while (studioContext.newlineStart < (unsigned int)targetLine) {
-            studioContext.charOfs = edit_NextLine(&(studioContext.pagePtr), studioContext.charOfs);
-            studioContext.lineStart += 1;
-
-            if (*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE) {
-                studioContext.newlineStart += 1;
-            }
-        }
-
-        if (studioContext.newlineStart == 0) studioContext.lineStart = 0;
-
-        studioContext.cursorPtr = studioContext.pagePtr;
-        studioContext.column = 0;
-        studioContext.row = 0;
-        studioContext.charOfs = 0;
+        util_GotoLine(targetLine);
     }
 
-exit:
     if (!kb_IsDown(kb_KeyClear)) {
         if (kb_IsDown(kb_KeyZoom)) { // Ensure the menu doesn't get opened again immediately
             asm_spi_BeginFrame();
