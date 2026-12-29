@@ -303,6 +303,8 @@ static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
     bool isPrgm = isString ? false : ui_CheckIsPrgm(data);
     bool isLabel = isString ? false : ui_CheckIsLabel(data);
     bool isList = isString ? false : ui_CheckIsList(data);
+    uint8_t *highlightStart = studioContext.selectionStart < studioContext.selectionEnd ? studioContext.selectionStart : studioContext.selectionEnd;
+    uint8_t *highlightEnd = studioContext.selectionEnd > studioContext.selectionStart ? studioContext.selectionEnd : studioContext.selectionStart;
     int8_t openBraces[3] = {0, 0, 0};
 
     fontlib_SetCursorPosition(0, 17 + *row * 16);
@@ -321,6 +323,14 @@ static uint8_t *ui_PrintLine(uint8_t *data, uint8_t *row, unsigned int line) {
 
         if (*data == OS_TOK_STO) {
             isString = false;
+        }
+
+        if (studioContext.selectionActive) {
+            if (data >= highlightStart && data < highlightEnd) {
+                fontlib_SetTransparency(false);
+            } else {
+                fontlib_SetTransparency(true);
+            }
         }
 
         if (studioPreferences.highlighting) {
@@ -399,11 +409,17 @@ void ui_DrawCursor(bool cursorActive, bool erase) {
     gfx_FillRectangle_NoClip(0, 16 + studioContext.row * 16, 310, 1); // Highlight currently selected row
     gfx_FillRectangle_NoClip(0, 29 + studioContext.row * 16, 310, 1);
 
-    if (!cursorActive) {
-        gfx_SetColor(BACKGROUND);
-    }
+    unsigned int cursorX = 41 + studioContext.column * 7;
+    uint8_t cursorY = 18 + studioContext.row * 16;
 
-    gfx_FillRectangle_NoClip(41 + studioContext.column * 7, 18 + studioContext.row * 16, 2, 10); // Cursor
+    if (!cursorActive || erase) {
+        gfx_SetColor(gfx_GetPixel(cursorX, cursorY - 1));
+        gfx_VertLine_NoClip(cursorX, cursorY, 10);
+        gfx_SetColor(gfx_GetPixel(cursorX + 1, cursorY - 1));
+        gfx_VertLine_NoClip(cursorX + 1, cursorY, 10);
+    } else {
+        gfx_FillRectangle_NoClip(cursorX, cursorY, 2, 10); // Cursor
+    }
 }
 
 void ui_DrawStatusBar(void) {
@@ -438,6 +454,7 @@ void ui_UpdateText(void) {
 
     for (uint8_t row = 0; row < MAX_ROW; row++) {
         textStart = ui_PrintLine(textStart, &row, currentLine);
+        fontlib_SetTransparency(true);
 
         if (textStart == NULL) {
             break;

@@ -3,36 +3,38 @@ palettes:
     fixed-entries:
       - color: {index: 0, r: 253, g: 246, b: 227}  # Background
       - color: {index: 1, r: 165, g: 142, b: 81}   # Outline
+      - color: {index: 3, r: 228, g: 222, b: 204}  # Selection highlight
       - color: {index: 2, r: 217, g: 193, b: 127}  # Cursor
-      - color: {index: 3, r: 38, g: 50, b: 56}     # Default text
-      - color: {index: 4, r: 57, g: 111, b: 226}   # Labels
-      - color: {index: 5, r: 98, g: 137, b: 40}    # Control
-      - color: {index: 6, r: 233, g: 120, b: 17}   # Constants
-      - color: {index: 7, r: 211, g: 54, b: 130}   # Numbers
-      - color: {index: 8, r: 108, g: 113, b: 196}  # Parenthesis
-      - color: {index: 9, r: 255, g: 124, b: 89}   # Strings
-      - color: {index: 10, r: 101, g: 123, b: 131} # Comments
-      - color: {index: 11, r: 57, g: 111, b: 226}  # Brace color 1
-      - color: {index: 12, r: 165, g: 170, b: 66}  # Brace color 2
-      - color: {index: 13, r: 123, g: 65, b: 0}    # Brace color 3
-      - color: {index: 14, r: 255, g: 89, b: 82}   # Errors
+      - color: {index: 4, r: 38, g: 50, b: 56}     # Default text
+      - color: {index: 5, r: 57, g: 111, b: 226}   # Labels
+      - color: {index: 6, r: 98, g: 137, b: 40}    # Control
+      - color: {index: 7, r: 233, g: 120, b: 17}   # Constants
+      - color: {index: 8, r: 211, g: 54, b: 130}   # Numbers
+      - color: {index: 9, r: 108, g: 113, b: 196}  # Parenthesis
+      - color: {index: 10, r: 255, g: 124, b: 89}  # Strings
+      - color: {index: 11, r: 101, g: 123, b: 131} # Comments
+      - color: {index: 12, r: 57, g: 111, b: 226}  # Brace color 1
+      - color: {index: 13, r: 165, g: 170, b: 66}  # Brace color 2
+      - color: {index: 14, r: 123, g: 65, b: 0}    # Brace color 3
+      - color: {index: 15, r: 255, g: 89, b: 82}   # Errors
   - name: darkPalette
     fixed-entries:
       - color: {index: 0, r: 38, g: 50, b: 56}     # Background
       - color: {index: 1, r: 28, g: 32, b: 34}     # Outline
       - color: {index: 2, r: 69, g: 90, b: 100}    # Cursor
-      - color: {index: 3, r: 120, g: 144, b: 156}  # Default text
-      - color: {index: 4, r: 250, g: 237, b: 112}  # Labels
-      - color: {index: 5, r: 199, g: 146, b: 234}  # Control
-      - color: {index: 6, r: 57, g: 111, b: 226}   # Constants
-      - color: {index: 7, r: 158, g: 206, b: 88}   # Numbers
-      - color: {index: 8, r: 255, g: 203, b: 107}  # Parenthesis
-      - color: {index: 9, r: 255, g: 124, b: 89}   # Strings
-      - color: {index: 10, r: 132, g: 164, b: 228} # Variables
-      - color: {index: 11, r: 250, g: 237, b: 112} # Brace color 1
-      - color: {index: 12, r: 199, g: 146, b: 234} # Brace color 2
-      - color: {index: 13, r: 57, g: 111, b: 226}  # Brace color 3
-      - color: {index: 14, r: 181, g: 28, b: 33}   # Errors
+      - color: {index: 3, r: 38, g: 79, b: 120}    # Selection highlight
+      - color: {index: 4, r: 120, g: 144, b: 156}  # Default text
+      - color: {index: 5, r: 250, g: 237, b: 112}  # Labels
+      - color: {index: 6, r: 199, g: 146, b: 234}  # Control
+      - color: {index: 7, r: 57, g: 111, b: 226}   # Constants
+      - color: {index: 8, r: 158, g: 206, b: 88}   # Numbers
+      - color: {index: 9, r: 255, g: 203, b: 107}  # Parenthesis
+      - color: {index: 10, r: 255, g: 124, b: 89}  # Strings
+      - color: {index: 11, r: 132, g: 164, b: 228} # Variables
+      - color: {index: 12, r: 250, g: 237, b: 112} # Brace color 1
+      - color: {index: 13, r: 199, g: 146, b: 234} # Brace color 2
+      - color: {index: 14, r: 57, g: 111, b: 226}  # Brace color 3
+      - color: {index: 15, r: 181, g: 28, b: 33}   # Errors
 
 
 outputs:

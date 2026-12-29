@@ -24,19 +24,15 @@ static void menu_SpecialChars(void) {
 }
 
 static bool tools_Callback(struct menu_t *menu) {
-    if (kb_IsDown(kb_KeyLeft)) {
+    if (kb_IsDown(kb_KeyLeft) || kb_IsDown(kb_KeyRight)) {
         return false;
     }
 
     switch (menu->option) {
         case 0: // Special chars
-            if (!kb_IsDown(kb_KeyRight)) { // Don't open with the right arrow like the other menus
-                menu_SpecialChars();
-                return true;
-            } else {
-                return false;
-            }
-
+            menu_SpecialChars();
+            return true;
+        default:
             break;
     }
 

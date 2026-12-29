@@ -45,6 +45,7 @@ enum {
     BACKGROUND,         /* Background color. */
     OUTLINE,            /* Outlines of dialog boxes, buttons, etc. */
     CURSOR,             /* Cursor color, also used for pressed buttons. */
+    SELECTED,           /* Selection highlight color. */
     TEXT_DEFAULT,       /* Default text color. */
     TEXT_LABEL,         /* Text color for labels, prgmNAME, catalog functions. */
     TEXT_CONTROL,       /* Text color for control, some operators. */
@@ -99,6 +100,11 @@ enum {
 #define MAX_FILE_SIZE       65500
 
 /**
+ * Maximum copied/cut data size.
+ */
+#define MAX_CLIPBOARD_SIZE  10000
+
+/**
  * Error codes used in the editor and assembler.
  */
 enum {
@@ -116,8 +122,13 @@ enum {
 
 /**
  * Pointer to the start of editable data in the edit buffer.
-*/
+ */
 #define EDIT_BUFFER         (uint8_t *)0xD52C00
+
+/** 
+ * Pointer to the start of the clipboard buffer.
+ */
+#define CLIPBOARD_BUFFER    (EDIT_BUFFER + MAX_FILE_SIZE)
 
 #define MAX_ROW             13
 
@@ -175,6 +186,10 @@ struct context_t {
     unsigned int lineStart;         /* First line of the page, after calculating word-wrap. */
     int8_t row;                     /* Current row of the editor selected by the cursor (0 - 12). */
     uint8_t column;                 /* Current column of the editor selected by the cursor. */
+
+    bool selectionActive;           /* Whether or not text selection mode is enabled. */
+    uint8_t *selectionStart;        /* Pointer to start of selected text. */
+    uint8_t *selectionEnd;          /* Pointer to end of selected text. */
 };
 
 /** 

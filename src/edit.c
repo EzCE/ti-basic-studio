@@ -196,7 +196,7 @@ static void edit_ToggleAlpha(void) {
     }
 }
 
-static void edit_FixPageScroll(void) {
+void edit_FixPageScroll(void) {
     bool needRedraw = false;
 
     while (studioContext.row < 0) {
@@ -299,7 +299,7 @@ bool edit_InsertTok(const uint8_t *tok, uint8_t size) {
     return true;
 }
 
-static bool edit_InsertTokString(uint8_t *str, unsigned int size) {
+bool edit_InsertTokString(uint8_t *str, unsigned int size) {
     if (!size || str == NULL || (studioContext.fileSize + size > MAX_FILE_SIZE)) {
         return false;
     }
@@ -350,6 +350,39 @@ static bool edit_InsertTokString(uint8_t *str, unsigned int size) {
             }
         }
     }
+
+    return redraw;
+}
+
+bool edit_DeleteTokString(uint8_t *str, unsigned int size) {
+    if (size == 0 || str == NULL) {
+        return false;
+    }
+
+    bool redraw = false;
+
+    if (studioContext.cursorPtr > str) {
+        redraw = true;
+        studioContext.column = 0;
+
+        while (studioContext.cursorPtr > str) {
+            studioContext.cursorPtr = edit_LineStart(studioContext.cursorPtr, &studioContext.row) - 1;
+            edit_FixPageScroll();
+            studioContext.row -= 1;
+        }
+
+        studioContext.row += 1;
+        studioContext.cursorPtr += 1;
+
+        while (studioContext.cursorPtr < str) {
+            edit_CursorRight();
+        }
+    }
+
+    asm_misc_CopyForward(str, str + size, (unsigned int)studioContext.eofPtr - ((unsigned int)str + size));
+
+    studioContext.fileSize -= size;
+    studioContext.eofPtr -= size;
 
     return redraw;
 }
@@ -446,7 +479,7 @@ void edit_OpenEditor(void) {
                 edit_RedrawEditor();
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyTrace)) {
-                // Clip menu
+                clip_Open();
                 edit_RedrawEditor();
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyGraph)) {
@@ -538,6 +571,13 @@ void edit_OpenEditor(void) {
                 edit_ToggleAlpha();
                 ui_DrawInputModeGlyph(studioContext.inputMode);
                 while (kb_AnyKey());
+            }
+
+            if (studioContext.selectionActive) {
+                if (studioContext.cursorPtr != studioContext.selectionEnd) {
+                    studioContext.selectionEnd = studioContext.cursorPtr;
+                    redraw = true;
+                }
             }
 
             edit_FixPageScroll();

@@ -31,6 +31,26 @@ extern "C" {
 bool edit_InsertTok(const uint8_t *tok, uint8_t size);
 
 /**
+ * @brief Insert a string of tokens into the currently opened file.
+ * 
+ * @param str Pointer to start of token data.
+ * @param size Size of the token string in bytes.
+ * @return true Full editor redraw needed.
+ * @return false Partial editor redraw needed.
+ */
+bool edit_InsertTokString(uint8_t *str, unsigned int size);
+
+/**
+ * @brief Delete a string of tokens in the currently opened file.
+ * 
+ * @param str Pointer to start of token data.
+ * @param size Size of the token string in bytes.
+ * @return true Full editor redraw needed.
+ * @return false Partial editor redraw needed.
+ */
+bool edit_DeleteTokString(uint8_t *str, unsigned int size);
+
+/**
  * @brief Move the cursor to the first token in the next line.
  * 
  * @param currentLine Pointer to the pointer to the first byte of data on the current line.
@@ -62,6 +82,12 @@ void edit_CursorUp(void);
  * 
  */
 void edit_CursorDown(void);
+
+/**
+ * @brief Correct page scroll.
+ * 
+ */
+void edit_FixPageScroll(void);
 
 /**
  * @brief Redraw the editor view.

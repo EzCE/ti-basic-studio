@@ -5,7 +5,7 @@
  * By RoccoLox Programs and TIny_Hacker
  * Copyright 2022 - 2026
  * License: GPL-3.0
- * Last Build: December 28, 2026
+ * Last Build: December 29, 2026
  * Version: 0.0.0
  * 
  * --------------------------------------
@@ -23,6 +23,7 @@
 #include <fileioc.h>
 #include <graphx.h>
 #include <keypadc.h>
+#include <string.h>
 
 struct preferences_t studioPreferences;
 struct context_t studioContext = {
@@ -34,12 +35,18 @@ struct context_t studioContext = {
     .totalLines = 0,
     .newlineCount = 0,
     .inputMode = INPUT_DEFAULT,
+    .selectionActive = false,
+    .selectionStart = NULL,
+    .selectionEnd = NULL,
 };
 
 int main(void) {
+    memset(CLIPBOARD_BUFFER, 0, MAX_CLIPBOARD_SIZE);
+
     util_ReadPrefs();
 
-    fontlib_SetFont(fontCherryTI, 0);
+    fontlib_LoadFont(fontCherryTI, 0);
+    fontlib_SetBackgroundColor(SELECTED);
     fontlib_SetForegroundColor(TEXT_DEFAULT);
     fontlib_SetNewlineOptions(1);
     fontlib_SetFirstPrintableCodePoint(1);
@@ -75,6 +82,7 @@ int main(void) {
             edit_RedrawEditor();
             while (kb_AnyKey());
         } else if (kb_IsDown(kb_KeyTrace)) {
+            clip_Open();
             edit_RedrawEditor();
             while (kb_AnyKey());
         } else if (kb_IsDown(kb_KeyGraph)) {
@@ -91,6 +99,9 @@ int main(void) {
             studioContext.newlineStart = 0;
             studioContext.totalLines = 0;
             studioContext.newlineCount = 0;
+            studioContext.selectionActive = false;
+            studioContext.selectionStart = NULL;
+            studioContext.selectionEnd = NULL;
             edit_RedrawEditor();
             while (kb_AnyKey());
         }

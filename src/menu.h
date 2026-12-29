@@ -73,9 +73,14 @@ void tools_Open(void);
 /**
  * @brief Opens the line goto menu.
  * 
- * @return The character selected, or '\0' if none were selected.
  */
 void goto_Open(void);
+
+/**
+ * @brief Opens the clipboard menu.
+ * 
+ */
+void clip_Open(void);
 
 /**
  * @brief Opens the settings menu.

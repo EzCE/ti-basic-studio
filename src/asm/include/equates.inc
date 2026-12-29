@@ -19,6 +19,7 @@
 ; Editor
 
 .equ editBuffer, 0xD40000 + 320 * 240
+.equ maxFileSize, 65500
 
 ; Menus
 
@@ -26,10 +27,6 @@
 .equ submenuMenu, 2 ; Menu with submenu options
 .equ prgmMenu, 3    ; Menu with programs
 .equ listMenu, 4    ; Menu with lists
-
-; Assembler
-
-.equ symbolTableStart, editBuffer + 65500 + 128
 
 ; SPI
 

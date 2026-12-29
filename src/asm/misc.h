@@ -100,7 +100,7 @@ void *asm_misc_FindSymbol(char *search, char *table);
  * @param src Pointer to source buffer.
  * @param bytes Number of bytes to copy.
  */
-void asm_misc_CopyForward(void *dst, void *src, uint16_t bytes);
+void asm_misc_CopyForward(void *dst, void *src, unsigned int bytes);
 
 /**
  * @brief Copy bytes from src to dst, decrementing each copy.
@@ -109,7 +109,7 @@ void asm_misc_CopyForward(void *dst, void *src, uint16_t bytes);
  * @param src Pointer to source buffer.
  * @param bytes Number of bytes to copy.
  */
-void asm_misc_CopyBackward(void *dst, void *src, uint16_t bytes);
+void asm_misc_CopyBackward(void *dst, void *src, unsigned int bytes);
 
 /**
  * @brief Recall the data from a variable as tokens to a temp string.

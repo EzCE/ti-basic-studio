@@ -122,7 +122,7 @@ _asm_misc_ClearBuffer:
     pop de
     ex (sp), hl ; get address to clear
     push de
-    ld bc, ti.lcdWidth * ti.lcdHeight
+    ld bc, maxFileSize
     jp ti.MemClear
 
 ;--------------------------------------
