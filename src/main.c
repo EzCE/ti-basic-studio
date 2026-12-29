@@ -65,18 +65,16 @@ int main(void) {
         if (kb_IsDown(kb_KeyYequ)) {
             file_Open();
             edit_RedrawEditor();
+            while (kb_AnyKey());
         } else if (kb_IsDown(kb_KeyWindow)) {
+            tools_Open();
+            edit_RedrawEditor();
             while (kb_AnyKey());
         } else if (kb_IsDown(kb_KeyZoom)) {
             goto_Open();
             edit_RedrawEditor();
+            while (kb_AnyKey());
         } else if (kb_IsDown(kb_KeyTrace)) {
-            // char insert = menu_Chars();
-
-            if (studioContext.fileSize < MAX_FILE_SIZE && studioContext.fileIsOpen) {
-                // util_InsertChar(insert);
-            }
-
             edit_RedrawEditor();
             while (kb_AnyKey());
         } else if (kb_IsDown(kb_KeyGraph)) {

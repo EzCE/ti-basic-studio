@@ -30,6 +30,7 @@
     .global menuMatrix
     .global menuMem
     .global menuCatalog
+    .global _menuChars
 
 ; Default menus
 
@@ -1319,3 +1320,125 @@ menuCatalog:
     .db ti.tColon
     .db ti.tPi
     .db ti.tQuest
+
+_menuChars:
+    .db 3
+    .dw 44
+    .dw 16
+    .dw 47
+    .string "DIACRITICS"
+    .string "GREEK"
+    .string "SYMBOLS"
+    ; DIACRITICS items
+    .db tokMenu
+    .db ti.t2ByteTok, ti.tLcapAAcute ; Á
+    .db ti.t2ByteTok, ti.tLcapAGrave ; À
+    .db ti.t2ByteTok, ti.tLcapACaret ; Â
+    .db ti.t2ByteTok, ti.tLcapADier ; Ä
+    .db ti.t2ByteTok, ti.tLaAcute ; á
+    .db ti.t2ByteTok, ti.tLaGrave ; à
+    .db ti.t2ByteTok, ti.tLaCaret ; â
+    .db ti.t2ByteTok, ti.tLaDier ; ä
+    .db ti.t2ByteTok, ti.tLcapEAcute ; É
+    .db ti.t2ByteTok, ti.tLcapEGrave ; È
+    .db ti.t2ByteTok, ti.tLcapECaret ; Ê
+    .db ti.t2ByteTok, ti.tLcapEDier ; Ë
+    .db ti.t2ByteTok, ti.tLeAcute ; é
+    .db ti.t2ByteTok, ti.tLeGrave ; è
+    .db ti.t2ByteTok, ti.tLeCaret ; ê
+    .db ti.t2ByteTok, ti.tLeDier ; ë
+    .db ti.t2ByteTok, ti.tLcapIAcute ; Í
+    .db ti.t2ByteTok, ti.tLcapIGrave ; Ì
+    .db ti.t2ByteTok, ti.tLcapICaret ; Î
+    .db ti.t2ByteTok, ti.tLcapIDier ; Ï
+    .db ti.t2ByteTok, ti.tLiAcute ; í
+    .db ti.t2ByteTok, ti.tLiGrave ; ì
+    .db ti.t2ByteTok, ti.tLiCaret ; î
+    .db ti.t2ByteTok, ti.tLiDier ; ï
+    .db ti.t2ByteTok, ti.tLcapOAcute ; Ó
+    .db ti.t2ByteTok, ti.tLcapOGrave ; Ò
+    .db ti.t2ByteTok, ti.tLcapOCaret ; Ô
+    .db ti.t2ByteTok, ti.tLcapODier ; Ö
+    .db ti.t2ByteTok, ti.tLoAcute ; ó
+    .db ti.t2ByteTok, ti.tLoGrave ; ò
+    .db ti.t2ByteTok, ti.tLoCaret ; ô
+    .db ti.t2ByteTok, ti.tLoDier ; ö
+    .db ti.t2ByteTok, ti.tLcapUAcute ; Ú
+    .db ti.t2ByteTok, ti.tLcapUGrave ; Ù
+    .db ti.t2ByteTok, ti.tLcapUCaret ; Û
+    .db ti.t2ByteTok, ti.tLcapUDier ; Ü
+    .db ti.t2ByteTok, ti.tLuAcute ; ú
+    .db ti.t2ByteTok, ti.tLuGrave ; ù
+    .db ti.t2ByteTok, ti.tLuCaret ; û
+    .db ti.t2ByteTok, ti.tLuDier ; ü
+    .db ti.t2ByteTok, ti.tLcapCCed ; Ç
+    .db ti.t2ByteTok, ti.tLcCed ; ç
+    .db ti.t2ByteTok, ti.tLcapNTilde ; Ñ
+    .db ti.t2ByteTok, ti.tLnTilde ; ñ
+    ; GREEK items
+    .db tokMenu
+    .db ti.t2ByteTok, ti.tLalpha
+    .db ti.t2ByteTok, ti.tLbeta
+    .db ti.t2ByteTok, ti.tLgamma
+    .db ti.t2ByteTok, ti.tLcapDelta
+    .db ti.t2ByteTok, ti.tLdelta
+    .db ti.t2ByteTok, ti.tLepsilon
+    .db ti.t2ByteTok, ti.tLlambda
+    .db ti.t2ByteTok, ti.tLmu
+    .db ti.t2ByteTok, ti.tLpi
+    .db ti.t2ByteTok, ti.tLrho
+    .db ti.t2ByteTok, ti.tLcapSigma
+    .db ti.t2ByteTok, ti.tLsigma
+    .db ti.t2ByteTok, ti.tLtau
+    .db ti.t2ByteTok, ti.tLphi
+    .db ti.t2ByteTok, ti.tLchi
+    .db ti.t2ByteTok, ti.tLcapOmega
+    ; SYMBOLS items
+    .db tokMenu
+    .db ti.t2ByteTok, ti.tLaccent
+    .db ti.t2ByteTok, ti.tLgrave
+    .db ti.t2ByteTok, ti.tLdieresis
+    .db ti.t2ByteTok, ti.tLquesDown
+    .db ti.t2ByteTok, ti.tLexclamDown
+    .db ti.t2ByteTok, ti.tLphat
+    .db ti.t2ByteTok, ti.tLstatF
+    .db ti.t2ByteTok, 0xCF ; ~
+    .db ti.t2ByteTok, 0xD0 ; '
+    .db ti.t2ByteTok, 0xD1 ; @
+    .db ti.t2ByteTok, 0xD2 ; #
+    .db ti.t2ByteTok, 0xD3 ; $
+    .db ti.t2ByteTok, 0xD4 ; &
+    .db ti.t2ByteTok, 0xD5 ; `
+    .db ti.t2ByteTok, 0xD6 ; ;
+    .db ti.t2ByteTok, 0xD7 ; \
+    .db ti.t2ByteTok, 0xD8 ; |
+    .db ti.t2ByteTok, 0xD9 ; _
+    .db ti.t2ByteTok, 0xDA ; %
+    .db ti.t2ByteTok, 0xDB ; …
+    .db ti.t2ByteTok, 0xDC ; ∠
+    .db ti.t2ByteTok, 0xDD ; ß
+    .db ti.t2ByteTok, 0xDE ; ˣ
+    .db ti.t2ByteTok, 0xDF ; ᴛ
+    .db ti.t2ByteTok, 0xE0 ; ₀
+    .db ti.t2ByteTok, 0xE1 ; ₁
+    .db ti.t2ByteTok, 0xE2 ; ₂
+    .db ti.t2ByteTok, 0xE3 ; ₃
+    .db ti.t2ByteTok, 0xE4 ; ₄
+    .db ti.t2ByteTok, 0xE5 ; ₅
+    .db ti.t2ByteTok, 0xE6 ; ₆
+    .db ti.t2ByteTok, 0xE7 ; ₇
+    .db ti.t2ByteTok, 0xE8 ; ₈
+    .db ti.t2ByteTok, 0xE9 ; ₉
+    .db ti.t2ByteTok, 0xEA ; ₁₀
+    .db ti.t2ByteTok, 0xEB ; ◄
+    .db ti.t2ByteTok, 0xEC ; ►
+    .db ti.t2ByteTok, 0xED ; ↑
+    .db ti.t2ByteTok, 0xEE ; ↓
+    .db ti.t2ByteTok, 0xF0 ; ×
+    .db ti.t2ByteTok, 0xF1 ; ∫
+    .db ti.t2ByteTok, 0xF2 ; 🡁
+    .db ti.t2ByteTok, 0xF3 ; 🠿
+    .db ti.t2ByteTok, 0xF4 ; √
+    .db ti.t2ByteTok, 0xF5 ; ⌸
+    .db ti.tExtTok, 0x1E ; ⬚
+    .db ti.tVarSys, ti.tFinN

@@ -19,6 +19,11 @@ extern "C" {
 #endif
 
 /**
+ * Data for special characters menu.
+ */
+extern uint8_t menuChars;
+
+/**
  * @brief Returns the size of a token.
  * 
  * @param data Pointer to read token from.

@@ -269,7 +269,7 @@ static void edit_Delete(void) {
     }
 }
 
-static bool edit_InsertTok(const uint8_t *tok, uint8_t size) {
+bool edit_InsertTok(const uint8_t *tok, uint8_t size) {
     if (!size || tok == NULL) {
         return false;
     }
@@ -300,7 +300,7 @@ static bool edit_InsertTok(const uint8_t *tok, uint8_t size) {
 }
 
 static bool edit_InsertTokString(uint8_t *str, unsigned int size) {
-    if (!size || str == NULL) {
+    if (!size || str == NULL || (studioContext.fileSize + size > MAX_FILE_SIZE)) {
         return false;
     }
 
@@ -438,7 +438,7 @@ void edit_OpenEditor(void) {
                 edit_RedrawEditor();
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyWindow)) {
-                // Tools menu
+                tools_Open();
                 edit_RedrawEditor();
                 while (kb_AnyKey());
             } else if (kb_IsDown(kb_KeyZoom)) {

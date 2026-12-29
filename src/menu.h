@@ -65,6 +65,12 @@ void menu_Open(int x, uint8_t y, unsigned int width, struct menu_t *menu, kb_lke
 void file_Open(void);
 
 /**
+ * @brief Opens the tools menu.
+ * 
+ */
+void tools_Open(void);
+
+/**
  * @brief Opens the line goto menu.
  * 
  * @return The character selected, or '\0' if none were selected.

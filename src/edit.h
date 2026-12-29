@@ -21,6 +21,16 @@ extern "C" {
 #endif
 
 /**
+ * @brief Insert a token into the currently opened file.
+ * 
+ * @param tok Pointer to token data.
+ * @param size Size of the token to insert.
+ * @return true Full editor redraw needed.
+ * @return false Partial editor redraw needed.
+ */
+bool edit_InsertTok(const uint8_t *tok, uint8_t size);
+
+/**
  * @brief Move the cursor to the first token in the next line.
  * 
  * @param currentLine Pointer to the pointer to the first byte of data on the current line.
