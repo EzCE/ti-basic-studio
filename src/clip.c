@@ -48,23 +48,21 @@ static void clip_Copy(uint8_t *start, uint8_t *end) {
     *(uint16_t *)CLIPBOARD_BUFFER = copiedSize;
 }
 
-static void clip_Paste(void) {
+static bool clip_Paste(void) {
     uint16_t clipboardSize = *(uint16_t *)CLIPBOARD_BUFFER;
 
     if (clipboardSize == 0 || clipboardSize > MAX_CLIPBOARD_SIZE) {
-        return;
+        return false;
     }
 
     edit_InsertTokString(CLIPBOARD_BUFFER + 2, clipboardSize);
+    return true;
 }
 
 static bool clip_Callback(struct menu_t *menu) {
     if (kb_IsDown(kb_KeyLeft) || kb_IsDown(kb_KeyRight) || !studioContext.fileIsOpen) {
         return false;
     }
-
-    uint8_t *start = studioContext.selectionStart < studioContext.selectionEnd ? studioContext.selectionStart : studioContext.selectionEnd;
-    uint8_t *end = studioContext.selectionEnd > studioContext.selectionStart ? studioContext.selectionEnd : studioContext.selectionStart;
 
     switch (menu->option) {
         case 0: // Select
@@ -75,9 +73,8 @@ static bool clip_Callback(struct menu_t *menu) {
             return true;
         case 1: // Cut
             if (studioContext.selectionActive) {
-                studioContext.fileIsSaved = false;
-                clip_Copy(start, end);
-                edit_DeleteTokString(start, end - start);
+                clip_Copy(studioContext.selectionStart, studioContext.selectionEnd);
+                edit_DeleteTokString(studioContext.selectionStart, studioContext.selectionEnd);
                 studioContext.selectionActive = false;
                 return true;
             } else {
@@ -85,16 +82,14 @@ static bool clip_Callback(struct menu_t *menu) {
             }
         case 2: // Copy
             if (studioContext.selectionActive) {
-                clip_Copy(start, end);
+                clip_Copy(studioContext.selectionStart, studioContext.selectionEnd);
                 studioContext.selectionActive = false;
                 return true;
             } else {
                 return false;
             }
         case 3: // Paste
-            studioContext.fileIsSaved = false;
-            clip_Paste();
-            return true;
+            return clip_Paste();
         default:
             break;
     }

@@ -196,11 +196,11 @@ static void edit_ToggleAlpha(void) {
     }
 }
 
-void edit_FixPageScroll(void) {
-    bool needRedraw = false;
+bool edit_FixPageScroll(void) {
+    bool redraw = false;
 
     while (studioContext.row < 0) {
-        needRedraw = true;
+        redraw = true;
 
         if (*(studioContext.pagePtr - 1) == OS_TOK_NEWLINE) {
             studioContext.newlineStart -= 1;
@@ -212,7 +212,7 @@ void edit_FixPageScroll(void) {
     }
 
     while (studioContext.row >= MAX_ROW) {
-        needRedraw = true;
+        redraw = true;
 
         studioContext.charOfs = edit_NextLine(&(studioContext.pagePtr), studioContext.charOfs);
         studioContext.row -= 1;
@@ -223,11 +223,7 @@ void edit_FixPageScroll(void) {
         }
     }
 
-    if (needRedraw) {
-        // Placeholder? Maybe fix this / optimize
-        ui_DrawScrollbar(312, 15, 208, studioContext.totalLines, studioContext.lineStart, MAX_ROW);
-        ui_UpdateText();
-    }
+    return redraw;
 }
 
 static uint8_t edit_CharsLeftInLine(uint8_t *cursorPtr) {
@@ -242,9 +238,7 @@ static uint8_t edit_CharsLeftInLine(uint8_t *cursorPtr) {
 }
 
 static void edit_Delete(void) {
-    if (studioContext.fileIsSaved) {
-        studioContext.fileIsSaved = false;
-    }
+    studioContext.fileIsSaved = false;
 
     if (*studioContext.cursorPtr == OS_TOK_NEWLINE) {
         studioContext.newlineCount -= 1;
@@ -269,13 +263,54 @@ static void edit_Delete(void) {
     }
 }
 
+bool edit_DeleteTokString(uint8_t *start, uint8_t *end) {
+    if (start == end || start == NULL || end == NULL) {
+        return false;
+    }
+
+    if (end < start) {
+        uint8_t *tmp = start;
+        start = end;
+        end = tmp;
+    }
+
+    studioContext.fileIsSaved = false;
+
+    if (studioContext.cursorPtr > start) {
+        studioContext.column = 0;
+
+        while (studioContext.cursorPtr > start) {
+            studioContext.cursorPtr = edit_LineStart(studioContext.cursorPtr, &studioContext.row) - 1;
+            edit_FixPageScroll();
+            studioContext.row -= 1;
+        }
+
+        studioContext.row += 1;
+        studioContext.cursorPtr += 1;
+
+        while (studioContext.cursorPtr < start) {
+            edit_CursorRight();
+        }
+    }
+
+    asm_misc_CopyForward(start, end, (unsigned int)studioContext.eofPtr - (unsigned int)end);
+
+    studioContext.fileSize -= (unsigned int)(end - start);
+    studioContext.eofPtr -= (unsigned int)(end - start);
+
+    return true;
+}
+
 bool edit_InsertTok(const uint8_t *tok, uint8_t size) {
     if (!size || tok == NULL) {
         return false;
     }
 
-    if (studioContext.fileIsSaved) {
-        studioContext.fileIsSaved = false;
+    studioContext.fileIsSaved = false;
+
+    if (studioContext.selectionActive) {
+        edit_DeleteTokString(studioContext.selectionStart, studioContext.selectionEnd);
+        studioContext.selectionActive = false;
     }
 
     // Number of characters from the start of the current line to the next newline
@@ -304,11 +339,13 @@ bool edit_InsertTokString(uint8_t *str, unsigned int size) {
         return false;
     }
 
-    if (studioContext.fileIsSaved) {
-        studioContext.fileIsSaved = false;
-    }
-
+    studioContext.fileIsSaved = false;
     bool redraw = false;
+
+    if (studioContext.selectionActive) {
+        edit_DeleteTokString(studioContext.selectionStart, studioContext.selectionEnd);
+        studioContext.selectionActive = false;
+    }
 
     asm_misc_CopyBackward(studioContext.eofPtr + size - 1, studioContext.eofPtr - 1, studioContext.eofPtr - studioContext.cursorPtr);
     memcpy(studioContext.cursorPtr, str, size);
@@ -350,39 +387,6 @@ bool edit_InsertTokString(uint8_t *str, unsigned int size) {
             }
         }
     }
-
-    return redraw;
-}
-
-bool edit_DeleteTokString(uint8_t *str, unsigned int size) {
-    if (size == 0 || str == NULL) {
-        return false;
-    }
-
-    bool redraw = false;
-
-    if (studioContext.cursorPtr > str) {
-        redraw = true;
-        studioContext.column = 0;
-
-        while (studioContext.cursorPtr > str) {
-            studioContext.cursorPtr = edit_LineStart(studioContext.cursorPtr, &studioContext.row) - 1;
-            edit_FixPageScroll();
-            studioContext.row -= 1;
-        }
-
-        studioContext.row += 1;
-        studioContext.cursorPtr += 1;
-
-        while (studioContext.cursorPtr < str) {
-            edit_CursorRight();
-        }
-    }
-
-    asm_misc_CopyForward(str, str + size, (unsigned int)studioContext.eofPtr - ((unsigned int)str + size));
-
-    studioContext.fileSize -= size;
-    studioContext.eofPtr -= size;
 
     return redraw;
 }
@@ -559,9 +563,13 @@ void edit_OpenEditor(void) {
                     edit_CursorRight();
                 }
             } else if (kb_IsDown(kb_KeyDel)) {
-                if (studioContext.cursorPtr != studioContext.eofPtr) {
+                if (studioContext.selectionActive) {
+                    edit_DeleteTokString(studioContext.selectionStart, studioContext.selectionEnd);
+                    studioContext.selectionActive = false;
                     redraw = true;
+                } else if (studioContext.cursorPtr != studioContext.eofPtr) {
                     edit_Delete();
+                    redraw = true;
                 }
             } else if (kb_IsDown(kb_Key2nd)) {
                 studioContext.inputMode ^= INPUT_2ND;
@@ -580,7 +588,7 @@ void edit_OpenEditor(void) {
                 }
             }
 
-            edit_FixPageScroll();
+            redraw = (edit_FixPageScroll() || redraw);
 
             if (!redraw) {
                 ui_DrawCursor(cursorActive, false);
