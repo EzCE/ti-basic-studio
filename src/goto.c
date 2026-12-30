@@ -22,14 +22,7 @@
 #include <ti/tokens.h>
 
 void goto_Open(void) {
-    asm_spi_BeginFrame();
-    ui_DrawUIMain(3);
-    asm_spi_EndFrame();
-
-    while (kb_AnyKey()); // Wait for key to be released
-
-    asm_spi_BeginFrame();
-    ui_DrawUIMain(0);
+    menu_OpenWait(3);
     gfx_SetColor(OUTLINE);
     gfx_FillRectangle_NoClip(101, 207, 71, 16);
     gfx_Rectangle_NoClip(172, 207, 36, 18);
@@ -51,13 +44,5 @@ void goto_Open(void) {
         util_GotoLine(targetLine);
     }
 
-    if (!kb_IsDown(kb_KeyClear)) {
-        if (kb_IsDown(kb_KeyZoom)) { // Ensure the menu doesn't get opened again immediately
-            asm_spi_BeginFrame();
-            ui_DrawUIMain(3);
-            asm_spi_EndFrame();
-        }
-
-        while (kb_AnyKey());
-    }
+    menu_CloseWait(3, kb_KeyZoom);
 }

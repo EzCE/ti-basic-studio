@@ -422,6 +422,15 @@ void ui_DrawCursor(bool cursorActive, bool erase) {
     }
 }
 
+void ui_DrawFileName(char *name) {
+    if (name[0] < 'A') {
+        fontlib_DrawGlyph(name[0] + 64);
+        name++;
+    }
+
+    fontlib_DrawString(name);
+}
+
 void ui_DrawStatusBar(void) {
     gfx_SetColor(BACKGROUND);
     gfx_FillRectangle_NoClip(0, 0, 320, 13);
@@ -432,7 +441,7 @@ void ui_DrawStatusBar(void) {
     fontlib_DrawUInt(studioContext.eofPtr - EDIT_BUFFER, 1);
     fontlib_DrawGlyph('B');
     fontlib_SetCursorPosition(160 - (((strlen(studioContext.fileName) + (studioContext.fileIsSaved ? 0 : 1)) * 7) / 2), 0);
-    fontlib_DrawString(studioContext.fileName);
+    ui_DrawFileName(studioContext.fileName);
 
     if (!studioContext.fileIsSaved) {
         unsigned int x = fontlib_GetCursorX();

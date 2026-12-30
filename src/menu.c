@@ -159,7 +159,6 @@ void menu_Open(int x, uint8_t y, unsigned int width, struct menu_t *menu, kb_lke
     clock_t clockOffset = clock();
 
     asm_spi_BeginFrame();
-    ui_DrawUIMain(0);
     ui_DrawMenuBox(x, y, width, menu);
     asm_spi_EndFrame();
     while (kb_AnyKey());
@@ -202,8 +201,6 @@ void menu_Open(int x, uint8_t y, unsigned int width, struct menu_t *menu, kb_lke
             asm_spi_EndFrame();
         }
     }
-
-    while (kb_AnyKey());
 }
 
 static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint16_t start, uint8_t selected) {
@@ -718,4 +715,27 @@ uint8_t *menu_Recall(void) {
     }
 
     return NULL;
+}
+
+void menu_OpenWait(uint8_t button) {
+    asm_spi_BeginFrame();
+    ui_DrawUIMain(button);
+    asm_spi_EndFrame();
+
+    while (kb_AnyKey()); // Wait for key to be released
+
+    asm_spi_BeginFrame();
+    ui_DrawUIMain(0);
+}
+
+void menu_CloseWait(uint8_t button, kb_lkey_t exitKey) {
+    if (!kb_IsDown(kb_KeyClear)) {
+        if (kb_IsDown(exitKey)) { // Ensure the menu doesn't get opened again immediately
+            asm_spi_BeginFrame();
+            ui_DrawUIMain(button);
+            asm_spi_EndFrame();
+        }
+
+        while (kb_AnyKey());
+    }
 }

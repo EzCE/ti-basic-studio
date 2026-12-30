@@ -50,14 +50,7 @@ void tools_Open(void) {
         .callback = tools_Callback,
     };
 
-    asm_spi_BeginFrame();
-    ui_DrawUIMain(2);
-    asm_spi_EndFrame();
+    menu_OpenWait(2);
     menu_Open(63, 202, 103, &menu, kb_KeyWindow);
-
-    if (kb_IsDown(kb_KeyWindow)) { // Ensure the menu doesn't get opened again immediately
-        asm_spi_BeginFrame();
-        ui_DrawUIMain(2);
-        asm_spi_EndFrame();
-    }
+    menu_CloseWait(2, kb_KeyWindow);
 }

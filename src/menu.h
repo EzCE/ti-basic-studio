@@ -103,6 +103,21 @@ uint8_t *menu_TokensOpen(void *menu);
  */
 uint8_t *menu_Recall(void);
 
+/**
+ * @brief Wait to open a menu till key is released.
+ * 
+ * @param button Button to highlight.
+ */
+void menu_OpenWait(uint8_t button);
+
+/**
+ * @brief Wait to close a menu till key is released.
+ * 
+ * @param button Button to highlight.
+ * @param exitKey Menu exit key.
+ */
+void menu_CloseWait(uint8_t button, kb_lkey_t exitKey);
+
 #ifdef __cplusplus
 }
 #endif

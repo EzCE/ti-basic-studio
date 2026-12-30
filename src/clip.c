@@ -108,14 +108,7 @@ void clip_Open(void) {
         .callback = clip_Callback,
     };
 
-    asm_spi_BeginFrame();
-    ui_DrawUIMain(4);
-    asm_spi_EndFrame();
+    menu_OpenWait(4);
     menu_Open(191, 151, 66, &menu, kb_KeyTrace);
-
-    if (kb_IsDown(kb_KeyTrace)) { // Ensure the menu doesn't get opened again immediately
-        asm_spi_BeginFrame();
-        ui_DrawUIMain(4);
-        asm_spi_EndFrame();
-    }
+    menu_CloseWait(4, kb_KeyTrace);
 }

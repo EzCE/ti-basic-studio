@@ -128,6 +128,7 @@ static bool settings_Callback(struct menu_t *menu) {
     }
 
     edit_RedrawEditor();
+    while (kb_AnyKey());
     return false;
 }
 
@@ -141,14 +142,7 @@ void settings_Open(void) {
         .callback = settings_Callback,
     };
 
-    asm_spi_BeginFrame();
-    ui_DrawUIMain(5);
-    asm_spi_EndFrame();
+    menu_OpenWait(5);
     menu_Open(213, 168, 109, &menu, kb_KeyGraph);
-
-    if (kb_IsDown(kb_KeyGraph)) { // Ensure the menu doesn't get opened again immediately
-        asm_spi_BeginFrame();
-        ui_DrawUIMain(5);
-        asm_spi_EndFrame();
-    }
+    menu_CloseWait(5, kb_KeyGraph);
 }

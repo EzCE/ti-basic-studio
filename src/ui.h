@@ -72,6 +72,13 @@ void ui_NoFile(void);
 void ui_DrawCursor(bool cursorActive, bool erase);
 
 /**
+ * @brief Draw a file name to the screen, accounting for hidden programs.
+ * 
+ * @param name File name string.
+ */
+void ui_DrawFileName(char *name);
+
+/**
  * @brief Draw the status bar, including the byte offset, file name, and save status.
  * 
  */

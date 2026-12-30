@@ -95,7 +95,7 @@ static void file_OpenFileRedraw(unsigned int totalLines, unsigned int fileCount,
 
     for (uint8_t drawRow = 0; drawRow < rowsPerScreen; drawRow++) {
         fontlib_SetCursorPosition(x + 4, boxY + 19 + drawRow * 17);
-        fontlib_DrawString(&fileNames[fileNameDrawing]);
+        ui_DrawFileName(&fileNames[fileNameDrawing]);
         fileNameDrawing += 9;
 
         if (fileNameDrawing == fileCount * 9) {
@@ -103,7 +103,7 @@ static void file_OpenFileRedraw(unsigned int totalLines, unsigned int fileCount,
         }
 
         fontlib_SetCursorPosition(x + 70, boxY + 19 + drawRow * 17);
-        fontlib_DrawString(&fileNames[fileNameDrawing]);
+        ui_DrawFileName(&fileNames[fileNameDrawing]);
         fileNameDrawing += 9;
     }
 
@@ -297,14 +297,7 @@ void file_Open(void) {
         .callback = file_Callback,
     };
 
-    asm_spi_BeginFrame();
-    ui_DrawUIMain(1);
-    asm_spi_EndFrame();
+    menu_OpenWait(1);
     menu_Open(-2, 168, 75, &menu, kb_KeyYequ);
-
-    if (kb_IsDown(kb_KeyYequ)) {
-        asm_spi_BeginFrame();
-        ui_DrawUIMain(1);
-        asm_spi_EndFrame();
-    }
+    menu_CloseWait(1, kb_KeyYequ);
 }
