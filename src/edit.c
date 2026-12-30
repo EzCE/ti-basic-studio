@@ -342,6 +342,17 @@ bool edit_InsertTokString(uint8_t *str, unsigned int size) {
     studioContext.fileIsSaved = false;
     bool redraw = false;
 
+    if (size == 2) { // Handle RegEQ
+        if (*str == OS_TOK_STAT && *(str + 1) == OS_TOK_STAT_REG_EQ) {
+            static const uint8_t regEqName[4] = {OS_TOK_STAT, OS_TOK_STAT_REG_EQ, 0, 0};
+            static uint8_t *input = NULL;
+            unsigned int rclSize = asm_misc_RclVar(regEqName, &input);
+            redraw = edit_InsertTokString(input, rclSize);
+            asm_misc_RclVarCleanup();
+            return redraw;
+        }
+    }
+
     if (studioContext.selectionActive) {
         edit_DeleteTokString(studioContext.selectionStart, studioContext.selectionEnd);
         studioContext.selectionActive = false;

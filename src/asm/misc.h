@@ -118,7 +118,7 @@ void asm_misc_CopyBackward(void *dst, void *src, unsigned int bytes);
  * @param output Pointer to token output.
  * @return unsigned int Size of token output in bytes.
  */
-unsigned int asm_misc_RclVar(uint8_t *name, uint8_t **output);
+unsigned int asm_misc_RclVar(const uint8_t *name, uint8_t **output);
 
 /**
  * @brief Clean up after recalling data from a variable by deleting temp string.

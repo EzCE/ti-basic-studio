@@ -399,6 +399,8 @@ _asm_misc_RclVar.findSysVar:
     jr nz, _asm_misc_RclVar.findSysVarNext
     cp a, ti.tRecurn
     jr z, _asm_misc_RclVar.findVar
+    cp a, ti.tRegEq
+    jr z, _asm_misc_RclVar.findVar
     ld hl, _asm_misc_RclVar.error
     call ti.PushErrorHandler
     call ti.GetStatPtr
