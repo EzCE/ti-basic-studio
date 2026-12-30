@@ -126,6 +126,15 @@ unsigned int asm_misc_RclVar(const uint8_t *name, uint8_t **output);
  */
 void asm_misc_RclVarCleanup(void);
 
+/**
+ * @brief Invert the selection highlight status for a rectangle of background.
+ * 
+ * @param x Top-left x coordinate of rectangle.
+ * @param y Top-left y coordinate of rectangle.
+ * @param width Width of rectangle.
+ */
+void asm_misc_ToggleBGHighlight(unsigned int x, uint8_t y, unsigned int width);
+
 #ifdef __cplusplus
 }
 #endif

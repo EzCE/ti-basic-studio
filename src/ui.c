@@ -467,3 +467,41 @@ void ui_UpdateText(void) {
         }
     }
 }
+
+void ui_FixBGHighlight(uint8_t *pCursor, int8_t pRow, int8_t pCol, uint8_t *nCursor, int8_t nRow, int8_t nCol) {
+    uint8_t *startCursor = pCursor;
+    uint8_t *endCursor = nCursor;
+    unsigned int x = 42 + 7 * pCol;
+    uint8_t y = 17 + 16 * pRow;
+
+    if (nCursor < pCursor) {
+        startCursor = nCursor;
+        endCursor = pCursor;
+        x = 42 + 7 * nCol;
+        y = 17 + 16 * nRow;
+    }
+
+    while (startCursor < endCursor) {
+        if (*startCursor == OS_TOK_NEWLINE || x >= 308) {
+            if (*startCursor == OS_TOK_NEWLINE) {
+                startCursor++;
+            }
+
+            x = 42;
+            y += 16;
+            continue;
+        }
+
+        unsigned int width = asm_misc_TokToString(startCursor) * 7;
+
+        if (x + width > 308) {
+            asm_misc_ToggleBGHighlight(x, y, 308 - x);
+            asm_misc_ToggleBGHighlight(42, y + 16, width - (308 - x));
+        } else {
+            asm_misc_ToggleBGHighlight(x, y, width);
+        }
+
+        startCursor += asm_misc_GetTokSize(startCursor);
+        x += width;
+    }
+}

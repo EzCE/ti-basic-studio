@@ -37,6 +37,8 @@
     .type   _asm_misc_RclVar, @function
     .global _asm_misc_RclVarCleanup
     .type   _asm_misc_RclVarCleanup, @function
+    .global _asm_misc_ToggleBGHighlight
+    .type   _asm_misc_ToggleBGHighlight, @function
 
 ;--------------------------------------
 
@@ -460,6 +462,50 @@ _asm_misc_RclVarCleanup:
     call ti.OP4ToOP1
     call ti.ChkFindSym
     call nc, ti.DelVarArc
+    ret
+
+;--------------------------------------
+
+_asm_misc_ToggleBGHighlight:
+    ld iy, 0
+    add iy, sp
+    ld hl, (iy + 3)
+    ld e, (iy + 6)
+    ld d, ti.lcdWidth / 2
+    mlt de
+    add hl, de
+    add hl, de
+    ld de, ti.vRam
+    add hl, de
+    ld bc, (iy + 9)
+    ld a, b
+    or a, c
+    ret z
+    ld e, 12
+
+_asm_misc_ToggleBGHighlight.loop1:
+    push bc
+    push hl
+
+_asm_misc_ToggleBGHighlight.loop2:
+    ld a, (hl)
+    cp a, 4
+    jr nc, _asm_misc_ToggleBGHighlight.skip
+    xor a, 3
+    ld (hl), a
+
+_asm_misc_ToggleBGHighlight.skip:
+    inc hl
+    dec bc
+    ld a, b
+    or a, c
+    jr nz, _asm_misc_ToggleBGHighlight.loop2
+    pop hl
+    ld bc, ti.lcdWidth
+    add hl, bc
+    pop bc
+    dec e
+    jr nz, _asm_misc_ToggleBGHighlight.loop1
     ret
 
 .extern _rodata_characters

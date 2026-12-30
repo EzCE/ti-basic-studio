@@ -469,6 +469,10 @@ void edit_OpenEditor(void) {
                 input = util_GetTokFromKey(&studioContext.inputMode);
             }
 
+            uint8_t *pCursor = studioContext.cursorPtr;
+            int8_t pRow = studioContext.row;
+            int8_t pCol = studioContext.column;
+
             if (studioContext.fileSize < MAX_FILE_SIZE && !redraw && input != NULL && *(unsigned int *)input) {
                 if (*(input + 2)) {
                     input = menu_TokensOpen(*(void **)input);
@@ -592,14 +596,17 @@ void edit_OpenEditor(void) {
                 while (kb_AnyKey());
             }
 
+            redraw = (edit_FixPageScroll() || redraw);
+
             if (studioContext.selectionActive) {
                 if (studioContext.cursorPtr != studioContext.selectionEnd) {
+                    if (!redraw) {
+                        ui_FixBGHighlight(pCursor, pRow, pCol, studioContext.cursorPtr, studioContext.row, studioContext.column);
+                    }
+
                     studioContext.selectionEnd = studioContext.cursorPtr;
-                    redraw = true;
                 }
             }
-
-            redraw = (edit_FixPageScroll() || redraw);
 
             if (!redraw) {
                 ui_DrawCursor(cursorActive, false);

@@ -83,6 +83,18 @@ void ui_DrawStatusBar(void);
  */
 void ui_UpdateText(void);
 
+/**
+ * @brief Update the selection highlight status of the background after moving the cursor.
+ * 
+ * @param pCursor Previous cursor pointer.
+ * @param pRow Previous row.
+ * @param pCol Previous column.
+ * @param nCursor Current (new) cursor pointer.
+ * @param nRow Current (new) row.
+ * @param nCol Current (new) column.
+ */
+void ui_FixBGHighlight(uint8_t *pCursor, int8_t pRow, int8_t pCol, uint8_t *nCursor, int8_t nRow, int8_t nCol);
+
 #ifdef __cplusplus
 }
 #endif
