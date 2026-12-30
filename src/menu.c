@@ -729,13 +729,11 @@ void menu_OpenWait(uint8_t button) {
 }
 
 void menu_CloseWait(uint8_t button, kb_lkey_t exitKey) {
-    if (!kb_IsDown(kb_KeyClear)) {
-        if (kb_IsDown(exitKey)) { // Ensure the menu doesn't get opened again immediately
-            asm_spi_BeginFrame();
-            ui_DrawUIMain(button);
-            asm_spi_EndFrame();
-        }
-
-        while (kb_AnyKey());
+    if (kb_IsDown(exitKey)) { // Ensure the menu doesn't get opened again immediately
+        asm_spi_BeginFrame();
+        ui_DrawUIMain(button);
+        asm_spi_EndFrame();
     }
+
+    while (kb_AnyKey());
 }

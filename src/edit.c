@@ -487,24 +487,19 @@ void edit_OpenEditor(void) {
                 redraw = edit_ExitEditor();
             } else if (kb_IsDown(kb_KeyYequ)) {
                 file_Open();
-                edit_RedrawEditor();
-                while (kb_AnyKey());
+                redraw = true;
             } else if (kb_IsDown(kb_KeyWindow)) {
                 tools_Open();
-                edit_RedrawEditor();
-                while (kb_AnyKey());
+                redraw = true;
             } else if (kb_IsDown(kb_KeyZoom)) {
                 goto_Open();
-                edit_RedrawEditor();
-                while (kb_AnyKey());
+                redraw = true;
             } else if (kb_IsDown(kb_KeyTrace)) {
                 clip_Open();
-                edit_RedrawEditor();
-                while (kb_AnyKey());
+                redraw = true;
             } else if (kb_IsDown(kb_KeyGraph)) {
                 settings_Open();
-                edit_RedrawEditor();
-                while (kb_AnyKey());
+                redraw = true;
             } else if (kb_IsDown(kb_KeySto) && (studioContext.inputMode & INPUT_2ND)) {
                 uint8_t *rclName = menu_Recall();
 
