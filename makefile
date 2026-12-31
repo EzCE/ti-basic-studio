@@ -2,7 +2,7 @@
 #
 # TI-BASIC Studio Source Code - makefile
 # By RoccoLox Programs and TIny_Hacker
-# Copyright 2022 - 2026
+# Copyright 2026
 # License: GPL-3.0
 #
 #--------------------------------------
@@ -13,7 +13,7 @@ DESCRIPTION = "TI-BASIC IDE"
 COMPRESSED = YES
 COMPRESSED_MODE = zx0
 ARCHIVED = YES
-VERSION = 0.0.0
+VERSION = 1.0.0
 
 CFLAGS = -Wall -Wextra -Oz -DVERSION_NO=\"$(VERSION)\"
 CXXFLAGS = -Wall -Wextra -Oz -DVERSION_NO=\"$(VERSION)\"

@@ -3,7 +3,7 @@
  *
  * TI-BASIC Studio Source Code - defines.h
  * By RoccoLox Programs and TIny_Hacker
- * Copyright 2022 - 2026
+ * Copyright 2026
  * License: GPL-3.0
  *
  * --------------------------------------

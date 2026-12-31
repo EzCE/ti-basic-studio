@@ -8,7 +8,7 @@
  * Slightly modified from the original to
  * match TI's font layout.
  * 
- * Copyright 2022 - 2026
+ * Copyright 2026
  * License: GPL-3.0
  * 
  * --------------------------------------
