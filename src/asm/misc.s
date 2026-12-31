@@ -313,11 +313,18 @@ _asm_misc_RclVar:
     jr nz, _asm_misc_RclVar.checkNamedList
     ld a, (hl)
     or a, a
-    jr z, _asm_misc_RclVar.error ; program name invalid (just prgm)
+    jp z, _asm_misc_RclVar.error ; program name invalid (just prgm)
     dec hl
     call ti.Mov9ToOP1
     call ti.FindProgSym
+    jr nc, _asm_misc_RclVar.progFound
+    ld a, (ti.OP1 + 1)
+    xor a, 64
+    ld (ti.OP1 + 1), a
+    call ti.FindProgSym
     jr c, _asm_misc_RclVar.error
+
+_asm_misc_RclVar.progFound:
     ld a, (hl)
     cp a, ti.ProtProgObj
     jr z, _asm_misc_RclVar.error ; protected program

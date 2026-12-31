@@ -270,6 +270,11 @@ static void menu_TokensRedraw(void *menu, void *menudat, uint8_t submenu, uint16
             menudat += 3;
         } else if (menuType == MENU_TYPE_PRGM) {
             char *name = (char *)(os_PixelShadow + (i * sizeof(char) * 9));
+
+            if (name[0] < 'A') {
+                name[0] += 64;
+            }
+
             fontlib_DrawString(name);
         } else if (menuType == MENU_TYPE_LIST) {
             char *name = (char *)(os_PixelShadow + (i * sizeof(char) * 9));
