@@ -29,8 +29,6 @@
     .type   _asm_files_InsertChar, @function
     .global _asm_files_DeleteChar
     .type   _asm_files_DeleteChar, @function
-    .global _asm_files_CreateProg
-    .type   _asm_files_CreateProg, @function
     .global _asm_files_FindFiles
     .type   _asm_files_FindFiles, @function
 
@@ -55,7 +53,8 @@ _asm_files_ReadFile:
     push de
     push bc
     ld hl, editBuffer
-    call _asm_misc_ClearBuffer + 3
+    ld bc, maxFileSize
+    call ti.MemClear
     pop bc
     pop de
     call ti.ChkInRam
@@ -113,8 +112,7 @@ _asm_files_WriteFile.continue:
     ex de, hl
     ldir ; move name to OP1
     call ti.ChkFindSym
-    jr c, _asm_files_WriteFile.createFile
-    call ti.DelVarArc
+    call nc, ti.DelVarArc
 
 _asm_files_WriteFile.createFile:
     pop de
@@ -216,42 +214,6 @@ _asm_files_CountLines.return:
     ld hl, (iy + 6)
     ld (hl), de
     pop ix
-    ret
-
-;--------------------------------------
-
-_asm_files_CreateProg:
-    pop de
-    pop bc
-    ex (sp), hl
-    push bc
-    push de
-    call ti.SetBCUTo0
-    push bc
-    dec hl
-    call ti.Mov9ToOP1
-    ld a, ti.ProtProgObj
-    ld (ti.OP1), a
-    pop bc
-    push bc
-    ld hl, 128
-    add hl, bc
-    call ti.EnoughMem
-    ld a, 2
-    pop bc
-    ret c
-    push bc
-    call ti.ChkFindSym
-    call nc, ti.DelVarArc
-    pop hl
-    push hl
-    call ti.CreateProtProg
-    pop bc
-    ld hl, ti.vRam
-    inc de
-    inc de
-    ldir
-    xor a, a
     ret
 
 ;--------------------------------------

@@ -27,12 +27,6 @@ extern "C" {
 #define os_PixelShadow      ((uint8_t *)0xD031F6)
 
 /**
- * @brief userMem RAM location.
- *
- */
-#define os_userMem          ((uint8_t *)0xD1A881)
-
-/**
  * @brief String for current token returned by Get_Tok_Strng.
  * 
  */

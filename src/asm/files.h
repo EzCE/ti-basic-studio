@@ -57,15 +57,6 @@ bool asm_files_CheckFileExists(char *name, uint8_t type);
 void asm_files_CountLines(unsigned int *newlineCount, unsigned int *lineCount, uint8_t *eofPtr);
 
 /**
- * @brief Creates a protected program containing the data at ti.vRam.
- *
- * @param size Size of the program / data.
- * @param name Name of the program to create.
- * @return uint8_t Error code.
- */
-uint8_t asm_files_CreateProg(uint16_t size, char *name);
-
-/**
  *  @brief Finds files and stores them into os_PixelShadow.
  *
  *  @param type 0 for lists, 1 for TI-BASIC, 2 for all programs.

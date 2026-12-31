@@ -26,7 +26,7 @@
 #include <time.h>
 #include <ti/tokens.h>
 
-uint8_t *edit_LineStart(uint8_t *cursorPtr, int8_t *row) {
+static uint8_t *edit_LineStart(uint8_t *cursorPtr, int8_t *row) {
     if (cursorPtr == EDIT_BUFFER) {
         return cursorPtr;
     }
@@ -72,7 +72,7 @@ uint8_t edit_NextLine(uint8_t **currentLine, uint8_t charOfs) {
     return 38 - newCharOfs;
 }
 
-uint8_t edit_PreviousLine(uint8_t **currentLine) {
+static uint8_t edit_PreviousLine(uint8_t **currentLine) {
     if (*currentLine == EDIT_BUFFER) {
         return 0;
     }
@@ -97,7 +97,7 @@ uint8_t edit_PreviousLine(uint8_t **currentLine) {
     return charOfs;
 }
 
-void edit_CursorRight(void) {
+static void edit_CursorRight(void) {
     if (studioContext.cursorPtr == studioContext.eofPtr) {
         return;
     }
@@ -123,7 +123,7 @@ void edit_CursorRight(void) {
     return;
 }
 
-void edit_CursorLeft(void) {
+static void edit_CursorLeft(void) {
     if (studioContext.cursorPtr == EDIT_BUFFER) {
         return;
     }
@@ -152,7 +152,7 @@ void edit_CursorLeft(void) {
     return;
 }
 
-void edit_CursorUp(void) {
+static void edit_CursorUp(void) {
     int8_t tmpRow = studioContext.row;
     int8_t tmpCol = studioContext.column;
 
@@ -166,7 +166,7 @@ void edit_CursorUp(void) {
     return;
 }
 
-void edit_CursorDown(void) {
+static void edit_CursorDown(void) {
     int8_t tmpRow = studioContext.row;
     int8_t tmpCol = studioContext.column;
 
@@ -316,7 +316,7 @@ bool edit_InsertTok(const uint8_t *tok, uint8_t size) {
     // Number of characters from the start of the current line to the next newline
     int currentCharsLeft = studioContext.column + edit_CharsLeftInLine(studioContext.cursorPtr);
 
-    asm_misc_CopyBackward(studioContext.eofPtr + size - 1, studioContext.eofPtr - 1, studioContext.eofPtr - studioContext.cursorPtr);
+    asm_misc_ReverseCopy(studioContext.cursorPtr + size, studioContext.cursorPtr, studioContext.eofPtr - studioContext.cursorPtr);
     studioContext.fileSize += size;
     studioContext.eofPtr += size;
     memcpy(studioContext.cursorPtr, tok, size);
@@ -358,7 +358,7 @@ bool edit_InsertTokString(uint8_t *str, unsigned int size) {
         studioContext.selectionActive = false;
     }
 
-    asm_misc_CopyBackward(studioContext.eofPtr + size - 1, studioContext.eofPtr - 1, studioContext.eofPtr - studioContext.cursorPtr);
+    asm_misc_ReverseCopy(studioContext.cursorPtr + size, studioContext.cursorPtr, studioContext.eofPtr - studioContext.cursorPtr);
     memcpy(studioContext.cursorPtr, str, size);
 
     uint8_t *targetCursor = studioContext.cursorPtr + size;

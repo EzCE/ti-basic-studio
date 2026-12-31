@@ -56,13 +56,6 @@ uint8_t asm_misc_TokToString(uint8_t *tok);
 int asm_misc_StringToInt(char *string);
 
 /**
- * @brief Clears an 8bpp VRAM buffer.
- * 
- * @param buffer Pointer to start of buffer.
- */
-void asm_misc_ClearBuffer(void *buffer);
-
-/**
  * @brief Sorts the VAT alphabetically.
  * 
  */
@@ -86,14 +79,6 @@ uint8_t *asm_misc_GetTokFromKey(uint8_t inputMode);
 void asm_misc_ReverseCopy(void *dest, void *src, unsigned int bytes);
 
 /**
- * @brief Retrieve a value for a specified symbol from the symbol table.
- * 
- * @param search Symbol to search for.
- * @param table Pointer to start of symbol table.
- */
-void *asm_misc_FindSymbol(char *search, char *table);
-
-/**
  * @brief Copy bytes from src to dst, incrementing each copy.
  * 
  * @param dst Pointer to destination buffer.
@@ -101,15 +86,6 @@ void *asm_misc_FindSymbol(char *search, char *table);
  * @param bytes Number of bytes to copy.
  */
 void asm_misc_CopyForward(void *dst, void *src, unsigned int bytes);
-
-/**
- * @brief Copy bytes from src to dst, decrementing each copy.
- * 
- * @param dst Pointer to destination buffer.
- * @param src Pointer to source buffer.
- * @param bytes Number of bytes to copy.
- */
-void asm_misc_CopyBackward(void *dst, void *src, unsigned int bytes);
 
 /**
  * @brief Recall the data from a variable as tokens to a temp string.

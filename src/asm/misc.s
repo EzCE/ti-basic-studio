@@ -21,18 +21,12 @@
     .type   _asm_misc_TokToString, @function
     .global _asm_misc_StringToInt
     .type   _asm_misc_StringToInt, @function
-    .global _asm_misc_ClearBuffer
-    .type   _asm_misc_ClearBuffer, @function
     .global _asm_misc_GetTokFromKey
     .type   _asm_misc_GetTokFromKey, @function
     .global _asm_misc_ReverseCopy
     .type   _asm_misc_ReverseCopy, @function
-    .global _asm_misc_FindSymbol
-    .type   _asm_misc_FindSymbol, @function
     .global _asm_misc_CopyForward
     .type   _asm_misc_CopyForward, @function
-    .global _asm_misc_CopyBackward
-    .type   _asm_misc_CopyBackward, @function
     .global _asm_misc_RclVar
     .type   _asm_misc_RclVar, @function
     .global _asm_misc_RclVarCleanup
@@ -120,15 +114,6 @@ _asm_misc_StringToInt.notANumber:
 
 ;--------------------------------------
 
-_asm_misc_ClearBuffer:
-    pop de
-    ex (sp), hl ; get address to clear
-    push de
-    ld bc, maxFileSize
-    jp ti.MemClear
-
-;--------------------------------------
-
 _asm_misc_GetTokFromKey: ; Scans for a keypress and converts it to a character
     di
     ld hl, $F50200
@@ -189,6 +174,9 @@ _asm_misc_ReverseCopy:
     ld iy, 0
     add iy, sp
     ld bc, (iy + 9)
+    ld a, b
+    or a, c
+    ret z
     ld hl, (iy + 3)
     add hl, bc
     ex de, hl
@@ -197,62 +185,6 @@ _asm_misc_ReverseCopy:
     dec hl
     dec de
     lddr
-    ret
-
-;--------------------------------------
-
-_asm_misc_FindSymbol:
-    ld iy, 0
-    add iy, sp
-    ld de, (iy + 3)
-    ld hl, (iy + 6)
-
-_asm_misc_FindSymbol.search:
-    push de
-    push hl
-
-_asm_misc_FindSymbol.compare:
-    ld a, (hl)
-    or a, a
-    jr nz, _asm_misc_FindSymbol.check
-    ld a, (de)
-    or a, a
-    jr z, _asm_misc_FindSymbol.found
-    pop de
-    pop de
-    inc hl
-    jr _asm_misc_FindSymbol.skipData
-
-_asm_misc_FindSymbol.check:
-    ld a, (de)
-    cp a, (hl)
-    inc hl
-    inc de
-    jr z, _asm_misc_FindSymbol.compare
-    pop de
-    pop de
-    xor a, a
-    ld bc, 256
-    cpir
-
-_asm_misc_FindSymbol.skipData:
-    ld bc, 0
-    ld c, (hl)
-    add hl, bc
-    inc hl
-    ld a, (hl)
-    or a, a ; reached the end of the table's entries
-    jr z, _asm_misc_FindSymbol.notFound
-    jr _asm_misc_FindSymbol.search
-
-_asm_misc_FindSymbol.found:
-    pop hl
-    pop de
-    ret
-
-_asm_misc_FindSymbol.notFound:
-    or a, a
-    sbc hl, hl
     ret
 
 ;--------------------------------------
@@ -267,20 +199,6 @@ _asm_misc_CopyForward:
     or a, c
     ret z
     ldir
-    ret
-
-;--------------------------------------
-
-_asm_misc_CopyBackward:
-    ld iy, 0
-    add iy, sp
-    ld de, (iy + 3)
-    ld hl, (iy + 6)
-    ld bc, (iy + 9)
-    ld a, b
-    or a, c
-    ret z
-    lddr
     ret
 
 ;--------------------------------------

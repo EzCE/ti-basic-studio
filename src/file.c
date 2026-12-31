@@ -64,7 +64,16 @@ static void file_NewFile(void) {
     }
 }
 
-static void file_OpenFileRedraw(unsigned int totalLines, unsigned int fileCount, unsigned int fileStartLoc, uint8_t fileSelected, uint8_t rowsPerScreen, uint8_t boxY, uint8_t boxHeight) {
+static void file_OpenFileRedraw(unsigned int totalLines, unsigned int fileCount, unsigned int fileStartLoc, uint8_t fileSelected) {
+    unsigned int rowsPerScreen = (fileCount + 1) / 2;
+
+    if (rowsPerScreen > 8) {
+        rowsPerScreen = 8;
+    }
+
+    uint8_t boxY = 101 - rowsPerScreen * 17 / 2;
+    uint8_t boxHeight =  19 + rowsPerScreen * 17;
+
     const unsigned int x = 89;
     const unsigned int width = 142;
     char *fileNames = (char *)os_PixelShadow;
@@ -138,7 +147,7 @@ static void file_OpenFile(unsigned int fileCount) {
     fontlib_SetCursorPosition(x + 38, boxY + 2);
     fontlib_DrawString("Open file");
 
-    file_OpenFileRedraw((fileCount + 1) / 2, fileCount, 0, 0, rowsPerScreen, boxY, boxHeight);
+    file_OpenFileRedraw((fileCount + 1) / 2, fileCount, 0, 0);
 
     asm_spi_EndFrame();
 
@@ -215,7 +224,7 @@ static void file_OpenFile(unsigned int fileCount) {
             }
 
             asm_spi_BeginFrame();
-            file_OpenFileRedraw((fileCount + 1) / 2, fileCount, fileStartLoc, fileSelected, rowsPerScreen, boxY, boxHeight);
+            file_OpenFileRedraw((fileCount + 1) / 2, fileCount, fileStartLoc, fileSelected);
             asm_spi_EndFrame();
 
             util_WaitBeforeKeypress(&clockOffset, &keyPressed);

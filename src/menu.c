@@ -496,7 +496,7 @@ uint8_t *menu_TokensOpen(void *menu) {
                     menu_TokensLoadReturnData(submenuData[submenu], index);
                     return os_PixelShadow;
                 }
-            } else { // Catalog jumps alphabetically instead
+            } else if (total > 380) { // Catalog jumps alphabetically instead
                 if (*tok <= OS_TOK_9) {
                     continue;
                 }
@@ -551,7 +551,7 @@ static unsigned int menu_RecallInsert(uint8_t *cursorPtr, uint8_t *endPointer, u
 
     unsigned int length = 0;
 
-    asm_misc_CopyBackward(endPointer + size - 1, endPointer - 1, endPointer - cursorPtr);
+    asm_misc_ReverseCopy(cursorPtr + size, cursorPtr, endPointer - cursorPtr);
     memcpy(cursorPtr, str, size);
 
     uint8_t *targetCursor = cursorPtr + size;

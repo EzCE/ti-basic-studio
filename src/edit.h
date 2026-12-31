@@ -21,6 +21,22 @@ extern "C" {
 #endif
 
 /**
+ * @brief Move the cursor to the first token in the next line.
+ * 
+ * @param currentLine Pointer to the pointer to the first byte of data on the current line.
+ * @param charOfs Character offset into first token.
+ * @return uint8_t New character offset value.
+ */
+uint8_t edit_NextLine(uint8_t **currentLine, uint8_t charOfs);
+
+/**
+ * @brief Correct page scroll.
+ * 
+ * @return bool True if a redraw is needed.
+ */
+bool edit_FixPageScroll(void);
+
+/**
  * @brief Delete a string of tokens in the currently opened file.
  * 
  * @param start Pointer to start of token data.
@@ -49,46 +65,6 @@ bool edit_InsertTok(const uint8_t *tok, uint8_t size);
  * @return false Partial editor redraw needed.
  */
 bool edit_InsertTokString(uint8_t *str, unsigned int size);
-
-/**
- * @brief Move the cursor to the first token in the next line.
- * 
- * @param currentLine Pointer to the pointer to the first byte of data on the current line.
- * @param charOfs Character offset into first token.
- * @return uint8_t New character offset value.
- */
-uint8_t edit_NextLine(uint8_t **currentLine, uint8_t charOfs);
-
-/**
- * @brief Move the editor cursor one token to the right.
- * 
- */
-void edit_CursorRight(void);
-
-/**
- * @brief Move the editor cursor one token to the left.
- * 
- */
-void edit_CursorLeft(void);
-
-/**
- * @brief Move the editor cursor one row up.
- * 
- */
-void edit_CursorUp(void);
-
-/**
- * @brief Move the editor cursor one row down.
- * 
- */
-void edit_CursorDown(void);
-
-/**
- * @brief Correct page scroll.
- * 
- * @return bool True if a redraw is needed.
- */
-bool edit_FixPageScroll(void);
 
 /**
  * @brief Redraw the editor view.
